@@ -154,6 +154,22 @@ Route::middleware(['auth', 'verified'])->prefix('account')->name('account.')->gr
     Route::delete('/profile', [AccountController::class, 'destroy'])->name('destroy');
 });
 
+// Příloha nahlášení – jen pro administrátory (audit 1. 12. 2026, M4).
+Route::get('/admin-files/report-screenshots/{report}', function (\App\Models\ProfileReport $report) {
+    abort_unless($report->screenshot_path, 404);
+
+    foreach (['local', 'public'] as $disk) {
+        if (\Illuminate\Support\Facades\Storage::disk($disk)->exists($report->screenshot_path)) {
+            return \Illuminate\Support\Facades\Storage::disk($disk)->response($report->screenshot_path, null, [
+                'Cache-Control' => 'private, no-store',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        }
+    }
+
+    abort(404);
+})->middleware(['auth', 'admin'])->name('admin.report-screenshot');
+
 // Stripe webhook (excluded from CSRF verification in bootstrap/app.php)
 Route::post('/stripe/webhook', [\App\Http\Controllers\SubscriptionCheckoutController::class, 'webhook'])->name('stripe.webhook');
 

@@ -46,7 +46,7 @@ class ReportProfileModal extends Component
 
     public function submit(): void
     {
-        $throttleKey = 'report-profile|' . request()->ip();
+        $throttleKey = 'report-profile|'.request()->ip();
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
@@ -83,7 +83,8 @@ class ReportProfileModal extends Component
             'reporter_id' => auth()->id(),
             'email' => $this->email,
             'message' => $this->message,
-            'screenshot_path' => $this->screenshot?->store('profile-reports', 'public'),
+            // Neveřejný disk: přílohy hlášení vidí jen administrace (audit M4).
+            'screenshot_path' => $this->screenshot?->store('profile-reports', 'local'),
         ]);
 
         $this->submitted = true;
