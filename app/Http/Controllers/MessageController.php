@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Message;
 use App\Models\Notification;
 use App\Models\User;
+use App\Support\MessagingRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -30,9 +31,9 @@ class MessageController extends Controller
                 DB::raw('SUM(CASE WHEN to_user_id = ? AND read_at IS NULL THEN 1 ELSE 0 END) as unread_count')
             )
             ->addBinding([$userId, $userId], 'select')
-            ->where(function($query) use ($userId) {
+            ->where(function ($query) use ($userId) {
                 $query->where('from_user_id', $userId)
-                      ->orWhere('to_user_id', $userId);
+                    ->orWhere('to_user_id', $userId);
             })
             ->whereNull('deleted_at')
             ->groupBy('other_user_id')
@@ -71,7 +72,27 @@ class MessageController extends Controller
 
         $user->loadMissing('profile');
 
-        return view('messages.show', compact('user', 'messages'));
+        $refusal = MessagingRules::refusal(Auth::user(), $user);
+        $hasBlocked = MessagingRules::hasBlocked(Auth::user(), $user);
+
+        return view('messages.show', compact('user', 'messages', 'refusal', 'hasBlocked'));
+    }
+
+    /** Zablokovat odesílatele: už vám nenapíše a vy jemu taky ne. */
+    public function block(User $user)
+    {
+        abort_if($user->id === Auth::id(), 422);
+
+        MessagingRules::block(Auth::user(), $user);
+
+        return back()->with('success', __('front.messages.blocked'));
+    }
+
+    public function unblock(User $user)
+    {
+        MessagingRules::unblock(Auth::user(), $user);
+
+        return back()->with('success', __('front.messages.unblocked'));
     }
 
     public function store(Request $request, User $user)
@@ -80,10 +101,10 @@ class MessageController extends Controller
             'message' => 'required|string|max:5000',
         ]);
 
-        // Messaging yourself is not a meaningful conversation and would create a
-        // thread that the inbox query cannot represent.
-        if ($user->id === Auth::id()) {
-            return back()->withErrors(['message' => __('front.messages.cannot_message_self')]);
+        // Kdo komu smí psát (sám sobě ne, člen ↔ poskytovatelka, blokování,
+        // administrátorovi jen odpovědět) – audit 1. 12. 2026, M6.
+        if ($refusal = MessagingRules::refusal(Auth::user(), $user)) {
+            return back()->withErrors(['message' => __($refusal)]);
         }
 
         Message::create([

@@ -121,6 +121,9 @@ Route::middleware(['auth', 'verified'])->prefix('messages')->name('messages.')->
     Route::post('/{user}', [App\Http\Controllers\MessageController::class, 'store'])
         ->middleware('throttle:20,1')
         ->name('store');
+    // Blokování odesílatele (audit 1. 12. 2026, M6).
+    Route::post('/{user}/block', [App\Http\Controllers\MessageController::class, 'block'])->name('block');
+    Route::delete('/{user}/block', [App\Http\Controllers\MessageController::class, 'unblock'])->name('unblock');
 });
 
 // Account
