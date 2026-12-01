@@ -38,7 +38,7 @@
             <div class="absolute inset-0">
                 <img
                     src="{{ asset('images/icons/mobile/mobile2.png') }}"
-                    alt="Advert background"
+                    alt=""
                     loading="lazy" decoding="async"
                     class="h-full w-full object-cover"
                 >
@@ -90,7 +90,7 @@
         <div class="absolute inset-0">
             <img 
                 src="{{ asset('images/dvert.png') }}"
-                alt="Advert background"
+                alt=""
                 {{-- Lazy: the block sits far below the fold, and a lazy image in
                      a display:none parent (this desktop copy on phones, the
                      phone copy above on desktop) is never fetched; phones used

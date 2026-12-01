@@ -40,7 +40,7 @@
         <div class="flex justify-between w-[400px] max-[426px]:!w-[310px]">
             <label class="text-[13px] text-[#505050] self-start" style="font-family: 'Poppins', sans-serif;">{{ __('front.account.basic_info_form.country_label') }}</label>
             <div x-show="zeme === ''" class="flex items-center gap-1.5">
-                <img src="{{ asset('images/icons/OctagonAlert.svg') }}" class="w-[20px] h-[20px]" alt="Alert">
+                <img src="{{ asset('images/icons/OctagonAlert.svg') }}" class="w-[20px] h-[20px]" alt="">
                 <span class="text-[13px] text-[#D80027]" style="font-family: 'Poppins', sans-serif;">{{ __('front.account.basic_info_form.required_field') }}</span>
             </div>
         </div>
@@ -56,7 +56,7 @@
         <div x-show="openZeme" class="w-[400px] max-[426px]:!w-[310px] border-[2px] border-t-0 border-[#E6E6E6] rounded-b-[8px] bg-white z-10">
             <template x-for="country in Object.keys(countryData)" :key="country">
                 <div class="flex items-center p-2 cursor-pointer hover:bg-[#FFE0E5]" @click="zeme = country; mesto = ''; openZeme = false">
-                    <img :src="'https://flagcdn.com/' + countryCodes[country] + '.svg'" class="w-[24px] h-[24px] mr-2 rounded-full" alt="Flag">
+                    <img :src="'https://flagcdn.com/' + countryCodes[country] + '.svg'" class="w-[24px] h-[24px] mr-2 rounded-full" alt="">
                     <span x-text="country"></span>
                 </div>
             </template>
@@ -68,7 +68,7 @@
         <div class="flex justify-between w-[400px] max-[426px]:!w-[310px]">
             <label class="text-[13px] text-[#505050] self-start" style="font-family: 'Poppins', sans-serif;">{{ __('front.account.basic_info_form.city_label') }}</label>
             <div x-show="mesto === ''" class="flex items-center gap-1.5">
-                <img src="{{ asset('images/icons/OctagonAlert.svg') }}" class="w-[20px] h-[20px]" alt="Alert">
+                <img src="{{ asset('images/icons/OctagonAlert.svg') }}" class="w-[20px] h-[20px]" alt="">
                 <span class="text-[13px] text-[#D80027]" style="font-family: 'Poppins', sans-serif;">{{ __('front.account.basic_info_form.required_field') }}</span>
             </div>
         </div>

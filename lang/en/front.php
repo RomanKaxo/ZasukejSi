@@ -879,6 +879,7 @@ return [
             'profile_link' => 'Profile',
             'your_rating' => 'Your',
             'your_rating_label' => 'You',
+            'not_rated' => 'Not rated yet',
             'others_rating_label' => 'Others',
             'rate_30' => 'Rate 30% - Not for me',
             'rate_70' => 'Rate 70% - Good',
@@ -955,5 +956,31 @@ return [
     'seo' => [
         'brand' => 'Escort-Online.com',
         'description' => 'A directory of escorts and companions. Search by country, city and services.',
+    ],
+
+    // Popisky pro čtečky obrazovky (audit 1. 12. 2026, V3).
+    'a11y' => [
+        'previous' => 'Previous',
+        'next' => 'Next',
+        'profile_actions' => 'Profile actions',
+        'previous_slide' => 'Previous slide',
+        'next_slide' => 'Next slide',
+        'previous_image' => 'Previous image',
+        'next_image' => 'Next image',
+        'close' => 'Close',
+        'play_video' => 'Play video',
+        'advertisement' => 'Advertisement',
+        'full_size_image' => 'Full size image',
+    ],
+
+    // Chybové stránky (audit 1. 12. 2026, V2).
+    'errors' => [
+        'home' => 'Back to the homepage',
+        '403' => ['title' => 'Access denied', 'message' => 'This page is only available to authorised accounts.'],
+        '404' => ['title' => 'Page not found', 'message' => 'The page does not exist or has been removed. Try starting again from the homepage.'],
+        '419' => ['title' => 'Page expired', 'message' => 'The page was open for too long. Please reload it and try again.'],
+        '429' => ['title' => 'Too many requests', 'message' => 'Please wait a moment and try again.'],
+        '500' => ['title' => 'Something went wrong', 'message' => 'We are working on it. Please try again in a moment.'],
+        '503' => ['title' => 'Under maintenance', 'message' => 'The site is being updated and will be back in a few minutes.'],
     ],
 ];

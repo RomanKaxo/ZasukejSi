@@ -549,7 +549,7 @@
                 </div>
 
                 <div class="register-success-card">
-                    <img src="{{ asset('images/icons/MailCheck.svg') }}" alt="Mail check" class="register-success-icon">
+                    <img src="{{ asset('images/icons/MailCheck.svg') }}" alt="" class="register-success-icon">
                     <p class="register-success-title">{{ __('auth.register.success.title') }}</p>
                     <p class="register-success-message">{{ __('auth.register.success.message', ['email' => $this->maskedEmail]) }}</p>
                 </div>

@@ -10,9 +10,9 @@
             </div>
         </div>
 
-        <button type="button" class="absolute -top-[8px] -right-[8px] z-[3] border-0 w-[45px] h-[45px] rounded-[8px] bg-primary-500 text-white shadow-[0_16px_28px_rgba(221,56,136,0.24)] cursor-pointer" id="vip-lightbox-close" aria-label="Close">X</button>
-        <button type="button" class="absolute top-1/2 -translate-y-1/2 z-[3] border-0 w-[45px] h-[45px] rounded-[8px] bg-primary-500 text-white shadow-[0_16px_28px_rgba(221,56,136,0.24)] cursor-pointer left-[30px] max-[767px]:hidden" id="vip-lightbox-prev" aria-label="Previous">&#10094;</button>
-        <button type="button" class="absolute top-1/2 -translate-y-1/2 z-[3] border-0 w-[45px] h-[45px] rounded-[8px] bg-primary-500 text-white shadow-[0_16px_28px_rgba(221,56,136,0.24)] cursor-pointer right-[30px] max-[767px]:hidden" id="vip-lightbox-next" aria-label="Next">&#10095;</button>
+        <button type="button" class="absolute -top-[8px] -right-[8px] z-[3] border-0 w-[45px] h-[45px] rounded-[8px] bg-primary-500 text-white shadow-[0_16px_28px_rgba(221,56,136,0.24)] cursor-pointer" id="vip-lightbox-close" aria-label="{{ __('front.a11y.close') }}">X</button>
+        <button type="button" class="absolute top-1/2 -translate-y-1/2 z-[3] border-0 w-[45px] h-[45px] rounded-[8px] bg-primary-500 text-white shadow-[0_16px_28px_rgba(221,56,136,0.24)] cursor-pointer left-[30px] max-[767px]:hidden" id="vip-lightbox-prev" aria-label="{{ __('front.a11y.previous') }}">&#10094;</button>
+        <button type="button" class="absolute top-1/2 -translate-y-1/2 z-[3] border-0 w-[45px] h-[45px] rounded-[8px] bg-primary-500 text-white shadow-[0_16px_28px_rgba(221,56,136,0.24)] cursor-pointer right-[30px] max-[767px]:hidden" id="vip-lightbox-next" aria-label="{{ __('front.a11y.next') }}">&#10095;</button>
 
         <div class="flex gap-[8px] justify-center w-full">
             {{-- Thumbnails --}}

@@ -11,7 +11,7 @@
              target as this <img> rather than the button, which confuses
              Alpine's open/away toggling and made the dropdown flash open
              and immediately close. --}}
-        <img src="{{ asset('images/icons/User.svg') }}" class="w-[26px] h-[26px]" alt="User" style="pointer-events: none;">
+        <img src="{{ asset('images/icons/User.svg') }}" class="w-[26px] h-[26px]" alt="" style="pointer-events: none;">
     </button>
 
     <!-- Dropdown Menu -->

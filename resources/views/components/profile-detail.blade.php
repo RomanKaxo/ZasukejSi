@@ -3475,7 +3475,7 @@
             </div>
             @endif
 
-            <div class="vip-profile-links" aria-label="Profile actions">
+            <div class="vip-profile-links" aria-label="{{ __('front.a11y.profile_actions') }}">
                 {{-- Both used to be href="#". "Obnovit přístup" is password
                      recovery, "Dát hodnocení" opens the rating screen with
                      this profile preselected; a guest gets the login modal.
@@ -3611,7 +3611,7 @@
         </aside>
 
         <div class="vip-profile-main">
-            <div class="vip-profile-desktop-actions hidden lg:grid" aria-label="Profile actions">
+            <div class="vip-profile-desktop-actions hidden lg:grid" aria-label="{{ __('front.a11y.profile_actions') }}">
                 <div class="vip-profile-desktop-actions-inner">
                     @auth
                         <a href="{{ $rateUrl }}" class="vip-profile-desktop-action">
@@ -3676,8 +3676,8 @@
                             </button>
                         @endunless
                         @if($gallerySlides->count() > 1)
-                            <button type="button" class="vip-gallery-desktop-nav vip-gallery-desktop-prev" id="vip-gallery-desktop-prev" aria-label="Previous slide"><svg width="7" height="9" viewBox="0 0 7 9" aria-hidden="true"><path d="M0 4.5 7 0v9z" fill="#fff"/></svg></button>
-                            <button type="button" class="vip-gallery-desktop-nav vip-gallery-desktop-next" id="vip-gallery-desktop-next" aria-label="Next slide"><svg width="7" height="9" viewBox="0 0 7 9" aria-hidden="true"><path d="M7 4.5 0 9V0z" fill="#fff"/></svg></button>
+                            <button type="button" class="vip-gallery-desktop-nav vip-gallery-desktop-prev" id="vip-gallery-desktop-prev" aria-label="{{ __('front.a11y.previous_slide') }}"><svg width="7" height="9" viewBox="0 0 7 9" aria-hidden="true"><path d="M0 4.5 7 0v9z" fill="#fff"/></svg></button>
+                            <button type="button" class="vip-gallery-desktop-nav vip-gallery-desktop-next" id="vip-gallery-desktop-next" aria-label="{{ __('front.a11y.next_slide') }}"><svg width="7" height="9" viewBox="0 0 7 9" aria-hidden="true"><path d="M7 4.5 0 9V0z" fill="#fff"/></svg></button>
                         @endif
                     @else
                         @foreach (['left', 'main', 'right'] as $slot)
@@ -3692,8 +3692,8 @@
 
                 <div class="vip-profile-gallery-mobile">
                     @if($gallerySlides->count() > 1)
-                        <button type="button" class="vip-gallery-nav vip-gallery-nav--prev" aria-label="Previous image"><svg width="7" height="9" viewBox="0 0 7 9" aria-hidden="true"><path d="M0 4.5 7 0v9z" fill="#fff"/></svg></button>
-                        <button type="button" class="vip-gallery-nav vip-gallery-nav--next" aria-label="Next image"><svg width="7" height="9" viewBox="0 0 7 9" aria-hidden="true"><path d="M7 4.5 0 9V0z" fill="#fff"/></svg></button>
+                        <button type="button" class="vip-gallery-nav vip-gallery-nav--prev" aria-label="{{ __('front.a11y.previous_image') }}"><svg width="7" height="9" viewBox="0 0 7 9" aria-hidden="true"><path d="M0 4.5 7 0v9z" fill="#fff"/></svg></button>
+                        <button type="button" class="vip-gallery-nav vip-gallery-nav--next" aria-label="{{ __('front.a11y.next_image') }}"><svg width="7" height="9" viewBox="0 0 7 9" aria-hidden="true"><path d="M7 4.5 0 9V0z" fill="#fff"/></svg></button>
 
                         <div class="swiper vip-profile-gallery-swiper">
                             <div class="swiper-wrapper">
@@ -3750,7 +3750,7 @@
                         <div class="vip-video-card">
                             <div class="vip-video-surface">
                                 <video id="vip-profile-video" src="{{ $profile->getVideoUrl() }}" preload="metadata" playsinline @if($videoPoster) poster="{{ $videoPoster }}" @endif></video>
-                                <button type="button" class="vip-video-play" id="vip-profile-video-toggle" aria-label="Play video">
+                                <button type="button" class="vip-video-play" id="vip-profile-video-toggle" aria-label="{{ __('front.a11y.play_video') }}">
                                     <span class="vip-video-play__inner">
                                         <img id="vip-profile-video-play-icon" src="{{ asset('images/icons/arrowFilled.svg') }}" alt="" class="w-7 h-7" style="filter: brightness(0) invert(1); transform: rotate(180deg);">
                                     </span>
@@ -3978,11 +3978,11 @@
     <div class="vip-lightbox" id="vip-lightbox">
         <div class="vip-lightbox-stage">
             <div class="vip-lightbox-main">
-                <button type="button" class="vip-lightbox-close" id="vip-lightbox-close" aria-label="Close">
+                <button type="button" class="vip-lightbox-close" id="vip-lightbox-close" aria-label="{{ __('front.a11y.close') }}">
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1.5 1.5l9 9m0-9l-9 9" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/></svg>
                 </button>
-                <button type="button" class="vip-lightbox-prev" id="vip-lightbox-prev" aria-label="Previous"><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M0 5l8-5v10z" fill="#FFFFFF"/></svg></button>
-                <button type="button" class="vip-lightbox-next" id="vip-lightbox-next" aria-label="Next"><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M8 5L0 0v10z" fill="#FFFFFF"/></svg></button>
+                <button type="button" class="vip-lightbox-prev" id="vip-lightbox-prev" aria-label="{{ __('front.a11y.previous') }}"><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M0 5l8-5v10z" fill="#FFFFFF"/></svg></button>
+                <button type="button" class="vip-lightbox-next" id="vip-lightbox-next" aria-label="{{ __('front.a11y.next') }}"><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M8 5L0 0v10z" fill="#FFFFFF"/></svg></button>
 
                 <div class="swiper vip-lightbox-swiper">
                     <div class="swiper-wrapper">

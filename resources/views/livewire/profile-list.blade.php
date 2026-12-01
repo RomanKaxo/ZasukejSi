@@ -759,7 +759,7 @@
                     @if ($showSelectedCountryFlag)
                         <img src="{{ $selectedCountryFlagUrl }}" alt="{{ $selectedLocationTitle }}" class="h-8 w-8 shrink-0 rounded-full object-cover">
                     @else
-                        <img src="{{ asset('images/icons/MapPinned.svg') }}" alt="Selected location" class="h-12 w-12 shrink-0">
+                        <img src="{{ asset('images/icons/MapPinned.svg') }}" alt="" class="h-12 w-12 shrink-0">
                     @endif
                     <div class="min-w-0 flex-1">
                         <div class="selected-location-banner__title">{{ $selectedLocationTitle }}</div>
@@ -954,7 +954,7 @@
         @endphp
         <div class="hidden md:flex desk-filter-row">
             <button type="button" wire:click.debounce.300ms="toggleAgeGroup('')"
-                class="filter-pill {{ $ageGroup === '' ? 'is-neutral' : 'inactive' }}" style="width:88px;margin-right:-2px;">
+                class="filter-pill {{ $ageGroup === '' ? 'is-neutral' : 'inactive' }}" style="min-width:88px;margin-right:-2px;">
                 {{-- The colour filter turned the white icon salmon (224,116,111);
                      a mask paints it the frame's exact #DD3888. --}}
                 @if ($ageGroup === '')
@@ -975,7 +975,7 @@
                 '50+' => __('front.profiles.list.desk_age_50_plus'),
             ] as $value => $label)
                 <button type="button" wire:click.debounce.300ms="toggleAgeGroup('{{ $value }}')"
-                    class="filter-pill {{ $ageGroup === $value ? 'active' : 'inactive' }}" style="width:83px;{{ $value === '36-40' ? 'margin-right:-1px;' : '' }}">
+                    class="filter-pill {{ $ageGroup === $value ? 'active' : 'inactive' }}" style="min-width:83px;{{ $value === '36-40' ? 'margin-right:-1px;' : '' }}">
                     {{ $label }}
                 </button>
             @endforeach
@@ -993,7 +993,7 @@
 
         <div class="hidden md:flex desk-filter-row">
             <button type="button" wire:click.debounce.300ms="toggleRecommendation"
-                class="filter-pill {{ $sortRecommendation !== '' ? 'active' : ($noOrderPicked ? 'is-neutral' : 'inactive') }}" style="width:150px;">
+                class="filter-pill {{ $sortRecommendation !== '' ? 'active' : ($noOrderPicked ? 'is-neutral' : 'inactive') }}" style="min-width:150px;">
                 <img src="{{ asset('images/icons/ArrowUp.svg') }}" alt="" class="icon" style="{{ ($sortRecommendation !== '' || $noOrderPicked) ? '' : 'filter: grayscale(1) opacity(.35);' }}">
                 {{ __('front.profiles.list.desk_filter_recommendation') }}
             </button>
@@ -1002,21 +1002,21 @@
                  assistive tech without aria-pressed. --}}
             <button type="button" wire:click.debounce.300ms="toggleVerifiedPhoto"
                 aria-pressed="{{ $hasVerifiedPhoto ? 'true' : 'false' }}"
-                class="filter-pill has-switch {{ $hasVerifiedPhoto ? 'is-on is-neutral' : 'inactive' }}" style="width:143px;">
+                class="filter-pill has-switch {{ $hasVerifiedPhoto ? 'is-on is-neutral' : 'inactive' }}" style="min-width:143px;">
                 <span class="filter-switch"><span class="filter-switch-thumb"></span></span>
                 {{ __('front.profiles.list.desk_filter_verified_photo') }}
             </button>
 
             <button type="button" wire:click.debounce.300ms="toggleVideo"
                 aria-pressed="{{ $hasVideo ? 'true' : 'false' }}"
-                class="filter-pill has-switch {{ $hasVideo ? 'is-on is-neutral' : 'inactive' }}" style="width:97px;margin-left:-1px;">
+                class="filter-pill has-switch {{ $hasVideo ? 'is-on is-neutral' : 'inactive' }}" style="min-width:97px;margin-left:-1px;">
                 <span class="filter-switch"><span class="filter-switch-thumb"></span></span>
                 {{ __('front.profiles.list.desk_filter_video') }}
             </button>
 
             <button type="button" wire:click.debounce.300ms="togglePornActress"
                 aria-pressed="{{ $isPornActress ? 'true' : 'false' }}"
-                class="filter-pill has-switch {{ $isPornActress ? 'is-on is-neutral' : 'inactive' }}" style="width:142px;{{ $isEnglishHomepage ? 'order:2;' : '' }}">
+                class="filter-pill has-switch {{ $isPornActress ? 'is-on is-neutral' : 'inactive' }}" style="min-width:142px;{{ $isEnglishHomepage ? 'order:2;' : '' }}">
                 <span class="filter-switch"><span class="filter-switch-thumb"></span></span>
                 {{ __('front.profiles.list.desk_filter_porn_actress') }}
             </button>
@@ -1024,13 +1024,13 @@
             {{-- The English frames (home-24, vybraná země) put "New" before
                  "Porno actress"; the Czech ones after it. --}}
             <button type="button" wire:click.debounce.300ms="toggleNew"
-                class="filter-pill {{ $sortNew !== '' ? 'active' : 'inactive' }}" style="width:72px;{{ $isEnglishHomepage ? 'order:1;' : '' }}">
+                class="filter-pill {{ $sortNew !== '' ? 'active' : 'inactive' }}" style="min-width:72px;{{ $isEnglishHomepage ? 'order:1;' : '' }}">
                 <img src="{{ asset('images/icons/ArrowUp.svg') }}" alt="" class="icon" style="filter: grayscale(1) opacity(.35);">
                 {{ __('front.profiles.list.desk_filter_new') }}
             </button>
 
             <button type="button" wire:click.debounce.300ms="toggleRating"
-                class="filter-pill {{ $hasRating ? 'active' : 'inactive' }}" style="width:87px;{{ $isEnglishHomepage ? 'order:3;' : '' }}">
+                class="filter-pill {{ $hasRating ? 'active' : 'inactive' }}" style="min-width:87px;{{ $isEnglishHomepage ? 'order:3;' : '' }}">
                 @if ($hasRating)
                     <span class="icon pill-icon-mask" style="--pill-icon: url('{{ asset('images/icons/BarChart4.svg') }}'); background-color: #DD3888;" aria-hidden="true"></span>
                 @else

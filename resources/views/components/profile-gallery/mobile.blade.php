@@ -2,8 +2,8 @@
 
 <div class="block min-[840px]:hidden">
     @if($gallerySlides->count() > 1)
-        <button type="button" class="absolute top-1/2 -translate-y-1/2 z-[3] w-[34px] h-[34px] border-0 rounded-[10px] bg-primary-500 text-white inline-flex items-center justify-center shadow-[0_14px_26px_rgba(221,56,136,0.25)] -left-[15px]" aria-label="Previous image">&#10094;</button>
-        <button type="button" class="absolute top-1/2 -translate-y-1/2 z-[3] w-[34px] h-[34px] border-0 rounded-[10px] bg-primary-500 text-white inline-flex items-center justify-center shadow-[0_14px_26px_rgba(221,56,136,0.25)] -right-[15px]" aria-label="Next image">&#10095;</button>
+        <button type="button" class="absolute top-1/2 -translate-y-1/2 z-[3] w-[34px] h-[34px] border-0 rounded-[10px] bg-primary-500 text-white inline-flex items-center justify-center shadow-[0_14px_26px_rgba(221,56,136,0.25)] -left-[15px]" aria-label="{{ __('front.a11y.previous_image') }}">&#10094;</button>
+        <button type="button" class="absolute top-1/2 -translate-y-1/2 z-[3] w-[34px] h-[34px] border-0 rounded-[10px] bg-primary-500 text-white inline-flex items-center justify-center shadow-[0_14px_26px_rgba(221,56,136,0.25)] -right-[15px]" aria-label="{{ __('front.a11y.next_image') }}">&#10095;</button>
 
         <div class="swiper vip-profile-gallery-swiper overflow-visible">
             <div class="swiper-wrapper">

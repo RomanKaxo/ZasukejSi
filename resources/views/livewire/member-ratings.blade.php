@@ -102,7 +102,7 @@
                     x-show="slideCount > 1"
                     class="rating-nav-arrow absolute top-1/2 -translate-y-1/2 items-center justify-center z-10"
                     style="left:-25px;"
-                    aria-label="Previous"
+                    aria-label="{{ __('front.a11y.previous') }}"
                 >
                     <svg width="11" height="14" viewBox="0 0 10 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M0 6L10 0V12L0 6Z" fill="#DD3888"/>
@@ -114,7 +114,7 @@
                     x-show="slideCount > 1"
                     class="rating-nav-arrow absolute top-1/2 -translate-y-1/2 items-center justify-center z-10"
                     style="right:-25px;"
-                    aria-label="Next"
+                    aria-label="{{ __('front.a11y.next') }}"
                 >
                     <svg width="11" height="14" viewBox="0 0 10 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M10 6L0 0V12L10 6Z" fill="#DD3888"/>
@@ -344,7 +344,10 @@
                     // issues no additional database queries.
                     // The percentage the member actually chose. Deriving it back
                     // from the star mirror drew a 70% rating as 80%.
-                    $userRatingPercent = (int) ($profile->ratings->first()?->percentage ?? 0);
+                    $userRating = $profile->ratings->first();
+                    // Neohodnocená dívka nemá „0 %“, ale žádné hodnocení (audit V5).
+                    $hasUserRating = $userRating !== null && $userRating->percentage !== null;
+                    $userRatingPercent = (int) ($userRating?->percentage ?? 0);
                     $avgRatingPercent = ($profile->others_count ?? 0) > 0 ? round((float) ($profile->others_avg_percentage ?? 0), 1) : 0;
                     $ratingBarColor = fn ($percent) => \App\Support\RatingScale::color((float) $percent);
                 @endphp
@@ -392,7 +395,7 @@
                                     <div class="h-full rounded-full" style="width: {{ $userRatingPercent }}%;background:{{ $ratingBarColor($userRatingPercent) }};"></div>
                                 </div>
                                 <span style="font-family:'Poppins',sans-serif;font-weight:400;font-size:14px;color:#505050;">
-                                    {{ __('front.member.ratings.your_rating_label') }}: <span style="font-weight:700;">{{ $userRatingPercent > 0 ? number_format($userRatingPercent, 0) : '0' }} %</span>
+                                    {{ __('front.member.ratings.your_rating_label') }}: <span style="font-weight:700;">@if($hasUserRating){{ number_format($userRatingPercent, 0) }} %@else<span aria-label="{{ __('front.member.ratings.not_rated') }}">—</span>@endif</span>
                                 </span>
                             </div>
                             {{-- Others Rating --}}

@@ -553,7 +553,7 @@ return [
             'top_rated_girls' => 'Nejlépe hodnocené dívky',
             'this_month' => 'tento měsíc',
             'all_time' => 'za celou dobu',
-            'premium_unlocks_rating' => 'Premuim účet vám  odemkne hodnocení', // literally as VIP.jpg / ne VIP.jpg / phone 360 px-12, typo and the wider gap included (Roman, pass 4)
+            'premium_unlocks_rating' => 'Premium účet vám odemkne hodnocení', // VIP.jpg; překlep z návrhu opraven (audit 1. 12. 2026, V1)
             'new_world_heading' => 'Nový svět na dosah...',
             'become_member' => 'Staň se členem :brand',
             'swingers_events' => 'Swingers akce pro členy',
@@ -647,19 +647,19 @@ return [
             'filter_rating' => 'Rating',
             // Desktop filter row wording, exactly as the 1920 frame (home.jpg)
             // writes it; the phone row uses filter_* above (phone 360 px-11).
-            'desk_filter_all' => 'All Girls',
-            'desk_age_18_25' => '18-25 yo',
-            'desk_age_26_30' => '26-30 yo',
-            'desk_age_31_35' => '31-35 yo',
-            'desk_age_36_40' => '36-40 yo',
-            'desk_age_40_50' => '40-50 yo',
-            'desk_age_50_plus' => '50 yo +',
-            'desk_filter_recommendation' => 'Recommendation',
-            'desk_filter_verified_photo' => 'Verified photo',
+            'desk_filter_all' => 'Všechny',
+            'desk_age_18_25' => '18-25 let',
+            'desk_age_26_30' => '26-30 let',
+            'desk_age_31_35' => '31-35 let',
+            'desk_age_36_40' => '36-40 let',
+            'desk_age_40_50' => '40-50 let',
+            'desk_age_50_plus' => '50 let +',
+            'desk_filter_recommendation' => 'Doporučujeme',
+            'desk_filter_verified_photo' => 'Ověřené foto',
             'desk_filter_video' => 'Video',
-            'desk_filter_porn_actress' => 'Porno actress',
-            'desk_filter_new' => 'New',
-            'desk_filter_rating' => 'Rating',
+            'desk_filter_porn_actress' => 'Porno herečky',
+            'desk_filter_new' => 'Nové',
+            'desk_filter_rating' => 'Hodnocení',
             'desk_clear_filter' => 'zrušit filtr',
             'clear_filter' => 'zrušit filtr',
         ],
@@ -723,7 +723,7 @@ return [
             'create_profile_btn' => 'Vytvořit profil',
             'display_name_taken' => 'Toto zobrazované jméno je již obsazené. Zvolte prosím jiné.',
             'profile_created' => 'Váš profil byl vytvořen a odeslán ke kontrole!',
-            'saved' => 'Změna úspěšen uložena', // literally as home-4 (Roman, pass 4)
+            'saved' => 'Změna úspěšně uložena', // home-4; překlep z návrhu opraven (audit V1)
             'validation_summary' => 'Změny se neuložily, opravte prosím tyto chyby:',
             'savechanges' => 'Uložit změny',
             'saving' => 'Ukládám...',
@@ -895,6 +895,7 @@ return [
             'profile_link' => 'Profil',
             'your_rating' => 'Vaše hodnocení',
             'your_rating_label' => 'Ty',
+            'not_rated' => 'Zatím nehodnoceno',
             'others_rating_label' => 'Ostatní',
             'rate_30' => 'Hodnotit 30% - Nic pro mě',
             'rate_70' => 'Hodnotit 70% - Dobré',
@@ -971,5 +972,31 @@ return [
     'seo' => [
         'brand' => 'ZašukejSi.cz',
         'description' => 'Katalog společnic a escort služeb z celé České republiky. Hledejte podle kraje, města a služeb.',
+    ],
+
+    // Popisky pro čtečky obrazovky (audit 1. 12. 2026, V3).
+    'a11y' => [
+        'previous' => 'Předchozí',
+        'next' => 'Další',
+        'profile_actions' => 'Akce s profilem',
+        'previous_slide' => 'Předchozí snímek',
+        'next_slide' => 'Další snímek',
+        'previous_image' => 'Předchozí fotka',
+        'next_image' => 'Další fotka',
+        'close' => 'Zavřít',
+        'play_video' => 'Přehrát video',
+        'advertisement' => 'Reklama',
+        'full_size_image' => 'Fotka v plné velikosti',
+    ],
+
+    // Chybové stránky (audit 1. 12. 2026, V2).
+    'errors' => [
+        'home' => 'Zpět na úvod',
+        '403' => ['title' => 'Sem nemáte přístup', 'message' => 'Tato stránka je dostupná jen pro oprávněné účty.'],
+        '404' => ['title' => 'Stránka nenalezena', 'message' => 'Stránka neexistuje nebo byla odstraněna. Zkuste začít znovu na úvodní stránce.'],
+        '419' => ['title' => 'Platnost stránky vypršela', 'message' => 'Stránka byla otevřená příliš dlouho. Načtěte ji prosím znovu a akci zopakujte.'],
+        '429' => ['title' => 'Příliš mnoho požadavků', 'message' => 'Chvíli počkejte a zkuste to znovu.'],
+        '500' => ['title' => 'Něco se pokazilo', 'message' => 'Na chybě pracujeme. Zkuste to prosím za chvíli znovu.'],
+        '503' => ['title' => 'Probíhá údržba', 'message' => 'Web se právě aktualizuje. Za pár minut bude zpět.'],
     ],
 ];

@@ -534,7 +534,7 @@
         style="display: none; align-items: center; justify-content: center;">
         <div class="relative max-w-4xl max-h-full">
             {{-- No src until opened: src="" makes WebKit (Safari) request the page itself as an image and fire an error. --}}
-            <img id="modalImage" alt="Full size image"
+            <img id="modalImage" alt="{{ __('front.a11y.full_size_image') }}"
                 class="max-w-full max-h-full object-contain rounded-lg">
             <button type="button" onclick="closeImageModal()" aria-label="{{ __('auth.close') }}"
                 class="absolute top-4 right-4 bg-white text-gray-800 rounded-full p-2 hover:bg-gray-100">

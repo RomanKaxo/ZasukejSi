@@ -131,7 +131,7 @@
             <!-- Golden Background Section -->
             <div class="relative -mt-[3px] h-[159px] px-[18px] pt-[33px] rounded-[8px] border-b-4 border-[#F6E5BA]" style="background: linear-gradient(180deg, #F5E4B8 0%, #FFFFFF 100%);">
             <!-- Gold Star - Absolutely Positioned -->
-            <img src="{{ asset('images/gold-star.png') }}" alt="Gold Star" class="absolute -top-[35px] left-[calc(50%-4px)] -translate-x-1/2 w-[57px] h-[57px]">
+            <img src="{{ asset('images/gold-star.png') }}" alt="" class="absolute -top-[35px] left-[calc(50%-4px)] -translate-x-1/2 w-[57px] h-[57px]">
 
             <h3 class="text-[24px] leading-[36px] font-bold text-[#A07613] text-center whitespace-nowrap" style="font-family: 'Poppins', sans-serif;">{{ __('front.account.sidebar.vip_title') }}</h3>
             <a href="{{ route('account.subscription.index') }}" class="btn-gold w-full text-center !h-[46px] !py-0 !text-[16px] mt-[14px]">
