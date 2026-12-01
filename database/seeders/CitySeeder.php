@@ -51,6 +51,12 @@ class CitySeeder extends Seeder
             // CSV format: "city","city_ascii","lat","lng","country","iso2","iso3","admin_name","capital","population","id"
             // Indices:      0       1           2     3      4          5      6       7            8          9          10
             
+            // worldcities píše hlavní město anglicky; profily a web používají
+            // „Praha“ (audit 1. 12. 2026, M12).
+            if (strtoupper($row[5] ?? '') === 'CZ' && ($row[0] ?? '') === 'Prague') {
+                $row[0] = 'Praha';
+            }
+
             $batch[] = [
                 'name' => $row[0] ?? '',
                 'name_ascii' => $row[1] ?? '',

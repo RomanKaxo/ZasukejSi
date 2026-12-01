@@ -244,7 +244,7 @@ class DatabaseSeeder extends Seeder
         }
 
         // Czech demo users - females with profiles, males as members
-        $czechCities = ['Prague', 'Brno', 'Ostrava', 'Plzen', 'Liberec'];
+        $czechCities = ['Praha', 'Brno', 'Ostrava', 'Plzeň', 'Liberec'];
         $czechProfileData = [
             ['name' => 'Petra Nováková', 'gender' => 'female'],
             ['name' => 'Jana Svobodová', 'gender' => 'female'],

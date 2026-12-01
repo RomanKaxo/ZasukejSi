@@ -25,7 +25,7 @@ class ShowcaseProfilesSeeder extends Seeder
             [
                 'email' => 'showcase-tamara@example.com',
                 'name' => 'Tamara',
-                'city' => 'Prague',
+                'city' => 'Praha',
                 'card_location' => 'Praha',
                 'age' => 19,
                 'height_cm' => 168,
