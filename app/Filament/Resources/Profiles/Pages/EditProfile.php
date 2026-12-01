@@ -25,6 +25,15 @@ class EditProfile extends EditRecord
         // in into the canonical one the form is built around.
         $data['availability_hours'] = Availability::normalize($this->record->availability_hours);
 
+        // Jazyky jsou uložené jako „cs, en“, ale výběr s více hodnotami chce
+        // pole. Filament 4.17 převádí ne-pole na [] ještě před
+        // formatStateUsing(), takže by uložení v administraci jazyky smazalo.
+        if (is_string($data['content']['languages'] ?? null)) {
+            $data['content']['languages'] = array_values(array_filter(
+                array_map('trim', explode(',', $data['content']['languages']))
+            ));
+        }
+
         return $data;
     }
 

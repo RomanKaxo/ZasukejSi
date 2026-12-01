@@ -87,9 +87,12 @@ class MobileMenuOrderTest extends TestCase
     {
         $html = $this->get('/')->getContent();
 
-        foreach (['Registrace', 'Log-in', 'Česky', 'English', 'Русский'] as $expected) {
+        foreach (['Registrace', 'Log-in', 'Česky', 'English'] as $expected) {
             $this->assertStringContainsString($expected, $html);
         }
+
+        // Ruština je vypnutá, dokud není přeložená (audit 1. 12. 2026, Z5).
+        $this->assertStringNotContainsString('Русский', $html);
     }
 
     public function test_every_provider_section_is_reachable_from_the_header_menu(): void
