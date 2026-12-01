@@ -47,10 +47,10 @@ class ScrapeRunCommand extends Command
         $this->info("Zdroj: {$source->name} ({$source->base_url})");
 
         $run = $runner->run($source, $options, function (string $message, array $data = []) {
-            $this->line('  ' . $message);
+            $this->line('  '.$message);
 
             if ($data !== []) {
-                $this->line('    ' . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+                $this->line('    '.json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
             }
         });
 

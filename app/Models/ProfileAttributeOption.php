@@ -122,7 +122,7 @@ class ProfileAttributeOption extends Model
     {
         try {
             return Profile::query()
-                ->where('content->' . $this->attribute, $this->getTranslation('label', 'cs'))
+                ->where('content->'.$this->attribute, $this->getTranslation('label', 'cs'))
                 ->count();
         } catch (Throwable) {
             return 0;

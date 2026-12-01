@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Service;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -10,10 +11,12 @@ class ServicesManager extends Component
 {
     // Profile state
     public $hasProfile = false;
+
     public $profile = null;
 
     // Services state
     public $services = [];
+
     public $selectedServices = [];
 
     // Languages state — the 20 most widely spoken languages in Europe.
@@ -23,22 +26,26 @@ class ServicesManager extends Component
         'Švédština', 'Maďarština', 'Čeština', 'Bulharština', 'Srbština',
         'Slovenština', 'Dánština', 'Finština', 'Norština', 'Ukrajinština',
     ];
+
     public $selectedLanguages = [];
 
     // Availability state
     public $days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
     public $alwaysOnline = false;
+
     public $schedule = [];
+
     public string $availabilityMessage = '';
 
     public function mount()
     {
         // Get user with profile relationship loaded
-        $user = \App\Models\User::with('profile')->find(Auth::id());
+        $user = User::with('profile')->find(Auth::id());
         $this->profile = $user->profile;
 
         // Set profile state
-        $this->hasProfile = !is_null($this->profile);
+        $this->hasProfile = ! is_null($this->profile);
 
         // Load all active services
         $this->services = Service::active()->ordered()->get();
@@ -75,7 +82,7 @@ class ServicesManager extends Component
         $user = Auth::user();
 
         // Profile must exist (enforced by middleware)
-        if (!$user->profile) {
+        if (! $user->profile) {
             return;
         }
 
@@ -87,6 +94,7 @@ class ServicesManager extends Component
 
         if (! $service) {
             session()->flash('error', __('front.account.services.invalid_service'));
+
             return;
         }
 
@@ -107,14 +115,15 @@ class ServicesManager extends Component
         $user = Auth::user();
 
         // Profile must exist (enforced by middleware)
-        if (!$user->profile) {
+        if (! $user->profile) {
             return;
         }
 
         // Only allow languages from the known list — anything else is rejected
         // so the stored value never drifts from what the UI can display.
-        if (!in_array($language, $this->languages, true)) {
+        if (! in_array($language, $this->languages, true)) {
             session()->flash('error', __('front.account.services.invalid_language'));
+
             return;
         }
 
@@ -141,7 +150,7 @@ class ServicesManager extends Component
     {
         $user = Auth::user();
 
-        if (!$user->profile) {
+        if (! $user->profile) {
             return;
         }
 

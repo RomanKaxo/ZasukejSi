@@ -2,12 +2,22 @@
 
 namespace App\Livewire;
 
+use App\Models\City;
+use App\Models\Country;
+use App\Models\Notification;
 use App\Models\Profile;
+use App\Models\ProfileAttributeOption;
+use App\Models\User;
+use App\Support\Availability;
 use Illuminate\Support\Facades\Auth;
-use Livewire\Component;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Rule;
+use Livewire\Component;
 
 class ProfileForm extends Component
 {
@@ -28,11 +38,14 @@ class ProfileForm extends Component
 
     // Password change fields
     public $current_password = '';
+
     public $new_password = '';
+
     public $new_password_confirmation = '';
 
     // Email change fields
     public $new_email = '';
+
     public $email_change_password = '';
 
     #[Rule('nullable|string|max:255')]
@@ -111,13 +124,19 @@ class ProfileForm extends Component
     // Fixed 30-minute / 60-minute price slots, shown as dedicated fields
     // above the free-form custom-duration rows in $local_prices/$global_prices.
     public $local_price_30_incall = '';
+
     public $local_price_30_outcall = '';
+
     public $local_price_60_incall = '';
+
     public $local_price_60_outcall = '';
 
     public $global_price_30_incall = '';
+
     public $global_price_30_outcall = '';
+
     public $global_price_60_incall = '';
+
     public $global_price_60_outcall = '';
 
     public $contacts = [];
@@ -139,9 +158,11 @@ class ProfileForm extends Component
     #[Computed]
     public function bustSizeOptions(): array
     {
-        return array_keys(\App\Models\ProfileAttributeOption::optionsFor('bust_size'));
+        return array_keys(ProfileAttributeOption::optionsFor('bust_size'));
     }
+
     public $currencyOptions = ['Kč'];
+
     public $globalCurrencyOptions = ['EUR'];
 
     // Options arrays
@@ -173,7 +194,7 @@ class ProfileForm extends Component
         $profile = $user->profile;
 
         // Set profile state
-        $this->hasProfile = !is_null($profile);
+        $this->hasProfile = ! is_null($profile);
 
         // Load user data
         $this->name = $user->name;
@@ -204,7 +225,7 @@ class ProfileForm extends Component
             // imploding the stored array gave "Array" on the canonical shape,
             // which nests a schedule under a key. Availability::toText knows
             // every shape this column has been written in.
-            $this->availability_hours = \App\Support\Availability::toText($profile->availability_hours);
+            $this->availability_hours = Availability::toText($profile->availability_hours);
             [
                 $this->local_price_30_incall,
                 $this->local_price_30_outcall,
@@ -220,8 +241,8 @@ class ProfileForm extends Component
                 $this->global_price_60_outcall,
                 $this->global_prices,
             ] = $this->splitFixedPrices($this->normalizePriceRows($profile->global_prices));
-            $this->contacts = is_array($profile->contacts) 
-                ? $profile->contacts 
+            $this->contacts = is_array($profile->contacts)
+                ? $profile->contacts
                 : [];
             $this->status = $profile->status ?? '';
             $this->is_public = $profile->is_public ?? false;
@@ -238,7 +259,8 @@ class ProfileForm extends Component
      */
     public function isAdmin(): bool
     {
-        $user = \App\Models\User::with('roles')->find(Auth::id());
+        $user = User::with('roles')->find(Auth::id());
+
         return $user->roles()->where('name', 'admin')->exists();
     }
 
@@ -272,7 +294,7 @@ class ProfileForm extends Component
 
     public function canPublishProfile(): bool
     {
-        if (!$this->hasProfile) {
+        if (! $this->hasProfile) {
             return false;
         }
 
@@ -285,8 +307,8 @@ class ProfileForm extends Component
     {
         return $this->hasProfile
             && in_array($field, $this->publishRequiredFields, true)
-            && !$this->filledForPublication($field)
-            && !$this->canPublishProfile();
+            && ! $this->filledForPublication($field)
+            && ! $this->canPublishProfile();
     }
 
     protected function filledForPublication(string $field): bool
@@ -297,12 +319,12 @@ class ProfileForm extends Component
             return trim($value) !== '';
         }
 
-        return !empty($value);
+        return ! empty($value);
     }
 
     protected function syncPublicationState(): void
     {
-        if (!$this->canPublishProfile()) {
+        if (! $this->canPublishProfile()) {
             $this->is_public = false;
         }
     }
@@ -329,8 +351,6 @@ class ProfileForm extends Component
         }
     }
 
-
-
     public function loadCountries()
     {
         // Same countries as shown in the homepage "browse by country" sidebar
@@ -340,8 +360,8 @@ class ProfileForm extends Component
         $this->countries = collect($allowedCodes)
             ->map(fn (string $code) => [
                 'code' => $code,
-                'name' => \App\Models\Country::isoName($code),
-            ])->sortBy(fn (array $country) => \Illuminate\Support\Str::ascii($country['name']))->values()->toArray();
+                'name' => Country::isoName($code),
+            ])->sortBy(fn (array $country) => Str::ascii($country['name']))->values()->toArray();
     }
 
     /**
@@ -359,11 +379,11 @@ class ProfileForm extends Component
             return [];
         }
 
-        return \Illuminate\Support\Facades\Cache::remember(
-            'profile-form-cities-' . md5(implode(',', $codes)),
+        return Cache::remember(
+            'profile-form-cities-'.md5(implode(',', $codes)),
             now()->addDay(),
             function () use ($codes) {
-                return \App\Models\City::whereIn('country_code', array_map('strtoupper', $codes))
+                return City::whereIn('country_code', array_map('strtoupper', $codes))
                     ->orderByDesc('population')
                     ->get(['name', 'country_code'])
                     ->groupBy(fn ($city) => strtolower($city->country_code))
@@ -405,6 +425,7 @@ class ProfileForm extends Component
         foreach ($value as $slot => $price) {
             if (is_array($price)) {
                 $rows[] = $price;
+
                 continue;
             }
 
@@ -446,6 +467,7 @@ class ProfileForm extends Component
                     'incall' => $row['incall_price'] ?? '',
                     'outcall' => $row['outcall_price'] ?? '',
                 ];
+
                 continue;
             }
 
@@ -455,6 +477,7 @@ class ProfileForm extends Component
                     'incall' => $row['incall_price'] ?? '',
                     'outcall' => $row['outcall_price'] ?? '',
                 ];
+
                 continue;
             }
 
@@ -504,7 +527,7 @@ class ProfileForm extends Component
         foreach ($this->{$kind.'_prices'} as $index => $row) {
             $duration = (string) (float) $row['time_hours'];
             if (isset($seen[$duration])) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     $kind.'_prices.'.$index.'.time_hours' => __('validation.distinct', ['attribute' => __('front.profiles.form.time_hours')]),
                 ]);
             }
@@ -547,7 +570,7 @@ class ProfileForm extends Component
         $this->local_prices[] = [
             'time_hours' => '',
             'incall_price' => '',
-            'outcall_price' => ''
+            'outcall_price' => '',
         ];
     }
 
@@ -562,7 +585,7 @@ class ProfileForm extends Component
         $this->global_prices[] = [
             'time_hours' => '',
             'incall_price' => '',
-            'outcall_price' => ''
+            'outcall_price' => '',
         ];
     }
 
@@ -576,7 +599,7 @@ class ProfileForm extends Component
     {
         $this->contacts[] = [
             'type' => 'phone',
-            'value' => ''
+            'value' => '',
         ];
     }
 
@@ -600,7 +623,7 @@ class ProfileForm extends Component
 
             $exists = $query->where(function ($q) use ($value) {
                 $q->where('display_name->en', $value)
-                  ->orWhere('display_name->cs', $value);
+                    ->orWhere('display_name->cs', $value);
             })->exists();
 
             if ($exists) {
@@ -620,11 +643,11 @@ class ProfileForm extends Component
                 return; // City is optional, skip validation if empty
             }
 
-            $exists = \App\Models\City::forCountry($this->country_code)
+            $exists = City::forCountry($this->country_code)
                 ->where('name', $value)
                 ->exists();
 
-            if (!$exists) {
+            if (! $exists) {
                 $fail(__('front.profiles.form.city_must_be_selected'));
             }
         };
@@ -636,7 +659,7 @@ class ProfileForm extends Component
      */
     public function createProfile()
     {
-        $user = \App\Models\User::find(Auth::id());
+        $user = User::find(Auth::id());
 
         // Guard: only users without a profile can create one, and only
         // providers — profile pages are `gender:female` (admins bypass).
@@ -684,9 +707,9 @@ class ProfileForm extends Component
         $this->hasProfile = true;
 
         // Notify admins about new profile submission
-        $admins = \App\Models\User::role('admin')->get();
+        $admins = User::role('admin')->get();
         foreach ($admins as $admin) {
-            \App\Models\Notification::createForUser(
+            Notification::createForUser(
                 $admin->id,
                 __('notifications.admin.new_profile_title'),
                 __('notifications.admin.new_profile_message', ['name' => $profile->display_name]),
@@ -705,15 +728,15 @@ class ProfileForm extends Component
     public function save()
     {
         $user = Auth::user();
-        $user = \App\Models\User::find($user->id);
+        $user = User::find($user->id);
         $isAdmin = $this->isAdmin();
         $this->syncPublicationState();
-        
+
         // Build validation rules for user data
         $validationRules = [
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
-            'phone' => 'nullable|string|max:20|unique:users,phone,' . $user->id,
+            'email' => 'required|email|max:255|unique:users,email,'.$user->id,
+            'phone' => 'nullable|string|max:20|unique:users,phone,'.$user->id,
         ];
 
         // If user has a profile, validate profile fields as required
@@ -740,7 +763,7 @@ class ProfileForm extends Component
             // value, so an unpopulated catalogue only relaxes the rule.
             $validationRules['bust_size'] = $this->bustSizeOptions === []
                 ? 'nullable|string|max:8'
-                : 'nullable|string|in:' . implode(',', $this->bustSizeOptions);
+                : 'nullable|string|in:'.implode(',', $this->bustSizeOptions);
             $validationRules['languages'] = 'nullable|string|max:255';
             $validationRules['availability_hours'] = 'nullable|string';
             $validationRules['local_price_30_incall'] = 'nullable|numeric|min:0';
@@ -770,14 +793,14 @@ class ProfileForm extends Component
         }
 
         // Add password validation rules if user is changing password
-        if (!empty($this->current_password) || !empty($this->new_password) || !empty($this->new_password_confirmation)) {
+        if (! empty($this->current_password) || ! empty($this->new_password) || ! empty($this->new_password_confirmation)) {
             $validationRules['current_password'] = 'required|current_password';
-            $validationRules['new_password'] = ['required', 'string', \Illuminate\Validation\Rules\Password::defaults(), 'confirmed'];
+            $validationRules['new_password'] = ['required', 'string', Password::defaults(), 'confirmed'];
         }
 
         $emailChanged = trim((string) $this->new_email) !== '' && $user->email !== $this->new_email;
         if ($emailChanged) {
-            $validationRules['new_email'] = 'required|email|max:255|unique:users,email,' . $user->id;
+            $validationRules['new_email'] = 'required|email|max:255|unique:users,email,'.$user->id;
             $validationRules['email_change_password'] = 'required|current_password';
         }
 
@@ -787,7 +810,7 @@ class ProfileForm extends Component
                 $this->validatePriceDurations('local');
                 $this->validatePriceDurations('global');
             }
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             // A validation failure anywhere in this form (e.g. a price row
             // with an incall/outcall amount but no duration) used to fail
             // silently: nothing saved, no scroll, no banner — the error sat
@@ -817,7 +840,7 @@ class ProfileForm extends Component
         }
 
         // Update password if provided
-        if (!empty($this->new_password)) {
+        if (! empty($this->new_password)) {
             $user->password = bcrypt($this->new_password);
             // Clear password fields after update
             $this->current_password = '';
@@ -866,7 +889,7 @@ class ProfileForm extends Component
                 'availability_hours' => $this->availability_hours === $this->mountedAvailabilityHours
                     ? $user->profile->availability_hours
                     : ($this->availability_hours
-                        ? \App\Support\Availability::fromText($this->availability_hours, $user->profile->availability_hours ?? null)
+                        ? Availability::fromText($this->availability_hours, $user->profile->availability_hours ?? null)
                         : null),
                 'local_prices' => $this->buildPriceRows(
                     $this->local_price_30_incall,
@@ -908,7 +931,7 @@ class ProfileForm extends Component
 
             return;
         }
-        
+
         // Scroll to top after successful save
         $this->js('window.scrollTo({top: 0, behavior: "smooth"})');
     }

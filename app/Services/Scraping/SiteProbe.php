@@ -30,8 +30,7 @@ class SiteProbe
         private readonly HttpFetcher $fetcher,
         private readonly SitemapReader $sitemap,
         private readonly FieldExtractor $extractor,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{
@@ -48,7 +47,7 @@ class SiteProbe
      */
     public function run(ScrapeSource $source, ?string $listingUrl = null): array
     {
-        $url = $listingUrl ?: rtrim($source->base_url, '/') . '/' . ltrim((string) $source->setting('listing_path'), '/');
+        $url = $listingUrl ?: rtrim($source->base_url, '/').'/'.ltrim((string) $source->setting('listing_path'), '/');
 
         $report = [
             'url' => $url,
@@ -65,7 +64,7 @@ class SiteProbe
         try {
             $html = $this->fetcher->get($source, $url);
         } catch (Throwable $e) {
-            $report['notes'][] = 'Stránku se nepodařilo stáhnout: ' . $e->getMessage();
+            $report['notes'][] = 'Stránku se nepodařilo stáhnout: '.$e->getMessage();
 
             return $report;
         }
@@ -78,15 +77,15 @@ class SiteProbe
 
         if ($report['links'] === []) {
             $report['notes'][] = 'Na stránce se nenašla žádná skupina podobných odkazů. '
-                . 'Buď to není výpis, nebo se obsah skládá až v prohlížeči.';
+                .'Buď to není výpis, nebo se obsah skládá až v prohlížeči.';
         }
 
         if ($report['client_rendered']) {
             $report['notes'][] = $report['embedded'] === []
                 ? 'Stránka se skládá až v prohlížeči a nemá v sobě vložená data. Selektory tu nenajdou nic '
-                    . 'a scraper JavaScript nespouští — pomůže jedině stahování přes externí renderer.'
+                    .'a scraper JavaScript nespouští — pomůže jedině stahování přes externí renderer.'
                 : 'Stránka se skládá až v prohlížeči, ale data v sobě veze. Použijte selektory „json:…" '
-                    . 'z výpisu níž — jsou to hodnoty z vlastní datové struktury webu, takže přežijí i redesign.';
+                    .'z výpisu níž — jsou to hodnoty z vlastní datové struktury webu, takže přežijí i redesign.';
         }
 
         if ($report['structured'] === []) {
@@ -144,7 +143,7 @@ class SiteProbe
     /** @return array<string, mixed> */
     private function encoding(string $html): array
     {
-        $encoding = new PageEncoding();
+        $encoding = new PageEncoding;
 
         return [
             'declared' => $encoding->declaredCharset($html) ?? 'neuvedeno',
@@ -251,7 +250,7 @@ class SiteProbe
 
         // A shape with nothing variable in it is a section, not a detail page.
         return in_array('{číslo}', $shaped, true) || in_array('{název}', $shaped, true)
-            ? '/' . implode('/', $shaped)
+            ? '/'.implode('/', $shaped)
             : null;
     }
 
@@ -261,7 +260,7 @@ class SiteProbe
         $escaped = preg_quote($shape, '#');
         $escaped = str_replace([preg_quote('{číslo}', '#'), preg_quote('{název}', '#')], ['\d+', '[^/]+'], $escaped);
 
-        return '#' . $escaped . '/?$#u';
+        return '#'.$escaped.'/?$#u';
     }
 
     /** The most specific class on the link, as a CSS selector. */
@@ -276,6 +275,6 @@ class SiteProbe
         $first = preg_split('/\s+/', $class)[0] ?? '';
 
         // Utility soup like `mt-2` says nothing about what the link is.
-        return preg_match('/^[a-z][a-z0-9_-]{3,}$/i', $first) ? 'a.' . $first : null;
+        return preg_match('/^[a-z][a-z0-9_-]{3,}$/i', $first) ? 'a.'.$first : null;
     }
 }

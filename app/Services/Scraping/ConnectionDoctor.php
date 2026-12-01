@@ -45,7 +45,7 @@ class ConnectionDoctor
     {
         return [
             'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
-                . '(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+                .'(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
             'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
             'Accept-Language' => 'cs-CZ,cs;q=0.9,en;q=0.8',
             'Accept-Encoding' => 'gzip, deflate, br',
@@ -101,7 +101,7 @@ class ConnectionDoctor
         $attempts[] = $this->attempt(
             'Prohlížeč + Referer z téhož webu',
             $url,
-            self::browserHeaders($host) + ['Referer' => $root . '/'],
+            self::browserHeaders($host) + ['Referer' => $root.'/'],
             $source,
         );
 
@@ -109,7 +109,7 @@ class ConnectionDoctor
         //    zablokovaná celá adresa serveru, nebo jen tahle cesta.
         $attempts[] = $this->attempt(
             'robots.txt se současným nastavením',
-            $root . '/robots.txt',
+            $root.'/robots.txt',
             app(HttpFetcher::class)->headers($source),
             $source,
             probe: true,
@@ -119,7 +119,7 @@ class ConnectionDoctor
         if (rtrim($url, '/') !== $root) {
             $attempts[] = $this->attempt(
                 'Domovská stránka jako prohlížeč',
-                $root . '/',
+                $root.'/',
                 self::browserHeaders($host),
                 $source,
                 probe: true,
@@ -205,20 +205,13 @@ class ConnectionDoctor
         // Pořadí od nejkonkrétnějšího: kontrola prohlížeče se řeší úplně jinak
         // než prostá blokace, a hlavička cf-ray je na obojím.
         return match (true) {
-            str_contains($haystack, 'just a moment') || str_contains($haystack, 'enable javascript and cookies')
-                => 'Cloudflare — kontrola prohlížeče (vyžaduje JavaScript)',
-            str_contains($haystack, 'attention required') || str_contains($haystack, 'cf-error')
-                => 'Cloudflare (stránka blokace)',
-            $response->header('cf-ray') !== '' && $response->header('cf-ray') !== null
-                => 'Cloudflare (hlavička cf-ray)',
-            $response->header('x-datadome') !== '' && $response->header('x-datadome') !== null
-                => 'DataDome',
-            str_contains($haystack, 'incapsula') || str_contains($haystack, '_incap_')
-                => 'Imperva / Incapsula',
-            str_contains($haystack, 'akamai') && str_contains($haystack, 'reference #')
-                => 'Akamai',
-            str_contains($haystack, 'access denied') || str_contains($haystack, 'přístup odepřen')
-                => 'Obecná stránka „přístup odepřen"',
+            str_contains($haystack, 'just a moment') || str_contains($haystack, 'enable javascript and cookies') => 'Cloudflare — kontrola prohlížeče (vyžaduje JavaScript)',
+            str_contains($haystack, 'attention required') || str_contains($haystack, 'cf-error') => 'Cloudflare (stránka blokace)',
+            $response->header('cf-ray') !== '' && $response->header('cf-ray') !== null => 'Cloudflare (hlavička cf-ray)',
+            $response->header('x-datadome') !== '' && $response->header('x-datadome') !== null => 'DataDome',
+            str_contains($haystack, 'incapsula') || str_contains($haystack, '_incap_') => 'Imperva / Incapsula',
+            str_contains($haystack, 'akamai') && str_contains($haystack, 'reference #') => 'Akamai',
+            str_contains($haystack, 'access denied') || str_contains($haystack, 'přístup odepřen') => 'Obecná stránka „přístup odepřen"',
             default => null,
         };
     }
@@ -245,29 +238,29 @@ class ConnectionDoctor
         }
 
         if ($worked !== []) {
-            return 'Prošlo: „' . $worked[0]['label'] . '". Níže je nastavení, které to zařídí natrvalo.';
+            return 'Prošlo: „'.$worked[0]['label'].'". Níže je nastavení, které to zařídí natrvalo.';
         }
 
         if ($protection !== null && str_contains($protection, 'JavaScript')) {
             return 'Web má před sebou kontrolu prohlížeče, která vyžaduje JavaScript. Žádná kombinace hlaviček '
-                . 'to neobejde — pomůže jedině stahování přes externí renderer (nastavení `render_endpoint`) '
-                . 'nebo proxy s adresou, které web důvěřuje.';
+                .'to neobejde — pomůže jedině stahování přes externí renderer (nastavení `render_endpoint`) '
+                .'nebo proxy s adresou, které web důvěřuje.';
         }
 
         if ($protection !== null) {
-            return 'Odmítá nás ochranná služba: ' . $protection . '. Změna hlaviček nepomohla, takže rozhoduje '
-                . 'nejspíš adresa serveru. Řešením je proxy u zdroje, nebo domluva s provozovatelem webu.';
+            return 'Odmítá nás ochranná služba: '.$protection.'. Změna hlaviček nepomohla, takže rozhoduje '
+                .'nejspíš adresa serveru. Řešením je proxy u zdroje, nebo domluva s provozovatelem webu.';
         }
 
         $robots = array_values(array_filter($attempts, fn (array $a) => str_contains($a['label'], 'robots.txt')));
 
         if ($robots !== [] && $robots[0]['ok']) {
             return 'robots.txt se stáhnout dá, ale zkoumaná stránka ne. Blokace je na té cestě, ne na adrese '
-                . 'serveru — zkuste jiný vstupní bod nebo se podívejte, jestli stránka existuje.';
+                .'serveru — zkuste jiný vstupní bod nebo se podívejte, jestli stránka existuje.';
         }
 
         return 'Neprošlo nic, ani robots.txt. Vypadá to na blokaci adresy tohohle serveru. '
-            . 'Pomůže proxy u zdroje, nebo stahovat odjinud.';
+            .'Pomůže proxy u zdroje, nebo stahovat odjinud.';
     }
 
     /**
@@ -290,7 +283,7 @@ class ConnectionDoctor
             }
 
             if (str_contains($attempt['label'], 'Referer')) {
-                $headers = self::browserHeaders($host) + ['Referer' => $root . '/'];
+                $headers = self::browserHeaders($host) + ['Referer' => $root.'/'];
             } elseif (str_contains($attempt['label'], 'prohlížeč')) {
                 $headers = self::browserHeaders($host);
             } else {
@@ -320,6 +313,6 @@ class ConnectionDoctor
             return null;
         }
 
-        return mb_strlen($text) > 300 ? mb_substr($text, 0, 300) . '…' : $text;
+        return mb_strlen($text) > 300 ? mb_substr($text, 0, 300).'…' : $text;
     }
 }

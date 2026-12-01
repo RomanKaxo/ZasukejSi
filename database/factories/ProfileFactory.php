@@ -3,11 +3,11 @@
 namespace Database\Factories;
 
 use App\Models\Profile;
-use Illuminate\Database\Eloquent\Factories\Factory;
 use Faker\Factory as FakerFactory;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Profile>
+ * @extends Factory<Profile>
  */
 class ProfileFactory extends Factory
 {
@@ -21,23 +21,23 @@ class ProfileFactory extends Factory
     public function definition(): array
     {
         // Ensure Faker is available (important for production)
-        if (!function_exists('fake')) {
+        if (! function_exists('fake')) {
             $faker = FakerFactory::create();
         } else {
             $faker = fake();
         }
-        
+
         $firstName = $faker->firstName('female');
         $lastName = $faker->lastName();
-        
+
         // Generate realistic cities from Czech Republic and nearby regions
         $cities = [
-            'Praha', 'Brno', 'Ostrava', 'Plzeň', 'Liberec', 'Olomouc', 
+            'Praha', 'Brno', 'Ostrava', 'Plzeň', 'Liberec', 'Olomouc',
             'České Budějovice', 'Hradec Králové', 'Ústí nad Labem', 'Pardubice',
             'Zlín', 'Havířov', 'Kladno', 'Most', 'Opava', 'Frýdek-Místek',
-            'Jihlava', 'Teplice', 'Karlovy Vary', 'Děčín'
+            'Jihlava', 'Teplice', 'Karlovy Vary', 'Děčín',
         ];
-        
+
         // Random availability hours
         $weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
         $availabilityHours = [];
@@ -48,7 +48,7 @@ class ProfileFactory extends Factory
                 $availabilityHours[$day] = sprintf('%02d:00-%02d:00', $startHour, $endHour);
             }
         }
-        
+
         // Generate price arrays.
         //
         // These must be a LIST of {time_hours, incall_price, outcall_price} rows:
@@ -79,14 +79,14 @@ class ProfileFactory extends Factory
                 ];
             }
         }
-        
+
         // Generate rich content for Filament blocks
         $content = $this->generateBlockContent($faker);
 
         return [
             'display_name' => [
-                'en' => $firstName . ' ' . $lastName,
-                'cs' => $firstName . ' ' . $lastName,
+                'en' => $firstName.' '.$lastName,
+                'cs' => $firstName.' '.$lastName,
             ],
             'age' => $faker->numberBetween(18, 55),
             'city' => $faker->randomElement($cities),
@@ -107,7 +107,7 @@ class ProfileFactory extends Factory
             'verified_at' => $faker->boolean(60) ? now()->subDays($faker->numberBetween(1, 30)) : null,
         ];
     }
-    
+
     /**
      * Generate realistic about text
      */
@@ -120,7 +120,7 @@ class ProfileFactory extends Factory
                 'Dobrý den, nabízím diskrétní a profesionální služby.',
                 'Zdravím Vás, jsem elegantní společnice pro náročné klienty.',
             ];
-            
+
             $qualities = [
                 'Mám rád diskrétnost a profesionalitu.',
                 'Zajišťuji příjemné a uvolněné prostředí.',
@@ -128,7 +128,7 @@ class ProfileFactory extends Factory
                 'Mám smysl pro humor a ráda bavím.',
                 'Jsem komunikativní a otevřený/á.',
             ];
-            
+
             $services = [
                 'Nabízím širokou škálu služeb podle Vašich přání.',
                 'Rád/a splním Vaše fantazie v rámci mých možností.',
@@ -142,7 +142,7 @@ class ProfileFactory extends Factory
                 'Good day, I offer discreet and professional services.',
                 'Greetings, I am an elegant companion for discerning clients.',
             ];
-            
+
             $qualities = [
                 'I value discretion and professionalism.',
                 'I ensure a pleasant and relaxed environment.',
@@ -150,7 +150,7 @@ class ProfileFactory extends Factory
                 'I have a sense of humor and love to entertain.',
                 'I am communicative and open-minded.',
             ];
-            
+
             $services = [
                 'I offer a wide range of services according to your wishes.',
                 'I am happy to fulfill your fantasies within my capabilities.',
@@ -158,26 +158,26 @@ class ProfileFactory extends Factory
                 'I always respect agreed times and conditions.',
             ];
         }
-        
-        $text = $faker->randomElement($intros) . ' ';
-        $text .= $faker->randomElement($qualities) . ' ';
-        $text .= $faker->randomElement($qualities) . ' ';
-        $text .= $faker->randomElement($services) . ' ';
-        
+
+        $text = $faker->randomElement($intros).' ';
+        $text .= $faker->randomElement($qualities).' ';
+        $text .= $faker->randomElement($qualities).' ';
+        $text .= $faker->randomElement($services).' ';
+
         if ($faker->boolean(50)) {
             $text .= $faker->sentence();
         }
-        
+
         return $text;
     }
-    
+
     /**
      * Generate block content for Filament blocks
      */
     private function generateBlockContent($faker): array
     {
         $blocks = [];
-        
+
         // Add some random blocks
         if ($faker->boolean(60)) {
             $blocks[] = [
@@ -187,7 +187,7 @@ class ProfileFactory extends Factory
                 ],
             ];
         }
-        
+
         if ($faker->boolean(40)) {
             $blocks[] = [
                 'type' => 'SkyRaptor\\FilamentBlocksBuilder\\Blocks\\Typography\\Heading',
@@ -197,12 +197,12 @@ class ProfileFactory extends Factory
                 ],
             ];
         }
-        
+
         if ($faker->boolean(50)) {
             $blocks[] = [
                 'type' => 'SkyRaptor\\FilamentBlocksBuilder\\Blocks\\Typography\\Paragraph',
                 'data' => [
-                    'content' => '• ' . implode("\n• ", [
+                    'content' => '• '.implode("\n• ", [
                         $faker->sentence(),
                         $faker->sentence(),
                         $faker->sentence(),
@@ -210,7 +210,7 @@ class ProfileFactory extends Factory
                 ],
             ];
         }
-        
+
         return $blocks;
     }
 
@@ -243,7 +243,7 @@ class ProfileFactory extends Factory
             'is_public' => true,
         ]);
     }
-    
+
     /**
      * Indicate that the profile is VIP (verified).
      */
@@ -253,7 +253,7 @@ class ProfileFactory extends Factory
             'verified_at' => now()->subDays(fake()->numberBetween(1, 30)),
         ]);
     }
-    
+
     /**
      * Indicate that the profile is female.
      */
@@ -262,16 +262,17 @@ class ProfileFactory extends Factory
         return $this->state(function (array $attributes) {
             $firstName = fake()->firstName('female');
             $lastName = fake()->lastName();
+
             return [
                 'gender' => 'female',
                 'display_name' => [
-                    'en' => $firstName . ' ' . $lastName,
-                    'cs' => $firstName . ' ' . $lastName,
+                    'en' => $firstName.' '.$lastName,
+                    'cs' => $firstName.' '.$lastName,
                 ],
             ];
         });
     }
-    
+
     /**
      * Indicate that the profile is male.
      */
@@ -280,16 +281,17 @@ class ProfileFactory extends Factory
         return $this->state(function (array $attributes) {
             $firstName = fake()->firstName('male');
             $lastName = fake()->lastName();
+
             return [
                 'gender' => 'male',
                 'display_name' => [
-                    'en' => $firstName . ' ' . $lastName,
-                    'cs' => $firstName . ' ' . $lastName,
+                    'en' => $firstName.' '.$lastName,
+                    'cs' => $firstName.' '.$lastName,
                 ],
             ];
         });
     }
-    
+
     /**
      * Create a complete profile ready for public display.
      */
@@ -297,7 +299,7 @@ class ProfileFactory extends Factory
     {
         return $this->approved()->public()->verified();
     }
-    
+
     /**
      * Indicate the profile is pending approval.
      */
@@ -307,7 +309,7 @@ class ProfileFactory extends Factory
             'status' => 'pending',
         ]);
     }
-    
+
     /**
      * Indicate the profile is a draft.
      */

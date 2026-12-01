@@ -12,17 +12,17 @@ class CreateService extends CreateRecord
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $currentLocale = app()->getLocale();
-        
+
         // Handle translatable fields - set up initial translations
         if (isset($data['name'])) {
             $data['name'] = [
-                $currentLocale => $data['name']
+                $currentLocale => $data['name'],
             ];
         }
 
         if (isset($data['description'])) {
             $data['description'] = [
-                $currentLocale => $data['description']
+                $currentLocale => $data['description'],
             ];
         }
 

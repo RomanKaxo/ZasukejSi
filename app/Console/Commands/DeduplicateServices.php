@@ -34,7 +34,7 @@ class DeduplicateServices extends Command
         $duplicated = $groups->filter(fn ($rows) => $rows->count() > 1);
 
         if ($duplicated->isEmpty()) {
-            $this->info('Žádné duplicity. Služeb celkem: ' . Service::count());
+            $this->info('Žádné duplicity. Služeb celkem: '.Service::count());
 
             return self::SUCCESS;
         }
@@ -69,7 +69,7 @@ class DeduplicateServices extends Command
         // Remapping can leave a profile pointing at the kept service twice.
         $this->dropDuplicatePivots();
 
-        $this->info("Smazáno {$removed} duplicit, přepojeno {$remapped} vazeb. Zbývá služeb: " . Service::count());
+        $this->info("Smazáno {$removed} duplicit, přepojeno {$remapped} vazeb. Zbývá služeb: ".Service::count());
 
         return self::SUCCESS;
     }

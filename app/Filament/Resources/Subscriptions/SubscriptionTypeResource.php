@@ -6,17 +6,18 @@ use App\Filament\Resources\Subscriptions\Pages\CreateSubscriptionType;
 use App\Filament\Resources\Subscriptions\Pages\EditSubscriptionType;
 use App\Filament\Resources\Subscriptions\Pages\ListSubscriptionTypes;
 use App\Models\SubscriptionType;
+use App\Support\Currencies;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Repeater;
-use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -233,11 +234,11 @@ class SubscriptionTypeResource extends Resource
                     ->state(function ($record) {
                         $parts = [];
 
-                        foreach (\App\Support\Currencies::codes() as $code) {
+                        foreach (Currencies::codes() as $code) {
                             $amount = $record->priceIn($code);
 
                             if ($amount !== null) {
-                                $parts[] = \App\Support\Currencies::format($amount, $code);
+                                $parts[] = Currencies::format($amount, $code);
                             }
                         }
 

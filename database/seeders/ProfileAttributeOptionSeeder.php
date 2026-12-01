@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\ProfileAttributeOption;
+use App\Models\ScrapeUnknownValue;
 use Illuminate\Database\Seeder;
 
 /**
@@ -85,7 +86,7 @@ class ProfileAttributeOptionSeeder extends Seeder
     {
         foreach (self::OPTIONS as $attribute => $options) {
             foreach ($options as $position => $label) {
-                $normalized = \App\Models\ScrapeUnknownValue::normalize($label['cs']);
+                $normalized = ScrapeUnknownValue::normalize($label['cs']);
 
                 // Never a second row for a value somebody already approved
                 // through the queue.

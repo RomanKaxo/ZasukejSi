@@ -2,7 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\PaymentMethod;
 use App\Models\Setting;
+use App\Services\Payments\PaymentMethods;
 use App\Services\Payments\StripeGateway;
 
 /**
@@ -63,7 +65,7 @@ class OfflineCheckout
             return 'Chybí podpis webhooku Stripe: zaplacené objednávky se neaktivují, web oznámení o platbě odmítne.';
         }
 
-        $stripe = \App\Services\Payments\PaymentMethods::find(\App\Models\PaymentMethod::CODE_STRIPE);
+        $stripe = PaymentMethods::find(PaymentMethod::CODE_STRIPE);
         if ($stripe && ! $stripe->is_enabled) {
             return 'Platba kartou je v administraci vypnutá.';
         }

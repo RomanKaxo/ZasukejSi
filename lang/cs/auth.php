@@ -50,7 +50,7 @@ return [
             'close_button' => 'Rozumím',
         ],
     ],
-      
+
     'reset' => [
         'title' => 'Obnovení hesla',
         'subtitle' => 'Zapomenuté heslo',
@@ -62,7 +62,7 @@ return [
         'success_title' => 'E-mail odeslán!',
         'success_message' => 'Poslali jsme vám odkaz pro obnovení hesla. Zkontrolujte prosím svou e-mailovou schránku a postupujte podle pokynů.',
         'close' => 'Zavřít',
-        'loading' => 'Načítání...'
+        'loading' => 'Načítání...',
     ],
 
     // Common

@@ -42,7 +42,7 @@ class ScrapeRunsTable
                     ->label('Trvání')
                     ->state(fn (ScrapeRun $record) => $record->durationSeconds() === null
                         ? '—'
-                        : $record->durationSeconds() . ' s'),
+                        : $record->durationSeconds().' s'),
 
                 TextColumn::make('started_at')->label('Spuštěno')->dateTime()->sortable(),
 
@@ -70,7 +70,7 @@ class ScrapeRunsTable
                 Action::make('log')
                     ->label('Průběh')
                     ->icon('heroicon-o-document-text')
-                    ->modalHeading(fn (ScrapeRun $record) => 'Průběh běhu #' . $record->id)
+                    ->modalHeading(fn (ScrapeRun $record) => 'Průběh běhu #'.$record->id)
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Zavřít')
                     ->modalContent(fn (ScrapeRun $record) => view('filament.scraping.run-log', [

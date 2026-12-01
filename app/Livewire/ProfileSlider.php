@@ -3,31 +3,41 @@
 namespace App\Livewire;
 
 use App\Models\Profile;
-use Livewire\Component;
 use Livewire\Attributes\Computed;
+use Livewire\Component;
 
 class ProfileSlider extends Component
 {
     // Filter options
     public bool $vipOnly = false;
+
     public bool $verifiedOnly = false;
+
     public bool $hasVideoOnly = false;
+
     public bool $pornActressOnly = false;
+
     public ?string $city = null;
+
     public ?int $ageMin = null;
+
     public ?int $ageMax = null;
+
     public ?string $ageGroup = null;
-    
+
     // Sorting options
     public string $sortBy = 'created_at'; // created_at, rating, recommendation
+
     public string $sortDirection = 'desc'; // asc, desc
-    
+
     // Limit
     public int $limit = 10;
-    
+
     // Display options
     public string $title = '';
+
     public string $sliderId = '';
+
     public string $cardVariant = 'default';
 
     /**
@@ -67,7 +77,7 @@ class ProfileSlider extends Component
         $this->sortDirection = $sortDirection;
         $this->limit = $limit;
         $this->title = $title;
-        $this->sliderId = $sliderId ?? 'profile-slider-' . uniqid();
+        $this->sliderId = $sliderId ?? 'profile-slider-'.uniqid();
         $this->cardVariant = $cardVariant;
         $this->excludeProfileId = $excludeProfileId;
     }
@@ -122,7 +132,7 @@ class ProfileSlider extends Component
         }
 
         if ($this->hasVideoOnly) {
-            $query->whereHas('media', function($q) {
+            $query->whereHas('media', function ($q) {
                 $q->where('collection_name', 'profile-video');
             });
         }
@@ -132,7 +142,7 @@ class ProfileSlider extends Component
         }
 
         if ($this->city) {
-            $query->where('city', 'like', '%' . $this->city . '%');
+            $query->where('city', 'like', '%'.$this->city.'%');
         }
 
         if ($this->ageMin) {
@@ -193,25 +203,25 @@ class ProfileSlider extends Component
             case 'rating':
                 // Best rated profiles (all time)
                 $query->withAvg('ratings', 'percentage')
-                      ->whereHas('ratings')
-                      ->orderBy('ratings_avg_percentage', $this->sortDirection);
+                    ->whereHas('ratings')
+                    ->orderBy('ratings_avg_percentage', $this->sortDirection);
                 break;
             case 'rating_this_month':
                 // Best rated profiles this month (based on ratings created this month)
-                $query->withAvg(['ratings' => function($q) {
-                          $q->where('created_at', '>=', now()->startOfMonth());
-                      }], 'percentage')
-                      ->whereHas('ratings', function($q) {
-                          $q->where('created_at', '>=', now()->startOfMonth());
-                      })
-                      ->orderBy('ratings_avg_percentage', $this->sortDirection);
+                $query->withAvg(['ratings' => function ($q) {
+                    $q->where('created_at', '>=', now()->startOfMonth());
+                }], 'percentage')
+                    ->whereHas('ratings', function ($q) {
+                        $q->where('created_at', '>=', now()->startOfMonth());
+                    })
+                    ->orderBy('ratings_avg_percentage', $this->sortDirection);
                 break;
             case 'recommendation':
                 // Sort by: 1) VIP status, 2) average rating, 3) newest
                 $query->withAvg('ratings', 'percentage')
-                      ->orderBy('is_vip', $this->sortDirection)
-                      ->orderBy('ratings_avg_percentage', $this->sortDirection)
-                      ->orderBy('created_at', $this->sortDirection === 'desc' ? 'asc' : 'desc');
+                    ->orderBy('is_vip', $this->sortDirection)
+                    ->orderBy('ratings_avg_percentage', $this->sortDirection)
+                    ->orderBy('created_at', $this->sortDirection === 'desc' ? 'asc' : 'desc');
                 break;
             case 'random':
                 $query->inRandomOrder();
@@ -241,7 +251,7 @@ class ProfileSlider extends Component
             'status',
             'is_porn_actress',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 

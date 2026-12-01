@@ -33,7 +33,7 @@ return new class extends Migration
             });
 
             Schema::table($table, function (Blueprint $blueprint) use ($table) {
-                $blueprint->index(['status', 'payment_method'], $table . '_payment_index');
+                $blueprint->index(['status', 'payment_method'], $table.'_payment_index');
             });
         }
     }
@@ -42,7 +42,7 @@ return new class extends Migration
     {
         foreach (['subscriptions', 'member_subscriptions'] as $table) {
             Schema::table($table, function (Blueprint $blueprint) use ($table) {
-                $blueprint->dropIndex($table . '_payment_index');
+                $blueprint->dropIndex($table.'_payment_index');
                 $blueprint->dropConstrainedForeignId('payment_confirmed_by');
                 $blueprint->dropColumn(['payment_method', 'payment_reference', 'paid_at']);
             });

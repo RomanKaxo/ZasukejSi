@@ -2,23 +2,29 @@
 
 namespace App\Filament\Resources\Profiles\Schemas;
 
+use App\Filament\Blocks\Faq;
+use App\Models\City;
+use App\Models\Currency;
 use App\Models\ProfileAttributeOption;
+use App\Models\Service;
+use App\Support\Availability;
+use App\Support\Currencies;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\MarkdownEditor;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use SkyRaptor\FilamentBlocksBuilder\Blocks;
 use SkyRaptor\FilamentBlocksBuilder\Forms\Components\BlocksInput;
-use App\Filament\Blocks\Faq;
 
 class ProfileForm
 {
@@ -27,62 +33,61 @@ class ProfileForm
         $user = Auth::user();
         $isAdmin = $user?->hasRole('admin') ?? false;
         $record = $schema->getRecord();
-        $profileUrl = ($record && $record->exists && $record->id) 
-                    ? route('profiles.show', ['id' => $record->id]) 
+        $profileUrl = ($record && $record->exists && $record->id)
+                    ? route('profiles.show', ['id' => $record->id])
                     : null;
 
         return $schema
             ->columns(2)
             ->components([
-            // The subscription lived only in a relation tab, so the one thing
-            // an admin usually opens a profile to check needed a click to see.
-            \Filament\Forms\Components\Placeholder::make('subscription_summary')
-                ->label(__('profiles.form.subscription_state'))
-                ->visible(fn () => $record && $record->exists)
-                ->columnSpanFull()
-                ->content(function () use ($record): string {
-                    if (! $record) {
-                        return '—';
-                    }
+                // The subscription lived only in a relation tab, so the one thing
+                // an admin usually opens a profile to check needed a click to see.
+                Placeholder::make('subscription_summary')
+                    ->label(__('profiles.form.subscription_state'))
+                    ->visible(fn () => $record && $record->exists)
+                    ->columnSpanFull()
+                    ->content(function () use ($record): string {
+                        if (! $record) {
+                            return '—';
+                        }
 
-                    $subscription = $record->activeSubscription()->with('subscriptionType')->first();
+                        $subscription = $record->activeSubscription()->with('subscriptionType')->first();
 
-                    if (! $subscription) {
-                        return __('profiles.form.subscription_none');
-                    }
+                        if (! $subscription) {
+                            return __('profiles.form.subscription_none');
+                        }
 
-                    $name = $subscription->subscriptionType?->getTranslation('name', app()->getLocale())
-                        ?? $subscription->subscriptionType?->slug
-                        ?? '—';
+                        $name = $subscription->subscriptionType?->getTranslation('name', app()->getLocale())
+                            ?? $subscription->subscriptionType?->slug
+                            ?? '—';
 
-                    return __('profiles.form.subscription_active', [
-                        'plan' => $name,
-                        'date' => optional($subscription->ends_at)->format('d.m.Y') ?? '—',
-                    ]);
-                }),
+                        return __('profiles.form.subscription_active', [
+                            'plan' => $name,
+                            'date' => optional($subscription->ends_at)->format('d.m.Y') ?? '—',
+                        ]);
+                    }),
 
-            Select::make('user_id')
-                ->relationship('user', 'name')
-                ->required()
-                ->searchable()
-                ->preload()
-                ->visible($isAdmin)
-                ->columnSpanFull(),
+                Select::make('user_id')
+                    ->relationship('user', 'name')
+                    ->required()
+                    ->searchable()
+                    ->preload()
+                    ->visible($isAdmin)
+                    ->columnSpanFull(),
 
-            // Display profile URL if record exists
-            // `profile_url` is derived, not a column, so there is no state to
-            // hydrate from the record. `default()` only fires on create, which
-            // left the field blank on every edit — the one screen where the
-            // address is actually wanted.
-            TextInput::make('profile_url')
-                ->label(__('profiles.form.profile_url'))
-                ->formatStateUsing(fn () => $profileUrl)
-                ->dehydrated(false)
-                ->disabled()
-                ->visible(fn () => $profileUrl !== null)
-                ->columnSpanFull()
-                ->helperText(__('profiles.form.profile_url_helper')),
-
+                // Display profile URL if record exists
+                // `profile_url` is derived, not a column, so there is no state to
+                // hydrate from the record. `default()` only fires on create, which
+                // left the field blank on every edit — the one screen where the
+                // address is actually wanted.
+                TextInput::make('profile_url')
+                    ->label(__('profiles.form.profile_url'))
+                    ->formatStateUsing(fn () => $profileUrl)
+                    ->dehydrated(false)
+                    ->disabled()
+                    ->visible(fn () => $profileUrl !== null)
+                    ->columnSpanFull()
+                    ->helperText(__('profiles.form.profile_url_helper')),
 
                 // Thumbnails in a grid rather than one per row: a profile
                 // carries up to ten photos and the stacked list made the form
@@ -111,7 +116,7 @@ class ProfileForm
 
                 // Current locale translatable fields
                 TextInput::make('display_name')
-                    ->label(__('profiles.form.display_name') . ' (' . strtoupper(app()->getLocale()) . ')')
+                    ->label(__('profiles.form.display_name').' ('.strtoupper(app()->getLocale()).')')
                     ->required()
                     ->maxLength(255)
                     ->afterStateHydrated(function (TextInput $component, $state, $record) {
@@ -122,7 +127,7 @@ class ProfileForm
                     }),
 
                 MarkdownEditor::make('about')
-                    ->label(__('profiles.form.about') . ' (' . strtoupper(app()->getLocale()) . ')')
+                    ->label(__('profiles.form.about').' ('.strtoupper(app()->getLocale()).')')
                     ->maxLength(2000)
                     ->columnSpanFull()
                     ->afterStateHydrated(function (MarkdownEditor $component, $state, $record) {
@@ -251,7 +256,7 @@ class ProfileForm
                         ? $state
                         : array_values(array_filter(array_map('trim', explode(',', (string) $state)))))
                     ->dehydrateStateUsing(fn ($state) => is_array($state) ? implode(', ', $state) : $state)
-                    ->helperText('Nabídku spravujete ve Vlastnostech profilů. ' . __('profiles.form.languages_helper'))
+                    ->helperText('Nabídku spravujete ve Vlastnostech profilů. '.__('profiles.form.languages_helper'))
                     ->columnSpanFull(),
 
                 TextInput::make('content.card_location')
@@ -272,7 +277,7 @@ class ProfileForm
                 // int given") and would have wiped those attributes on save.
                 BlocksInput::make('content_blocks')
                     ->label(__('profiles.form.profile_content_builder'))
-                    ->blocks(fn() => [
+                    ->blocks(fn () => [
                         Blocks\Card::block($schema),
                         Blocks\Typography\Heading::block($schema),
                         Blocks\Typography\Paragraph::block($schema),
@@ -297,11 +302,11 @@ class ProfileForm
                     ->getSearchResultsUsing(function (string $search, callable $get) {
                         $country = strtoupper((string) $get('country_code'));
 
-                        return \App\Models\City::query()
+                        return City::query()
                             ->when($country !== '', fn ($q) => $q->where('country_code', $country))
                             ->where(function ($q) use ($search) {
-                                $q->where('name', 'like', $search . '%')
-                                    ->orWhere('name_ascii', 'like', $search . '%');
+                                $q->where('name', 'like', $search.'%')
+                                    ->orWhere('name_ascii', 'like', $search.'%');
                             })
                             ->orderBy('name')
                             ->limit(50)
@@ -317,7 +322,8 @@ class ProfileForm
                     ->label(__('profiles.form.country'))
                     ->options(function () {
                         $codes = include base_path('lang/en/codes.php');
-                        return collect($codes)->mapWithKeys(fn($name, $code) => [strtoupper($code) => $name]);
+
+                        return collect($codes)->mapWithKeys(fn ($name, $code) => [strtoupper($code) => $name]);
                     })
                     ->searchable(),
 
@@ -338,10 +344,10 @@ class ProfileForm
 
                 Fieldset::make(__('profiles.form.availability_hours'))
                     ->schema(
-                        collect(\App\Support\Availability::DAYS)
+                        collect(Availability::DAYS)
                             ->map(fn (string $day) => Group::make([
                                 TextInput::make("availability_hours.schedule.{$day}.from")
-                                    ->label(\App\Support\Availability::dayLabel($day))
+                                    ->label(Availability::dayLabel($day))
                                     ->placeholder('9:00')
                                     ->maxLength(5),
 
@@ -362,8 +368,8 @@ class ProfileForm
                 // follows it.
                 Select::make('price_currency')
                     ->label(__('profiles.form.price_currency'))
-                    ->options(fn () => \App\Models\Currency::options())
-                    ->default(fn () => \App\Models\Currency::base()?->code ?? \App\Support\Currencies::CZK)
+                    ->options(fn () => Currency::options())
+                    ->default(fn () => Currency::base()?->code ?? Currencies::CZK)
                     ->required()
                     ->live()
                     ->helperText(__('profiles.form.price_currency_helper')),
@@ -380,7 +386,7 @@ class ProfileForm
                     ->schema([
                         Select::make('service_id')
                             ->label(__('profiles.form.service'))
-                            ->options(fn () => \App\Models\Service::query()
+                            ->options(fn () => Service::query()
                                 ->where('is_active', true)
                                 ->orderBy('sort_order')
                                 ->get()
@@ -391,8 +397,8 @@ class ProfileForm
                             ->distinct()
                             ->columnSpan(2),
 
-                        ...collect(\App\Models\Currency::active())
-                            ->map(fn ($currency) => TextInput::make('prices.' . $currency->code)
+                        ...collect(Currency::active())
+                            ->map(fn ($currency) => TextInput::make('prices.'.$currency->code)
                                 ->label($currency->code)
                                 ->numeric()
                                 ->minValue(0)
@@ -404,7 +410,7 @@ class ProfileForm
                             ->maxLength(120)
                             ->columnSpanFull(),
                     ])
-                    ->columns(2 + max(1, \App\Models\Currency::active()->count()))
+                    ->columns(2 + max(1, Currency::active()->count()))
                     ->columnSpanFull()
                     ->collapsible()
                     ->defaultItems(0)
@@ -422,15 +428,15 @@ class ProfileForm
                             ->label(__('profiles.form.incall_price'))
                             ->required()
                             ->numeric()
-                            ->prefix(fn ($get) => \App\Support\Currencies::symbol(
-                                (string) ($get('../../price_currency') ?: \App\Support\Currencies::CZK)
+                            ->prefix(fn ($get) => Currencies::symbol(
+                                (string) ($get('../../price_currency') ?: Currencies::CZK)
                             )),
                         TextInput::make('outcall_price')
                             ->label(__('profiles.form.outcall_price'))
                             ->required()
                             ->numeric()
-                            ->prefix(fn ($get) => \App\Support\Currencies::symbol(
-                                (string) ($get('../../price_currency') ?: \App\Support\Currencies::CZK)
+                            ->prefix(fn ($get) => Currencies::symbol(
+                                (string) ($get('../../price_currency') ?: Currencies::CZK)
                             )),
                     ])
                     ->columns(3)
@@ -450,15 +456,15 @@ class ProfileForm
                             ->label(__('profiles.form.incall_price'))
                             ->required()
                             ->numeric()
-                            ->prefix(fn ($get) => \App\Support\Currencies::symbol(
-                                (string) ($get('../../price_currency') ?: \App\Support\Currencies::CZK)
+                            ->prefix(fn ($get) => Currencies::symbol(
+                                (string) ($get('../../price_currency') ?: Currencies::CZK)
                             )),
                         TextInput::make('outcall_price')
                             ->label(__('profiles.form.outcall_price'))
                             ->required()
                             ->numeric()
-                            ->prefix(fn ($get) => \App\Support\Currencies::symbol(
-                                (string) ($get('../../price_currency') ?: \App\Support\Currencies::CZK)
+                            ->prefix(fn ($get) => Currencies::symbol(
+                                (string) ($get('../../price_currency') ?: Currencies::CZK)
                             )),
                     ])
                     ->columns(3)

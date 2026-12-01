@@ -8,6 +8,8 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\TextInputColumn;
 use Filament\Tables\Filters\Filter;
@@ -106,7 +108,7 @@ class TranslationsTable
                         return $data;
                     })
                     ->form(fn (Translation $record) => collect(Locales::codes())
-                        ->map(fn (string $locale) => \Filament\Forms\Components\Textarea::make($locale)
+                        ->map(fn (string $locale) => Textarea::make($locale)
                             ->label(Locales::nativeName($locale))
                             ->rows(2)
                             ->maxLength(5000)
@@ -128,7 +130,7 @@ class TranslationsTable
 
                         Translation::flushCache();
 
-                        \Filament\Notifications\Notification::make()
+                        Notification::make()
                             ->title(__('translations.actions.all_locales_saved'))
                             ->success()
                             ->send();

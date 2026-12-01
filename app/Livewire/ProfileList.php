@@ -2,37 +2,52 @@
 
 namespace App\Livewire;
 
+use App\Models\Page;
 use App\Models\Profile;
 use App\Models\ProfileView;
+use App\Models\Segment;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Livewire\Attributes\On;
-use Livewire\Attributes\Computed;
 
 class ProfileList extends Component
 {
     use WithPagination;
 
     public $loading = false;
+
     public $perPage = 25;
-    
+
     // Current filters (synced with search component)
     public $region = '';
+
     public $country = '';
+
     public $countryCode = '';
+
     public $ageMin = '';
+
     public $ageMax = '';
+
     public $verified = false;
-    
+
     // Quick filter properties
     public $ageGroup = ''; // '18-25', '26-30', '31-35', '36-40', '40-50', '50+'
+
     public $sortRecommendation = ''; // '', 'desc' (best first), 'asc' (worst first)
+
     public $hasVerifiedPhoto = false;
+
     public $hasVideo = false;
+
     public $isPornActress = false;
+
     public $sortNew = ''; // '', 'desc' (newest first), 'asc' (oldest first)
+
     public $hasRating = false; // profiles with rating/reviews
+
     public $segmentId = '';
 
     protected $queryString = [
@@ -74,7 +89,7 @@ class ProfileList extends Component
         $this->ageMin = request('age_min', '');
         $this->ageMax = request('age_max', '');
         $this->verified = request()->boolean('verified');
-        
+
         // Set quick filters from URL
         $this->ageGroup = request('age', '');
         $this->sortRecommendation = request('recommend', '');
@@ -96,7 +111,7 @@ class ProfileList extends Component
         $this->ageMin = $filters['age_min'] ?? '';
         $this->ageMax = $filters['age_max'] ?? '';
         $this->verified = $filters['verified'] ?? false;
-        
+
         // Reset pagination
         $this->resetPage();
     }
@@ -147,19 +162,19 @@ class ProfileList extends Component
 
     public function toggleVerifiedPhoto()
     {
-        $this->hasVerifiedPhoto = !$this->hasVerifiedPhoto;
+        $this->hasVerifiedPhoto = ! $this->hasVerifiedPhoto;
         $this->resetPage();
     }
 
     public function toggleVideo()
     {
-        $this->hasVideo = !$this->hasVideo;
+        $this->hasVideo = ! $this->hasVideo;
         $this->resetPage();
     }
 
     public function togglePornActress()
     {
-        $this->isPornActress = !$this->isPornActress;
+        $this->isPornActress = ! $this->isPornActress;
         $this->resetPage();
     }
 
@@ -178,7 +193,7 @@ class ProfileList extends Component
 
     public function toggleRating()
     {
-        $this->hasRating = !$this->hasRating;
+        $this->hasRating = ! $this->hasRating;
         $this->resetPage();
     }
 
@@ -200,21 +215,38 @@ class ProfileList extends Component
     public function activeFiltersCount()
     {
         $count = 0;
-        if ($this->ageGroup) $count++;
-        if ($this->sortRecommendation) $count++;
-        if ($this->hasVerifiedPhoto) $count++;
-        if ($this->hasVideo) $count++;
-        if ($this->isPornActress) $count++;
-        if ($this->sortNew) $count++;
-        if ($this->hasRating) $count++;
-        if ($this->segmentId) $count++;
+        if ($this->ageGroup) {
+            $count++;
+        }
+        if ($this->sortRecommendation) {
+            $count++;
+        }
+        if ($this->hasVerifiedPhoto) {
+            $count++;
+        }
+        if ($this->hasVideo) {
+            $count++;
+        }
+        if ($this->isPornActress) {
+            $count++;
+        }
+        if ($this->sortNew) {
+            $count++;
+        }
+        if ($this->hasRating) {
+            $count++;
+        }
+        if ($this->segmentId) {
+            $count++;
+        }
+
         return $count;
     }
 
     #[Computed]
     public function availableSegments()
     {
-        return \App\Models\Segment::active()->ordered()->get();
+        return Segment::active()->ordered()->get();
     }
 
     /**
@@ -227,7 +259,7 @@ class ProfileList extends Component
     #[Computed]
     public function latestPosts()
     {
-        return \App\Models\Page::blog()
+        return Page::blog()
             ->published()
             ->with('media')
             ->latest()
@@ -290,9 +322,9 @@ class ProfileList extends Component
         if ($this->sortRecommendation) {
             // Sort by: 1) VIP status, 2) average rating, 3) newest
             $sortDirection = $this->sortRecommendation === 'desc' ? 'desc' : 'asc';
-            
+
             $query->orderBy('is_vip', $sortDirection)
-                  ->orderBy('ratings_avg_percentage', $sortDirection);
+                ->orderBy('ratings_avg_percentage', $sortDirection);
         }
 
         if ($this->hasVerifiedPhoto) {
@@ -301,9 +333,9 @@ class ProfileList extends Component
 
         if ($this->hasVideo) {
             // New uploads use profile-video; older imports may mix videos and photos.
-            $query->whereHas('media', function($q) {
+            $query->whereHas('media', function ($q) {
                 $q->whereIn('collection_name', ['profile-video', 'profile-images'])
-                  ->where('mime_type', 'like', 'video/%');
+                    ->where('mime_type', 'like', 'video/%');
             });
         }
 
@@ -314,7 +346,7 @@ class ProfileList extends Component
         if ($this->hasRating) {
             // Filter profiles that have at least one rating and order by most rated (rating count)
             $query->whereHas('ratings')
-                  ->orderBy('ratings_count', 'desc');
+                ->orderBy('ratings_count', 'desc');
         }
 
         if ($this->segmentId) {
@@ -332,6 +364,7 @@ class ProfileList extends Component
         if (app()->environment('local') || request()->query('debug_profiles')) {
             logger()->debug('ProfileList profiles count: '.$profiles->count().' total: '.$profiles->total().' page: '.$profiles->currentPage());
         }
+
         return $profiles;
     }
 
@@ -454,7 +487,7 @@ class ProfileList extends Component
             'verified_at',
             'status',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 }

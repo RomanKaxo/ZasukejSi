@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\PaymentMethod;
+use App\Services\Payments\StripeGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,7 @@ class PaymentSettingsEncryptionTest extends TestCase
         $this->assertStringNotContainsString('sk_test_visible_marker', $raw);
         $this->assertStringNotContainsString('whsec_visible_marker', $raw);
         $this->assertSame('sk_test_visible_marker', PaymentMethod::where('code', 'stripe')->first()->setting('secret_key'));
-        $this->assertSame('sk_test_visible_marker', \App\Services\Payments\StripeGateway::secret());
+        $this->assertSame('sk_test_visible_marker', StripeGateway::secret());
     }
 
     public function test_the_migration_encrypts_existing_plain_values(): void

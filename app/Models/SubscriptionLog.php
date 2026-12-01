@@ -27,10 +27,15 @@ class SubscriptionLog extends Model
 
     // Action constants
     public const ACTION_CREATED = 'created';
+
     public const ACTION_RENEWED = 'renewed';
+
     public const ACTION_CANCELLED = 'cancelled';
+
     public const ACTION_EXPIRED = 'expired';
+
     public const ACTION_UPDATED = 'updated';
+
     public const ACTION_REACTIVATED = 'reactivated';
 
     public static function actions(): array

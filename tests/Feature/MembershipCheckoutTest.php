@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\MemberSubscription;
+use App\Models\Setting;
 use App\Models\SubscriptionType;
 use App\Models\User;
+use App\Support\OfflineCheckout;
 use Database\Seeders\CurrencySeeder;
 use Database\Seeders\MemberSubscriptionTypeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,7 +46,7 @@ class MembershipCheckoutTest extends TestCase
         config(['services.stripe.secret' => null]);
         // Offline checkout is off by default since the 1. 12. 2026 audit (K2);
         // a test environment switches it on explicitly.
-        \App\Models\Setting::set(\App\Support\OfflineCheckout::KEY, '1');
+        Setting::set(OfflineCheckout::KEY, '1');
 
         $plan = $this->plan();
         $member = $this->member();
@@ -56,9 +59,9 @@ class MembershipCheckoutTest extends TestCase
         // dočíst, že se neplatilo.
         $response->assertRedirect(route('account.member.membership.success', ['granted' => 1]));
 
-        $subscription = \App\Models\MemberSubscription::forUser($member->id)->active()->firstOrFail();
+        $subscription = MemberSubscription::forUser($member->id)->active()->firstOrFail();
 
-        $this->assertTrue(\App\Support\OfflineCheckout::wasManual($subscription->metadata));
+        $this->assertTrue(OfflineCheckout::wasManual($subscription->metadata));
         $this->assertTrue($member->fresh()->hasActiveMembership());
     }
 
@@ -66,7 +69,7 @@ class MembershipCheckoutTest extends TestCase
     public function test_the_operator_can_switch_the_no_gateway_path_off(): void
     {
         config(['services.stripe.secret' => null]);
-        \App\Models\Setting::set(\App\Support\OfflineCheckout::KEY, '0');
+        Setting::set(OfflineCheckout::KEY, '0');
 
         $plan = $this->plan();
         $member = $this->member();
@@ -83,19 +86,19 @@ class MembershipCheckoutTest extends TestCase
     public function test_buying_again_without_a_gateway_extends_the_membership(): void
     {
         config(['services.stripe.secret' => null]);
-        \App\Models\Setting::set(\App\Support\OfflineCheckout::KEY, '1');
+        Setting::set(OfflineCheckout::KEY, '1');
 
         $plan = $this->plan();
         $member = $this->member();
 
         $this->actingAs($member)->post(route('account.member.membership.checkout', $plan));
-        $first = \App\Models\MemberSubscription::forUser($member->id)->active()->firstOrFail();
+        $first = MemberSubscription::forUser($member->id)->active()->firstOrFail();
 
         $this->actingAs($member)->post(route('account.member.membership.checkout', $plan));
 
-        $this->assertSame(1, \App\Models\MemberSubscription::forUser($member->id)->count());
+        $this->assertSame(1, MemberSubscription::forUser($member->id)->count());
         $this->assertTrue(
-            \App\Models\MemberSubscription::forUser($member->id)->active()->firstOrFail()->ends_at
+            MemberSubscription::forUser($member->id)->active()->firstOrFail()->ends_at
                 ->greaterThan($first->ends_at)
         );
     }
@@ -157,6 +160,6 @@ class MembershipCheckoutTest extends TestCase
             ->assertSee(__('front.membership.unverified_title'));
 
         $this->assertFalse($member->fresh()->hasActiveMembership());
-        $this->assertSame(0, \App\Models\MemberSubscription::count());
+        $this->assertSame(0, MemberSubscription::count());
     }
 }

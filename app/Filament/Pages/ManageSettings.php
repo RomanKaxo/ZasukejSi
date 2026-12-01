@@ -3,11 +3,12 @@
 namespace App\Filament\Pages;
 
 // Aliased: this class extends Filament's own Page.
+use App\Console\Commands\ArchiveNotificationsCommand;
 use App\Models\Page as ContentPage;
 use App\Models\Setting;
 use App\Support\FooterButton;
-use App\Support\RatingScale;
 use App\Support\OfflineCheckout;
+use App\Support\RatingScale;
 use App\Support\TopRatedLock;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -69,13 +70,13 @@ class ManageSettings extends Page
             'footer_guest_page_id' => Setting::get(FooterButton::KEY_GUEST_PAGE),
             'footer_guest_label' => Setting::get(FooterButton::KEY_GUEST_LABEL),
             'footer_auth_page_id' => Setting::get(FooterButton::KEY_AUTH_PAGE)
-                ?? ContentPage::published()->where("slug", FooterButton::DEFAULT_AUTH_SLUG)->value("id"),
+                ?? ContentPage::published()->where('slug', FooterButton::DEFAULT_AUTH_SLUG)->value('id'),
             'footer_auth_label' => Setting::get(FooterButton::KEY_AUTH_LABEL),
             'top_rated_lock_mode' => TopRatedLock::mode(),
             'offline_checkout' => OfflineCheckout::isEnabled(),
             'notifications_archive_days' => Setting::getInt(
                 'notifications_archive_days',
-                \App\Console\Commands\ArchiveNotificationsCommand::DEFAULT_DAYS,
+                ArchiveNotificationsCommand::DEFAULT_DAYS,
             ),
         ]);
     }

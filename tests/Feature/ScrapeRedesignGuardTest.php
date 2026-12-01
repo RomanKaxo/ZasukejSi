@@ -59,7 +59,7 @@ class ScrapeRedesignGuardTest extends TestCase
         $links = '';
 
         for ($i = 1; $i <= $count; $i++) {
-            $links .= '<a class="profile" href="https://example.test/p/' . $i . '">P</a>';
+            $links .= '<a class="profile" href="https://example.test/p/'.$i.'">P</a>';
         }
 
         Http::fake([
@@ -92,7 +92,7 @@ class ScrapeRedesignGuardTest extends TestCase
         $links = '';
 
         for ($i = 1; $i <= 10; $i++) {
-            $links .= '<a class="profile" href="https://example.test/p/' . $i . '">P</a>';
+            $links .= '<a class="profile" href="https://example.test/p/'.$i.'">P</a>';
         }
 
         Http::fake([

@@ -19,9 +19,13 @@ use Illuminate\Support\Carbon;
 class ProfileViewSeries
 {
     public const PERIOD_TOTAL = 'total';
+
     public const PERIOD_MONTH = 'month';
+
     public const PERIOD_QUARTER = 'quarter';
+
     public const PERIOD_HALF = 'half';
+
     public const PERIOD_YEAR = 'year';
 
     public const DEFAULT_PERIOD = self::PERIOD_YEAR;
@@ -86,7 +90,7 @@ class ProfileViewSeries
         // seznam řádků stránky ve chvíli, kdy se počítá stav sloupce, a
         // jeden dotaz nad všemi profily je pořád jeden dotaz — na rozdíl od
         // dotazu na každý řádek.
-        $key = $period . ':' . ($profileIds === [] ? 'vse' : implode(',', $profileIds));
+        $key = $period.':'.($profileIds === [] ? 'vse' : implode(',', $profileIds));
 
         if (isset($this->memo[$key])) {
             return $this->memo[$key];

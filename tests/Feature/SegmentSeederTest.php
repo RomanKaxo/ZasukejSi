@@ -13,8 +13,8 @@ class SegmentSeederTest extends TestCase
 
     public function test_seeder_creates_default_segments_idempotently(): void
     {
-        (new SegmentSeeder())->run();
-        (new SegmentSeeder())->run();
+        (new SegmentSeeder)->run();
+        (new SegmentSeeder)->run();
 
         $this->assertSame(3, Segment::count());
         $this->assertTrue(Segment::where('slug', 'nova')->exists());

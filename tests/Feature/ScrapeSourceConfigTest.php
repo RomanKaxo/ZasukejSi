@@ -17,7 +17,7 @@ use Tests\TestCase;
  */
 class ScrapeSourceConfigTest extends TestCase
 {
-    use RefreshDatabase, HandlesGuidedSettings;
+    use HandlesGuidedSettings, RefreshDatabase;
 
     private function source(): ScrapeSource
     {

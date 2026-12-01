@@ -63,12 +63,12 @@ class ScrapeRevisionHistoryTest extends TestCase
     private function detail(string $price, string $about = 'Popis', array $photos = ['/1.jpg']): string
     {
         $gallery = implode('', array_map(
-            fn (string $url) => '<a class="foto" href="' . $url . '"></a>',
+            fn (string $url) => '<a class="foto" href="'.$url.'"></a>',
             $photos,
         ));
 
-        return '<h1>Kristýna</h1><div class="cena">' . $price . '</div>'
-            . '<div class="popis">' . $about . '</div>' . $gallery;
+        return '<h1>Kristýna</h1><div class="cena">'.$price.'</div>'
+            .'<div class="popis">'.$about.'</div>'.$gallery;
     }
 
     private function fake(string $first, string $second): void
@@ -165,7 +165,7 @@ class ScrapeRevisionHistoryTest extends TestCase
      */
     public function test_a_reordered_list_is_not_a_change(): void
     {
-        $recorder = new RevisionRecorder();
+        $recorder = new RevisionRecorder;
 
         $diff = $recorder->diff(
             ['services' => ['masáž', 'společnice', 'večeře']],
@@ -178,7 +178,7 @@ class ScrapeRevisionHistoryTest extends TestCase
     /** Pole, které zmizí, je taky změna. */
     public function test_a_disappearing_field_is_a_change(): void
     {
-        $diff = (new RevisionRecorder())->diff(['price_hour' => '3000'], []);
+        $diff = (new RevisionRecorder)->diff(['price_hour' => '3000'], []);
 
         $this->assertSame('3000', $diff['price_hour']['from']);
         $this->assertNull($diff['price_hour']['to']);

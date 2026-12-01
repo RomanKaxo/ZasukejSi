@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ScrapeItem;
+use App\Models\ScrapeRun;
 use App\Models\ScrapeSource;
 use App\Services\Scraping\HtmlArchive;
 use App\Services\Scraping\ScrapeRunner;
@@ -29,7 +30,7 @@ class ScrapeHtmlArchiveTest extends TestCase
     {
         parent::setUp();
 
-        $this->zipPath = tempnam(sys_get_temp_dir(), 'archiv_') . '.zip';
+        $this->zipPath = tempnam(sys_get_temp_dir(), 'archiv_').'.zip';
     }
 
     protected function tearDown(): void
@@ -44,7 +45,7 @@ class ScrapeHtmlArchiveTest extends TestCase
     /** @param array<string, string> $files */
     private function zip(array $files): string
     {
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         $zip->open($this->zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
 
         foreach ($files as $name => $content) {
@@ -58,7 +59,7 @@ class ScrapeHtmlArchiveTest extends TestCase
 
     private function page(string $body, string $head = ''): string
     {
-        return '<html><head>' . $head . '</head><body>' . $body . '</body></html>';
+        return '<html><head>'.$head.'</head><body>'.$body.'</body></html>';
     }
 
     private function source(): ScrapeSource
@@ -86,23 +87,23 @@ class ScrapeHtmlArchiveTest extends TestCase
     /** Chrome i Edge píšou adresu na začátek uložené stránky. */
     public function test_the_address_is_read_from_the_saved_from_comment(): void
     {
-        $html = '<!-- saved from url=(0033)https://example.test/p/1 -->' . $this->page('<h1>Kristýna</h1>');
+        $html = '<!-- saved from url=(0033)https://example.test/p/1 -->'.$this->page('<h1>Kristýna</h1>');
 
-        $this->assertSame('https://example.test/p/1', (new HtmlArchive())->urlFrom($html));
+        $this->assertSame('https://example.test/p/1', (new HtmlArchive)->urlFrom($html));
     }
 
     public function test_the_address_is_read_from_the_canonical_link(): void
     {
         $html = $this->page('<h1>Tereza</h1>', '<link rel="canonical" href="https://example.test/p/2">');
 
-        $this->assertSame('https://example.test/p/2', (new HtmlArchive())->urlFrom($html));
+        $this->assertSame('https://example.test/p/2', (new HtmlArchive)->urlFrom($html));
     }
 
     public function test_the_address_is_read_from_open_graph(): void
     {
         $html = $this->page('<h1>Lucie</h1>', '<meta property="og:url" content="https://example.test/p/3">');
 
-        $this->assertSame('https://example.test/p/3', (new HtmlArchive())->urlFrom($html));
+        $this->assertSame('https://example.test/p/3', (new HtmlArchive)->urlFrom($html));
     }
 
     /** Ruční seznam má přednost: někdo ho psal záměrně. */
@@ -113,7 +114,7 @@ class ScrapeHtmlArchiveTest extends TestCase
             'manifest.csv' => "profil.html;https://example.test/p/9\n",
         ]);
 
-        $archive = (new HtmlArchive())->read($path);
+        $archive = (new HtmlArchive)->read($path);
 
         $this->assertCount(1, $archive['pages']);
         $this->assertSame('https://example.test/p/9', $archive['pages'][0]['url']);
@@ -128,11 +129,11 @@ class ScrapeHtmlArchiveTest extends TestCase
     public function test_a_page_without_an_address_is_reported_not_guessed(): void
     {
         $path = $this->zip([
-            'zname.html' => '<!-- saved from url=(0033)https://example.test/p/1 -->' . $this->page('<h1>A</h1>'),
+            'zname.html' => '<!-- saved from url=(0033)https://example.test/p/1 -->'.$this->page('<h1>A</h1>'),
             'nezname.html' => $this->page('<h1>B</h1>'),
         ]);
 
-        $archive = (new HtmlArchive())->read($path);
+        $archive = (new HtmlArchive)->read($path);
 
         $this->assertCount(1, $archive['pages']);
         $this->assertCount(1, $archive['problems']);
@@ -145,10 +146,10 @@ class ScrapeHtmlArchiveTest extends TestCase
         $path = $this->zip([
             '__MACOSX/._profil.html' => 'binární smetí',
             'obrazek.jpg' => 'nejsem stránka',
-            'slozka/profil.html' => '<!-- saved from url=(0033)https://example.test/p/1 -->' . $this->page('<h1>A</h1>'),
+            'slozka/profil.html' => '<!-- saved from url=(0033)https://example.test/p/1 -->'.$this->page('<h1>A</h1>'),
         ]);
 
-        $archive = (new HtmlArchive())->read($path);
+        $archive = (new HtmlArchive)->read($path);
 
         $this->assertCount(1, $archive['pages']);
         $this->assertSame([], $archive['problems']);
@@ -160,7 +161,7 @@ class ScrapeHtmlArchiveTest extends TestCase
 
         $this->expectExceptionMessageMatches('/ZIP/');
 
-        (new HtmlArchive())->read($this->zipPath);
+        (new HtmlArchive)->read($this->zipPath);
     }
 
     /** A celá cesta: z archivu vznikne jeden běh a položky ve frontě. */
@@ -169,12 +170,12 @@ class ScrapeHtmlArchiveTest extends TestCase
         Http::fake();
 
         $path = $this->zip([
-            'a.html' => '<!-- saved from url=(0033)https://example.test/p/1 -->' . $this->page('<h1>Kristýna</h1>'),
-            'b.html' => '<!-- saved from url=(0033)https://example.test/p/2 -->' . $this->page('<h1>Tereza</h1>'),
+            'a.html' => '<!-- saved from url=(0033)https://example.test/p/1 -->'.$this->page('<h1>Kristýna</h1>'),
+            'b.html' => '<!-- saved from url=(0033)https://example.test/p/2 -->'.$this->page('<h1>Tereza</h1>'),
             'c.html' => $this->page('<h1>Lucie</h1>', '<link rel="canonical" href="https://example.test/p/3">'),
         ]);
 
-        $archive = (new HtmlArchive())->read($path);
+        $archive = (new HtmlArchive)->read($path);
         $run = app(ScrapeRunner::class)->ingestMany($this->source(), $archive['pages']);
 
         $this->assertSame(3, $run->items_found);
@@ -182,7 +183,7 @@ class ScrapeHtmlArchiveTest extends TestCase
         $this->assertSame(3, ScrapeItem::count());
 
         // Jeden archiv je jedna sklizeň, ne tři.
-        $this->assertSame(1, \App\Models\ScrapeRun::count());
+        $this->assertSame(1, ScrapeRun::count());
 
         Http::assertNothingSent();
     }

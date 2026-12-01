@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Segments\Pages\CreateSegment;
+use App\Filament\Resources\Segments\Pages\EditSegment;
 use App\Models\Segment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,7 +29,7 @@ class SegmentResourceTest extends TestCase
         $admin = $this->admin();
 
         Livewire::actingAs($admin)
-            ->test(\App\Filament\Resources\Segments\Pages\CreateSegment::class)
+            ->test(CreateSegment::class)
             ->fillForm([
                 'name' => 'Ověřená',
                 'slug' => 'overena',
@@ -47,7 +49,7 @@ class SegmentResourceTest extends TestCase
         $segment = Segment::factory()->create(['slug' => 'top-lokalita']);
 
         Livewire::actingAs($admin)
-            ->test(\App\Filament\Resources\Segments\Pages\EditSegment::class, ['record' => $segment->getRouteKey()])
+            ->test(EditSegment::class, ['record' => $segment->getRouteKey()])
             ->fillForm(['is_active' => false])
             ->call('save')
             ->assertHasNoFormErrors();

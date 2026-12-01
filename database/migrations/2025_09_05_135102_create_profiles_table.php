@@ -26,7 +26,7 @@ return new class extends Migration
             $table->boolean('is_public')->default(true);
             $table->timestamps();
             $table->softDeletes();
-            
+
             $table->index(['status', 'is_public', 'verified_at']);
             $table->index('city');
         });

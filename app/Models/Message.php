@@ -32,7 +32,7 @@ class Message extends Model
 
     public function markAsRead()
     {
-        if (!$this->read_at) {
+        if (! $this->read_at) {
             $this->update(['read_at' => now()]);
         }
     }
@@ -44,9 +44,9 @@ class Message extends Model
 
     public function scopeBetweenUsers($query, $user1Id, $user2Id)
     {
-        return $query->where(function($q) use ($user1Id, $user2Id) {
+        return $query->where(function ($q) use ($user1Id, $user2Id) {
             $q->where('from_user_id', $user1Id)->where('to_user_id', $user2Id);
-        })->orWhere(function($q) use ($user1Id, $user2Id) {
+        })->orWhere(function ($q) use ($user1Id, $user2Id) {
             $q->where('from_user_id', $user2Id)->where('to_user_id', $user1Id);
         });
     }

@@ -56,9 +56,9 @@ class ScrapeIngestHtmlTest extends TestCase
 
     private function page(string $age = '24', string $city = 'Brno'): string
     {
-        return '<html><body><h1>Kristýna</h1><div class="mesto">' . $city . '</div>'
-            . '<div class="vek">' . $age . '</div>'
-            . '<a class="foto" href="/1.jpg"></a></body></html>';
+        return '<html><body><h1>Kristýna</h1><div class="mesto">'.$city.'</div>'
+            .'<div class="vek">'.$age.'</div>'
+            .'<a class="foto" href="/1.jpg"></a></body></html>';
     }
 
     public function test_a_pasted_page_becomes_a_queued_item(): void

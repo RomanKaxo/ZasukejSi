@@ -36,7 +36,7 @@ class PremiumBannerTest extends TestCase
     {
         $type = SubscriptionType::create([
             'name' => ['cs' => 'Premium', 'en' => 'Premium'],
-            'slug' => 'premium-' . $user->id,
+            'slug' => 'premium-'.$user->id,
             'audience' => 'member',
             'price' => 100,
             'duration_days' => 30,

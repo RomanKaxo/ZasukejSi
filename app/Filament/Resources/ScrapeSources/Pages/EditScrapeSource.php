@@ -25,7 +25,7 @@ class EditScrapeSource extends EditRecord
                 ->visible(fn () => $this->getRecord()->isPaused())
                 ->requiresConfirmation()
                 ->modalHeading('Vrátit zdroj do plánu?')
-                ->modalDescription(fn () => 'Zdroj byl pozastaven: ' . ($this->getRecord()->paused_reason ?: 'bez uvedeného důvodu'))
+                ->modalDescription(fn () => 'Zdroj byl pozastaven: '.($this->getRecord()->paused_reason ?: 'bez uvedeného důvodu'))
                 ->action(function () {
                     $this->getRecord()->resume();
 

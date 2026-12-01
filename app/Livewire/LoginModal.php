@@ -41,12 +41,12 @@ class LoginModal extends Component
     {
         // Immediately hide modal without server round trip
         $this->showModal = false;
-        
+
         // Reset form data without triggering loading states
         $this->email = '';
         $this->password = '';
         $this->remember = false;
-        
+
         $this->resetErrorBag();
         $this->dispatch('modal-closed', 'login');
     }
@@ -73,10 +73,10 @@ class LoginModal extends Component
 
             // Hide modal immediately
             $this->showModal = false;
-            
+
             // Redirect to the referring page or profiles index
             $this->redirect(request()->header('Referer') ?: route('profiles.index'));
-            
+
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {

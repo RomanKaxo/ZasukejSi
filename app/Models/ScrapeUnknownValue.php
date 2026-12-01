@@ -21,7 +21,9 @@ class ScrapeUnknownValue extends Model
     use HasFactory;
 
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_APPROVED = 'approved';
+
     public const STATUS_REJECTED = 'rejected';
 
     /** The only field we know how to turn into a catalogue entry so far. */

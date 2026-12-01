@@ -23,6 +23,7 @@ class StructuredData
 {
     /** Selector prefixes this class answers. */
     public const PREFIX_JSONLD = 'jsonld:';
+
     public const PREFIX_META = 'meta:';
 
     /** Keep one page's parse around: a detail page has a dozen field maps. */
@@ -50,8 +51,8 @@ class StructuredData
         $data = $this->parse($html);
 
         $key = str_starts_with($selector, self::PREFIX_JSONLD)
-            ? 'jsonld.' . substr($selector, strlen(self::PREFIX_JSONLD))
-            : 'meta.' . substr($selector, strlen(self::PREFIX_META));
+            ? 'jsonld.'.substr($selector, strlen(self::PREFIX_JSONLD))
+            : 'meta.'.substr($selector, strlen(self::PREFIX_META));
 
         return $data[$key] ?? null;
     }
@@ -78,7 +79,7 @@ class StructuredData
         }
 
         foreach ($this->metaTags($html) as $name => $content) {
-            $this->push($flat, 'meta.' . $name, $content);
+            $this->push($flat, 'meta.'.$name, $content);
         }
 
         $this->memoFor = $fingerprint;
@@ -99,8 +100,8 @@ class StructuredData
 
         return array_map(
             fn (string $key) => str_starts_with($key, 'jsonld.')
-                ? self::PREFIX_JSONLD . substr($key, 7)
-                : self::PREFIX_META . substr($key, 5),
+                ? self::PREFIX_JSONLD.substr($key, 7)
+                : self::PREFIX_META.substr($key, 5),
             $keys,
         );
     }
@@ -197,11 +198,11 @@ class StructuredData
 
     private function attribute(string $attributes, string $name): ?string
     {
-        if (preg_match('/\b' . preg_quote($name, '/') . '\s*=\s*"([^"]*)"/i', $attributes, $m)) {
+        if (preg_match('/\b'.preg_quote($name, '/').'\s*=\s*"([^"]*)"/i', $attributes, $m)) {
             return $m[1];
         }
 
-        if (preg_match("/\\b" . preg_quote($name, '/') . "\s*=\s*'([^']*)'/i", $attributes, $m)) {
+        if (preg_match('/\\b'.preg_quote($name, '/')."\s*=\s*'([^']*)'/i", $attributes, $m)) {
             return $m[1];
         }
 
@@ -236,7 +237,7 @@ class StructuredData
                 // a field map does not have to escape anything.
                 $name = ltrim((string) $key, '@');
 
-                $this->flatten($value, $prefix . '.' . $name, $flat, $depth + 1);
+                $this->flatten($value, $prefix.'.'.$name, $flat, $depth + 1);
             }
 
             return;

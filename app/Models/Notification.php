@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Lang;
 
 class Notification extends Model
 {
@@ -25,6 +26,7 @@ class Notification extends Model
 
     /** Komu je zpráva určená. */
     public const AUDIENCE_PUBLIC = 'public';
+
     public const AUDIENCE_ADMIN = 'admin';
 
     /**
@@ -127,7 +129,7 @@ class Notification extends Model
             ->publicAudience()
             ->where(function ($q) use ($userId) {
                 $q->where('user_id', $userId)
-                  ->orWhere('is_global', true);
+                    ->orWhere('is_global', true);
             });
     }
 
@@ -153,9 +155,9 @@ class Notification extends Model
         return $query->forUser($userId)
             ->where(function ($q) use ($userId) {
                 $q->whereNotNull('archived_at')
-                  ->orWhereHas('userStates', function ($inner) use ($userId) {
-                      $inner->where('user_id', $userId)->whereNotNull('archived_at');
-                  });
+                    ->orWhereHas('userStates', function ($inner) use ($userId) {
+                        $inner->where('user_id', $userId)->whereNotNull('archived_at');
+                    });
             });
     }
 
@@ -247,7 +249,7 @@ class Notification extends Model
 
     protected static function encodeTranslationKey(string $key, array $params): string
     {
-        return $params === [] ? $key : $key . '::' . json_encode($params, JSON_UNESCAPED_UNICODE);
+        return $params === [] ? $key : $key.'::'.json_encode($params, JSON_UNESCAPED_UNICODE);
     }
 
     /** Translate a stored key (see createTranslatedForUser); plain text passes through. */
@@ -257,7 +259,7 @@ class Notification extends Model
             return $value;
         }
 
-        if (! preg_match('/^(notifications\.[A-Za-z0-9_.]+)(?:::(\{.*\}))?$/s', $value, $m) || ! \Illuminate\Support\Facades\Lang::has($m[1])) {
+        if (! preg_match('/^(notifications\.[A-Za-z0-9_.]+)(?:::(\{.*\}))?$/s', $value, $m) || ! Lang::has($m[1])) {
             return $value;
         }
 

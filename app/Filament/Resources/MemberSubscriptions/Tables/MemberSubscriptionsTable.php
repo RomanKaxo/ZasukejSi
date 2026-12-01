@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\MemberSubscriptions\Tables;
 
 use App\Models\MemberSubscription;
+use App\Services\Payments\BankTransfer;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -90,14 +92,14 @@ class MemberSubscriptionsTable
                     ->color('success')
                     ->requiresConfirmation()
                     ->modalHeading('Peníze dorazily?')
-                    ->modalDescription(fn ($record) => 'Variabilní symbol: ' . ($record->payment_reference ?: 'neuveden')
-                        . '. Předplatné se aktivuje teď a poběží od tohoto okamžiku.')
+                    ->modalDescription(fn ($record) => 'Variabilní symbol: '.($record->payment_reference ?: 'neuveden')
+                        .'. Předplatné se aktivuje teď a poběží od tohoto okamžiku.')
                     ->modalSubmitActionLabel('Potvrdit')
-                    ->visible(fn ($record) => app(\App\Services\Payments\BankTransfer::class)->isAwaitingPayment($record))
+                    ->visible(fn ($record) => app(BankTransfer::class)->isAwaitingPayment($record))
                     ->action(function ($record) {
-                        app(\App\Services\Payments\BankTransfer::class)->confirm($record, auth()->id());
+                        app(BankTransfer::class)->confirm($record, auth()->id());
 
-                        \Filament\Notifications\Notification::make()
+                        Notification::make()
                             ->title('Platba potvrzena, předplatné běží')
                             ->success()
                             ->send();

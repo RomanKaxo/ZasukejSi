@@ -95,7 +95,7 @@ class PhotoVerificationResource extends Resource
 
                 TextColumn::make('custom_properties.is_main')
                     ->label(__('filament.pages.photo_verifications.main_photo'))
-                    ->formatStateUsing(fn ($state) => $state ? '⭐ ' . __('filament.values.yes') : __('filament.values.no'))
+                    ->formatStateUsing(fn ($state) => $state ? '⭐ '.__('filament.values.yes') : __('filament.values.no'))
                     ->badge()
                     ->color(fn ($state) => $state ? 'warning' : 'gray'),
 
@@ -107,7 +107,7 @@ class PhotoVerificationResource extends Resource
                 TextColumn::make('custom_properties.verification_status')
                     ->label(__('filament.pages.photo_verifications.verification_status'))
                     ->badge()
-                    ->formatStateUsing(fn ($state) => __('filament.pages.photo_verifications.status.' . ($state ?? 'pending')))
+                    ->formatStateUsing(fn ($state) => __('filament.pages.photo_verifications.status.'.($state ?? 'pending')))
                     ->color(fn ($state) => match ($state) {
                         'verified' => 'success',
                         'rejected' => 'danger',
@@ -127,6 +127,7 @@ class PhotoVerificationResource extends Resource
                         if (! $data['value']) {
                             return $query;
                         }
+
                         return $query->whereJsonContains('custom_properties->verification_status', $data['value']);
                     })
                     ->default('pending'),

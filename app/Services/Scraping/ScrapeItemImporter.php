@@ -4,6 +4,8 @@ namespace App\Services\Scraping;
 
 use App\Models\Profile;
 use App\Models\ScrapeItem;
+use App\Models\Service;
+use App\Services\Scraping\Catalogues\CatalogueRegistry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -50,9 +52,7 @@ class ScrapeItemImporter
         'travels',
     ];
 
-    public function __construct(private readonly ScrapeImageDownloader $images)
-    {
-    }
+    public function __construct(private readonly ScrapeImageDownloader $images) {}
 
     public function import(ScrapeItem $item, bool $withImages = true): Profile
     {
@@ -122,7 +122,7 @@ class ScrapeItemImporter
             } catch (Throwable $e) {
                 // The profile is already saved; a failed photo run is worth
                 // recording but must not roll the import back.
-                $item->forceFill(['error' => 'Fotky: ' . $e->getMessage()])->save();
+                $item->forceFill(['error' => 'Fotky: '.$e->getMessage()])->save();
             }
         }
 
@@ -140,7 +140,7 @@ class ScrapeItemImporter
      */
     private function refuseIfUnderAge(ScrapeItem $item, array $values): void
     {
-        $guard = new AgeGuard();
+        $guard = new AgeGuard;
         $minimum = $guard->minimumFor((int) $item->source?->setting('minimum_age', AgeGuard::MINIMUM));
 
         if (! $guard->isBlocked($values, $minimum)) {
@@ -199,7 +199,7 @@ class ScrapeItemImporter
                 // odkudkoli.
                 $this->images->download($item, $profile);
             } catch (Throwable $e) {
-                $item->forceFill(['error' => 'Fotky: ' . $e->getMessage()])->save();
+                $item->forceFill(['error' => 'Fotky: '.$e->getMessage()])->save();
             }
         }
 
@@ -275,7 +275,7 @@ class ScrapeItemImporter
             return true;
         }
 
-        $registry = app(\App\Services\Scraping\Catalogues\CatalogueRegistry::class);
+        $registry = app(CatalogueRegistry::class);
         $catalogue = $registry->for($field);
 
         if ($catalogue === null) {
@@ -296,7 +296,7 @@ class ScrapeItemImporter
     /** What actually gets written: a list field keeps only its known part. */
     private function storableValue(string $field, mixed $value): mixed
     {
-        $registry = app(\App\Services\Scraping\Catalogues\CatalogueRegistry::class);
+        $registry = app(CatalogueRegistry::class);
 
         if (! is_scalar($value) || ! $registry->isListField($field) || ! $registry->has($field)) {
             return $value;
@@ -313,7 +313,7 @@ class ScrapeItemImporter
      */
     private function keepKnown(string $field, string $value): string
     {
-        $catalogue = app(\App\Services\Scraping\Catalogues\CatalogueRegistry::class)->for($field);
+        $catalogue = app(CatalogueRegistry::class)->for($field);
 
         if (! $catalogue) {
             return $value;
@@ -351,7 +351,7 @@ class ScrapeItemImporter
             return;
         }
 
-        $ids = \App\Models\Service::all()
+        $ids = Service::all()
             ->filter(fn ($service) => $wanted->contains(
                 Str::lower((string) $service->getTranslation('name', 'cs'))
             ))

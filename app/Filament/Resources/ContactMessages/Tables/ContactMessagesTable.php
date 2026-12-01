@@ -132,7 +132,7 @@ class ContactMessagesTable
                 Action::make('reply')
                     ->label(__('contact.admin.reply'))
                     ->icon('heroicon-o-arrow-uturn-left')
-                    ->url(fn (ContactMessage $record) => 'mailto:' . $record->email)
+                    ->url(fn (ContactMessage $record) => 'mailto:'.$record->email)
                     ->openUrlInNewTab(),
 
                 DeleteAction::make(),

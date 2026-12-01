@@ -6,6 +6,7 @@ use App\Models\ScrapeRun;
 use App\Models\ScrapeUrlCache;
 use App\Services\Scraping\PageSnapshots;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Throws away scraper bookkeeping nobody will read again.
@@ -68,7 +69,7 @@ class ScrapePruneCommand extends Command
      * `DELETE ... LIMIT` is not portable — SQLite only has it when compiled
      * for it — and a year of scraping is too many rows for one statement.
      */
-    private function deleteInChunks(\Illuminate\Database\Eloquent\Builder $query): int
+    private function deleteInChunks(Builder $query): int
     {
         $deleted = 0;
 

@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\MemberSubscription;
 use App\Models\Subscription;
 use App\Models\SubscriptionType;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -103,7 +104,7 @@ class SubscriptionRevenue
     {
         $buckets = $this->emptyMonths($months);
 
-        $rows = \App\Models\User::query()
+        $rows = User::query()
             ->where('created_at', '>=', now()->subMonths($months - 1)->startOfMonth())
             ->get(['created_at']);
 

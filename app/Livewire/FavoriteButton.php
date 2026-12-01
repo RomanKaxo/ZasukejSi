@@ -12,13 +12,15 @@ use Livewire\Component;
 class FavoriteButton extends Component
 {
     public Profile $profile;
+
     public bool $isFavorited = false;
+
     public string $message = '';
 
     public function mount(Profile $profile)
     {
         $this->profile = $profile;
-        
+
         if (Auth::check()) {
             $this->isFavorited = Auth::user()->hasFavorited($profile);
         }
@@ -26,24 +28,27 @@ class FavoriteButton extends Component
 
     public function toggleFavorite()
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             $this->message = __('front.favorites.login_required');
+
             return;
         }
 
         $user = Auth::user();
 
         // Only male users can favorite profiles
-        if (!$user->isMale()) {
+        if (! $user->isMale()) {
             $this->message = __('front.favorites.members_only');
+
             return;
         }
 
         // Toggling fires a notification to the profile owner on every "add" —
         // throttle to stop rapid add/remove loops from spamming them.
-        $throttleKey = 'toggle-favorite|' . $user->id;
+        $throttleKey = 'toggle-favorite|'.$user->id;
         if (RateLimiter::tooManyAttempts($throttleKey, 20)) {
             $this->message = __('front.favorites.error');
+
             return;
         }
         RateLimiter::hit($throttleKey, 60);

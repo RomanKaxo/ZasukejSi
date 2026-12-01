@@ -26,6 +26,7 @@ class ViewPhotoVerification extends ViewRecord
     public function getSubheading(): ?string
     {
         $count = $this->getPendingCount();
+
         return trans_choice('filament.pages.photo_verifications.pending_count_message', $count, ['count' => $count]);
     }
 
@@ -51,15 +52,15 @@ class ViewPhotoVerification extends ViewRecord
 
                         TextEntry::make('is_main')
                             ->label(__('filament.pages.photo_verifications.main_photo'))
-                            ->getStateUsing(fn (Media $record): string => $record->getCustomProperty('is_main', false) 
-                                ? __('filament.values.yes') 
+                            ->getStateUsing(fn (Media $record): string => $record->getCustomProperty('is_main', false)
+                                ? __('filament.values.yes')
                                 : __('filament.values.no'))
                             ->badge()
-                            ->color(fn (Media $record): string => $record->getCustomProperty('is_main', false) 
-                                ? 'warning' 
+                            ->color(fn (Media $record): string => $record->getCustomProperty('is_main', false)
+                                ? 'warning'
                                 : 'gray')
-                            ->icon(fn (Media $record): ?string => $record->getCustomProperty('is_main', false) 
-                                ? 'heroicon-s-star' 
+                            ->icon(fn (Media $record): ?string => $record->getCustomProperty('is_main', false)
+                                ? 'heroicon-s-star'
                                 : null)
                             ->inlineLabel(),
 
@@ -107,7 +108,7 @@ class ViewPhotoVerification extends ViewRecord
                 ->action(function (): void {
                     /** @var Media $record */
                     $record = $this->record;
-                    
+
                     $record->setCustomProperty('verification_status', 'verified');
                     $record->setCustomProperty('verified_at', now()->toISOString());
                     $record->setCustomProperty('verified_by', auth()->id());
@@ -116,7 +117,7 @@ class ViewPhotoVerification extends ViewRecord
                     // Update profile verified_at if this is the main photo
                     if ($record->getCustomProperty('is_main', false) && $record->model) {
                         $record->model->update(['verified_at' => now()]);
-                        
+
                         // Send notification to the user
                         if ($record->model->user_id) {
                             UserNotification::createTranslatedForUser(
@@ -148,7 +149,7 @@ class ViewPhotoVerification extends ViewRecord
                 ->action(function (): void {
                     /** @var Media $record */
                     $record = $this->record;
-                    
+
                     $record->setCustomProperty('verification_status', 'rejected');
                     $record->setCustomProperty('rejected_at', now()->toISOString());
                     $record->setCustomProperty('rejected_by', auth()->id());
@@ -157,7 +158,7 @@ class ViewPhotoVerification extends ViewRecord
                     // Clear profile verified_at if this is the main photo
                     if ($record->getCustomProperty('is_main', false) && $record->model) {
                         $record->model->update(['verified_at' => null]);
-                        
+
                         // Send notification to the user
                         if ($record->model->user_id) {
                             UserNotification::createTranslatedForUser(

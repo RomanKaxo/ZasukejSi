@@ -35,7 +35,7 @@ class BankTransfer
     {
         $prefix = $subscription instanceof MemberSubscription ? '2' : '1';
 
-        return $prefix . str_pad((string) $subscription->id, 8, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $subscription->id, 8, '0', STR_PAD_LEFT);
     }
 
     /**
@@ -54,7 +54,7 @@ class BankTransfer
             'holder' => $method?->setting('account_holder'),
             'bank' => $method?->setting('bank_name'),
             'reference' => $subscription->payment_reference ?: $this->reference($subscription),
-            'amount' => number_format($amount, 2, ',', ' ') . ' ' . strtoupper($currency),
+            'amount' => number_format($amount, 2, ',', ' ').' '.strtoupper($currency),
             'note' => $method?->getTranslation('instructions', app()->getLocale(), false) ?: null,
         ];
     }

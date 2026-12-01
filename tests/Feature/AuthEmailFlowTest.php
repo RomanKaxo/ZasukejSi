@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -40,7 +42,7 @@ class AuthEmailFlowTest extends TestCase
 
     public function test_registration_fires_the_verification_event(): void
     {
-        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $this->seed(RoleSeeder::class);
         Event::fake([Registered::class]);
 
         $response = $this->post('/register', [
@@ -59,7 +61,7 @@ class AuthEmailFlowTest extends TestCase
 
     public function test_a_registered_user_is_sent_a_verification_email(): void
     {
-        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $this->seed(RoleSeeder::class);
         Notification::fake();
 
         $this->post('/register', [
@@ -121,7 +123,7 @@ class AuthEmailFlowTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $this->assertTrue(
-            \Illuminate\Support\Facades\Hash::check('noveheslo123', $user->fresh()->password)
+            Hash::check('noveheslo123', $user->fresh()->password)
         );
     }
 }

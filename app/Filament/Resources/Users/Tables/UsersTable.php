@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Support\RoleLabels;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -84,7 +85,7 @@ class UsersTable
                     ->label(__('filament.attributes.roles'))
                     ->badge()
                     // Uloženo zůstává `super_admin`, čte se „Super admin".
-                    ->formatStateUsing(fn (?string $state) => \App\Support\RoleLabels::for($state))
+                    ->formatStateUsing(fn (?string $state) => RoleLabels::for($state))
                     ->separator(','),
 
                 TextColumn::make('created_at')

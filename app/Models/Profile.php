@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Services\CountryStatsService;
+use App\Support\Currencies;
 use App\Support\RatingScale;
+use Database\Factories\ProfileFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Collection;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -14,8 +17,8 @@ use Spatie\Translatable\HasTranslations;
 
 class Profile extends Model implements HasMedia
 {
-    /** @use HasFactory<\Database\Factories\ProfileFactory> */
-    use HasFactory, SoftDeletes, HasTranslations, InteractsWithMedia;
+    /** @use HasFactory<ProfileFactory> */
+    use HasFactory, HasTranslations, InteractsWithMedia, SoftDeletes;
 
     /**
      * The attributes that are translatable.
@@ -26,14 +29,13 @@ class Profile extends Model implements HasMedia
 
     private ?array $imageOrderState = null;
 
-    private ?\Illuminate\Support\Collection $orderedImages = null;
+    private ?Collection $orderedImages = null;
 
     /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
      */
-
     protected $fillable = [
         'user_id',
         'display_name',
@@ -410,7 +412,7 @@ class Profile extends Model implements HasMedia
         $feet = intdiv($totalInches, 12);
         $inches = $totalInches % 12;
 
-        return $feet . "'" . $inches . '"';
+        return $feet."'".$inches.'"';
     }
 
     /**
@@ -450,7 +452,7 @@ class Profile extends Model implements HasMedia
      */
     public function servicePrice(Service $service, ?string $currency = null): ?float
     {
-        $currency = strtoupper($currency ?? \App\Support\Currencies::forLocale());
+        $currency = strtoupper($currency ?? Currencies::forLocale());
         $prices = $service->pivot?->prices;
 
         if (is_string($prices)) {
@@ -474,7 +476,7 @@ class Profile extends Model implements HasMedia
                 continue;
             }
 
-            $converted = \App\Models\Currency::convert((float) $amount, (string) $code, $currency);
+            $converted = Currency::convert((float) $amount, (string) $code, $currency);
 
             if ($converted !== null) {
                 return $converted;
@@ -500,9 +502,9 @@ class Profile extends Model implements HasMedia
      * the existing isVip()/scopeVip() pattern that replaced the old
      * `is_vip` column.
      *
-     * @return \Illuminate\Support\Collection<int, array{id: ?int, slug: string, name: string, color: string, icon: ?string, is_vip: bool}>
+     * @return Collection<int, array{id: ?int, slug: string, name: string, color: string, icon: ?string, is_vip: bool}>
      */
-    public function allSegments(): \Illuminate\Support\Collection
+    public function allSegments(): Collection
     {
         $manual = $this->segments
             ->where('is_active', true)
@@ -648,7 +650,7 @@ class Profile extends Model implements HasMedia
 
         $window = intdiv(time(), 1200);
 
-        return (crc32($this->id . ':' . $window) % 100) < $share;
+        return (crc32($this->id.':'.$window) % 100) < $share;
     }
 
     /**
@@ -719,7 +721,7 @@ class Profile extends Model implements HasMedia
      */
     public function scrapeItems()
     {
-        return $this->hasMany(\App\Models\ScrapeItem::class, 'imported_profile_id');
+        return $this->hasMany(ScrapeItem::class, 'imported_profile_id');
     }
 
     /**
@@ -735,7 +737,7 @@ class Profile extends Model implements HasMedia
      */
     public function isVerified(): bool
     {
-        return !is_null($this->verified_at);
+        return ! is_null($this->verified_at);
     }
 
     /**
@@ -756,7 +758,7 @@ class Profile extends Model implements HasMedia
         $this->save();
 
         // Notify user about verification
-        if (!$wasVerified) {
+        if (! $wasVerified) {
             Notification::createTranslatedForUser(
                 $this->user_id,
                 'notifications.profile.verified_title',
@@ -851,7 +853,7 @@ class Profile extends Model implements HasMedia
         // memoised because they render on every page. Any write that could move
         // a count (status, visibility, verification, city, country, deletion)
         // drops the memoised lists so the numbers never go stale.
-        $forgetCountryStats = static fn () => \App\Services\CountryStatsService::flush();
+        $forgetCountryStats = static fn () => CountryStatsService::flush();
 
         static::saved($forgetCountryStats);
         static::deleted($forgetCountryStats);
@@ -894,7 +896,7 @@ class Profile extends Model implements HasMedia
     /**
      * Get the profile video.
      */
-    public function getVideo(): ?\Spatie\MediaLibrary\MediaCollections\Models\Media
+    public function getVideo(): ?Media
     {
         return $this->getFirstMedia('profile-video');
     }
@@ -905,6 +907,7 @@ class Profile extends Model implements HasMedia
     public function getVideoUrl(): ?string
     {
         $video = $this->getVideo();
+
         return $video ? $video->getUrl() : null;
     }
 
@@ -940,11 +943,11 @@ class Profile extends Model implements HasMedia
     public function getFirstImageUrl($conversion = null): ?string
     {
         $firstImage = $this->getAllImages()->first();
-        
-        if (!$firstImage) {
+
+        if (! $firstImage) {
             return null;
         }
-        
+
         return $conversion ? $firstImage->getUrl($conversion) : $firstImage->getUrl();
     }
 
@@ -1046,11 +1049,12 @@ class Profile extends Model implements HasMedia
      */
     public function getUserRating($userId): ?int
     {
-        if (!$userId) {
+        if (! $userId) {
             return null;
         }
 
         $rating = $this->ratings()->where('user_id', $userId)->first();
+
         return $rating ? $rating->rating : null;
     }
 
@@ -1071,7 +1075,7 @@ class Profile extends Model implements HasMedia
      */
     public function hasUserRated($userId): bool
     {
-        if (!$userId) {
+        if (! $userId) {
             return false;
         }
 
@@ -1083,9 +1087,13 @@ class Profile extends Model implements HasMedia
      * can map them onto their own translated messages.
      */
     public const RATE_OK = 'ok';
+
     public const RATE_NOT_LOGGED_IN = 'not_logged_in';
+
     public const RATE_NOT_MEMBER = 'not_member';
+
     public const RATE_OWN_PROFILE = 'own_profile';
+
     public const RATE_INVALID = 'invalid';
 
     /**

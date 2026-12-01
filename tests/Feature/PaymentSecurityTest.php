@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\MemberSubscription;
+use App\Models\PaymentMethod;
 use App\Models\Profile;
 use App\Models\Setting;
 use App\Models\Subscription;
 use App\Models\SubscriptionType;
 use App\Models\User;
+use App\Services\Payments\PaymentMethods;
 use App\Support\OfflineCheckout;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -256,8 +258,8 @@ class PaymentSecurityTest extends TestCase
         $this->assertNotNull(OfflineCheckout::adminProblem());
 
         config(['services.stripe.secret' => 'sk_test_x', 'services.stripe.webhook_secret' => self::SECRET]);
-        \App\Services\Payments\PaymentMethods::sync();
-        \App\Models\PaymentMethod::where('code', 'stripe')->update(['is_enabled' => true]);
+        PaymentMethods::sync();
+        PaymentMethod::where('code', 'stripe')->update(['is_enabled' => true]);
 
         $this->assertNull(OfflineCheckout::adminProblem());
     }

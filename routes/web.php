@@ -2,12 +2,25 @@
 
 use App\Http\Controllers\Auth\AccountController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\MemberController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\MembershipCheckoutController;
+use App\Http\Controllers\MessageController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SeoController;
+use App\Http\Controllers\SubscriptionCheckoutController;
+use App\Models\Page;
+use App\Models\ProfileReport;
 use App\Models\User;
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 Route::get('/storage/{media}/{filename}', [MediaController::class, 'show'])
@@ -16,12 +29,12 @@ Route::get('/storage/{media}/{filename}', [MediaController::class, 'show'])
 Route::get('/media/{media}/{filename}', [MediaController::class, 'show'])->name('media.show');
 Route::get('/', [ProfileController::class, 'index'])->name('profiles.index');
 // SEO (audit 1. 12. 2026, Z4): generované pro aktuální doménu.
-Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots'])->name('seo.robots');
-Route::get('/sitemap.xml', [\App\Http\Controllers\SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/profiles/{id}', [ProfileController::class, 'show'])->name('profiles.show');
 Route::get('/countries', function () {
-    $girlsCount = \App\Models\User::where('gender', 'female')->count();
-    $gentsCount = \App\Models\User::where('gender', 'male')->count();
+    $girlsCount = User::where('gender', 'female')->count();
+    $gentsCount = User::where('gender', 'male')->count();
 
     // English search results are the English homepage with the country or
     // town picked in its sidebar (Figma "vybraná země", "vybrané město v zemi").
@@ -48,10 +61,10 @@ Route::middleware('guest')->group(function () {
     })->name('password.request');
     Route::post('/forgot-password', function (Request $request) {
         $request->validate(['email' => 'required|email']);
-        \Illuminate\Support\Facades\Password::sendResetLink($request->only('email'));
+        Password::sendResetLink($request->only('email'));
 
         // Neutrální odpověď: neprozradí, zda e-mail patří k účtu (audit M5).
-        return back()->with(['status' => __(\Illuminate\Support\Facades\Password::RESET_LINK_SENT)]);
+        return back()->with(['status' => __(Password::RESET_LINK_SENT)]);
     })->middleware('throttle:6,1')->name('password.email');
     Route::get('/reset-password/{token}', function (string $token) {
         return view('auth.reset-password', ['token' => $token]);
@@ -60,19 +73,20 @@ Route::middleware('guest')->group(function () {
         $request->validate([
             'token' => 'required',
             'email' => 'required|email',
-            'password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::defaults()],
+            'password' => ['required', 'confirmed', Illuminate\Validation\Rules\Password::defaults()],
         ]);
-        $status = \Illuminate\Support\Facades\Password::reset(
+        $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user, string $password) {
                 $user->forceFill([
-                    'password' => \Illuminate\Support\Facades\Hash::make($password)
+                    'password' => Hash::make($password),
                 ])->setRememberToken(Str::random(60));
                 $user->save();
-                event(new \Illuminate\Auth\Events\PasswordReset($user));
+                event(new PasswordReset($user));
             }
         );
-        return $status === \Illuminate\Support\Facades\Password::PASSWORD_RESET
+
+        return $status === Password::PASSWORD_RESET
                     ? redirect()->route('login')->with('status', __($status))
                     : back()->withErrors(['email' => [__($status)]]);
     })->middleware('throttle:6,1')->name('password.update');
@@ -85,6 +99,7 @@ Route::middleware('auth')->group(function () {
     })->name('verification.notice');
     Route::post('/email/verification-notification', function (Request $request) {
         $request->user()->sendEmailVerificationNotification();
+
         return back()->with('status', 'verification-link-sent');
     })->middleware('throttle:6,1')->name('verification.send');
 });
@@ -97,8 +112,9 @@ Route::get('/email/verify/{id}/{hash}', function (Request $request) {
         return redirect()->route('login')->with('status', 'email-already-verified');
     }
     if ($user->markEmailAsVerified()) {
-        event(new \Illuminate\Auth\Events\Verified($user));
+        event(new Verified($user));
     }
+
     return redirect()->route('login')->with('status', 'email-verified');
 })->middleware('signed')->name('verification.verify');
 
@@ -106,33 +122,34 @@ Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->
 
 // Notifications
 Route::middleware(['auth', 'verified'])->prefix('notifications')->name('notifications.')->group(function () {
-    Route::get('/', [App\Http\Controllers\NotificationController::class, 'index'])->name('index');
-    Route::get('/archived', [App\Http\Controllers\NotificationController::class, 'archived'])->name('archived');
-    Route::post('/{notification}/archive', [App\Http\Controllers\NotificationController::class, 'archive'])->name('archive');
-    Route::delete('/{notification}', [App\Http\Controllers\NotificationController::class, 'delete'])->name('delete');
-    Route::post('/{notification}/read', [App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('read');
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::get('/archived', [NotificationController::class, 'archived'])->name('archived');
+    Route::post('/{notification}/archive', [NotificationController::class, 'archive'])->name('archive');
+    Route::delete('/{notification}', [NotificationController::class, 'delete'])->name('delete');
+    Route::post('/{notification}/read', [NotificationController::class, 'markAsRead'])->name('read');
 });
 
 // Messages
 Route::middleware(['auth', 'verified'])->prefix('messages')->name('messages.')->group(function () {
-    Route::get('/', [App\Http\Controllers\MessageController::class, 'inbox'])->name('index');
-    Route::get('/{user}', [App\Http\Controllers\MessageController::class, 'show'])->name('show');
+    Route::get('/', [MessageController::class, 'inbox'])->name('index');
+    Route::get('/{user}', [MessageController::class, 'show'])->name('show');
     // Throttled so a single account cannot be used to blast messages.
-    Route::post('/{user}', [App\Http\Controllers\MessageController::class, 'store'])
+    Route::post('/{user}', [MessageController::class, 'store'])
         ->middleware('throttle:20,1')
         ->name('store');
     // Blokování odesílatele (audit 1. 12. 2026, M6).
-    Route::post('/{user}/block', [App\Http\Controllers\MessageController::class, 'block'])->name('block');
-    Route::delete('/{user}/block', [App\Http\Controllers\MessageController::class, 'unblock'])->name('unblock');
+    Route::post('/{user}/block', [MessageController::class, 'block'])->name('block');
+    Route::delete('/{user}/block', [MessageController::class, 'unblock'])->name('unblock');
 });
 
 // Account
 Route::middleware(['auth', 'verified'])->prefix('account')->name('account.')->group(function () {
     Route::get('/', function () {
         $user = auth()->user();
-        if ($user->isMale() && !$user->hasRole('admin')) {
+        if ($user->isMale() && ! $user->hasRole('admin')) {
             return redirect()->route('account.member.dashboard');
         }
+
         return app(AccountController::class)->index();
     })->name('dashboard');
     Route::get('/profile', [AccountController::class, 'edit'])->name('edit');
@@ -148,22 +165,22 @@ Route::middleware(['auth', 'verified'])->prefix('account')->name('account.')->gr
         Route::get('/reviews', [AccountController::class, 'showReviews'])->name('reviews');
 
         Route::prefix('subscription')->name('subscription.')->group(function () {
-            Route::get('/', [\App\Http\Controllers\SubscriptionCheckoutController::class, 'index'])->name('index');
-            Route::post('/{subscriptionType}/checkout', [\App\Http\Controllers\SubscriptionCheckoutController::class, 'checkout'])->name('checkout');
-            Route::get('/success', [\App\Http\Controllers\SubscriptionCheckoutController::class, 'success'])->name('success');
-            Route::get('/cancel', [\App\Http\Controllers\SubscriptionCheckoutController::class, 'cancel'])->name('cancel');
+            Route::get('/', [SubscriptionCheckoutController::class, 'index'])->name('index');
+            Route::post('/{subscriptionType}/checkout', [SubscriptionCheckoutController::class, 'checkout'])->name('checkout');
+            Route::get('/success', [SubscriptionCheckoutController::class, 'success'])->name('success');
+            Route::get('/cancel', [SubscriptionCheckoutController::class, 'cancel'])->name('cancel');
         });
     });
     Route::delete('/profile', [AccountController::class, 'destroy'])->name('destroy');
 });
 
 // Příloha nahlášení – jen pro administrátory (audit 1. 12. 2026, M4).
-Route::get('/admin-files/report-screenshots/{report}', function (\App\Models\ProfileReport $report) {
+Route::get('/admin-files/report-screenshots/{report}', function (ProfileReport $report) {
     abort_unless($report->screenshot_path, 404);
 
     foreach (['local', 'public'] as $disk) {
-        if (\Illuminate\Support\Facades\Storage::disk($disk)->exists($report->screenshot_path)) {
-            return \Illuminate\Support\Facades\Storage::disk($disk)->response($report->screenshot_path, null, [
+        if (Storage::disk($disk)->exists($report->screenshot_path)) {
+            return Storage::disk($disk)->response($report->screenshot_path, null, [
                 'Cache-Control' => 'private, no-store',
                 'X-Content-Type-Options' => 'nosniff',
             ]);
@@ -174,36 +191,37 @@ Route::get('/admin-files/report-screenshots/{report}', function (\App\Models\Pro
 })->middleware(['auth', 'admin'])->name('admin.report-screenshot');
 
 // Stripe webhook (excluded from CSRF verification in bootstrap/app.php)
-Route::post('/stripe/webhook', [\App\Http\Controllers\SubscriptionCheckoutController::class, 'webhook'])->name('stripe.webhook');
+Route::post('/stripe/webhook', [SubscriptionCheckoutController::class, 'webhook'])->name('stripe.webhook');
 
 // Member Routes — male members only (admins bypass the check)
 Route::middleware(['auth', 'verified', 'gender:male'])->prefix('account/member')->name('account.member.')->group(function () {
-    Route::get('/', [\App\Http\Controllers\Auth\MemberController::class, 'dashboard'])->name('dashboard');
-    Route::patch('/settings', [\App\Http\Controllers\Auth\MemberController::class, 'updateSettings'])->name('settings.update');
-    Route::get('/password', [\App\Http\Controllers\Auth\MemberController::class, 'showPasswordForm'])->name('password.edit');
-    Route::patch('/password', [\App\Http\Controllers\Auth\MemberController::class, 'updatePassword'])->name('password.update');
-    Route::get('/ratings', [\App\Http\Controllers\Auth\MemberController::class, 'ratings'])->name('ratings');
-    Route::get('/favorites', [\App\Http\Controllers\Auth\MemberController::class, 'favorites'])->name('favorites');
-    Route::delete('/favorites/{profile}', [\App\Http\Controllers\Auth\MemberController::class, 'removeFavorite'])->name('favorites.remove');
-    Route::get('/girls-of-month', [\App\Http\Controllers\Auth\MemberController::class, 'girlsOfMonth'])->name('girls-of-month');
-    Route::get('/archive', [\App\Http\Controllers\Auth\MemberController::class, 'archive'])->name('archive');
-    Route::get('/reported', [\App\Http\Controllers\Auth\MemberController::class, 'reported'])->name('reported');
+    Route::get('/', [MemberController::class, 'dashboard'])->name('dashboard');
+    Route::patch('/settings', [MemberController::class, 'updateSettings'])->name('settings.update');
+    Route::get('/password', [MemberController::class, 'showPasswordForm'])->name('password.edit');
+    Route::patch('/password', [MemberController::class, 'updatePassword'])->name('password.update');
+    Route::get('/ratings', [MemberController::class, 'ratings'])->name('ratings');
+    Route::get('/favorites', [MemberController::class, 'favorites'])->name('favorites');
+    Route::delete('/favorites/{profile}', [MemberController::class, 'removeFavorite'])->name('favorites.remove');
+    Route::get('/girls-of-month', [MemberController::class, 'girlsOfMonth'])->name('girls-of-month');
+    Route::get('/archive', [MemberController::class, 'archive'])->name('archive');
+    Route::get('/reported', [MemberController::class, 'reported'])->name('reported');
 
     // Premium membership — what unlocks profile ratings for members.
     // Mirrors the provider subscription routes; activation happens in the
     // shared Stripe webhook, not here.
     Route::prefix('membership')->name('membership.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\MembershipCheckoutController::class, 'index'])->name('index');
-        Route::post('/{subscriptionType}/checkout', [\App\Http\Controllers\MembershipCheckoutController::class, 'checkout'])->name('checkout');
-        Route::get('/success', [\App\Http\Controllers\MembershipCheckoutController::class, 'success'])->name('success');
-        Route::get('/cancel', [\App\Http\Controllers\MembershipCheckoutController::class, 'cancel'])->name('cancel');
+        Route::get('/', [MembershipCheckoutController::class, 'index'])->name('index');
+        Route::post('/{subscriptionType}/checkout', [MembershipCheckoutController::class, 'checkout'])->name('checkout');
+        Route::get('/success', [MembershipCheckoutController::class, 'success'])->name('success');
+        Route::get('/cancel', [MembershipCheckoutController::class, 'cancel'])->name('cancel');
     });
 });
 
 // Dynamic Pages
 Route::get('/{slug}', function ($slug) {
-    $page = \App\Models\Page::where('slug', $slug)
+    $page = Page::where('slug', $slug)
         ->where('is_published', true)
         ->firstOrFail();
+
     return view('pages.show', compact('page'));
 })->name('pages.show');

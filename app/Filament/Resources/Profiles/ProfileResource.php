@@ -6,6 +6,9 @@ use App\Filament\Resources\Profiles\Pages\CreateProfile;
 use App\Filament\Resources\Profiles\Pages\EditProfile;
 use App\Filament\Resources\Profiles\Pages\ListProfiles;
 use App\Filament\Resources\Profiles\Pages\ViewProfile;
+use App\Filament\Resources\Profiles\RelationManagers\EditLogRelationManager;
+use App\Filament\Resources\Profiles\RelationManagers\ScrapeSourcesRelationManager;
+use App\Filament\Resources\Profiles\RelationManagers\SubscriptionsRelationManager;
 use App\Filament\Resources\Profiles\Schemas\ProfileForm;
 use App\Filament\Resources\Profiles\Tables\ProfilesTable;
 use App\Models\Profile;
@@ -60,7 +63,7 @@ class ProfileResource extends Resource
         $user = Auth::user();
 
         // If not admin, only show user's own profile
-        if ($user && !$user->hasRole('admin')) {
+        if ($user && ! $user->hasRole('admin')) {
             $query->where('user_id', $user->id);
         }
 
@@ -70,9 +73,9 @@ class ProfileResource extends Resource
     public static function getRelations(): array
     {
         return [
-            \App\Filament\Resources\Profiles\RelationManagers\SubscriptionsRelationManager::class,
-            \App\Filament\Resources\Profiles\RelationManagers\EditLogRelationManager::class,
-            \App\Filament\Resources\Profiles\RelationManagers\ScrapeSourcesRelationManager::class,
+            SubscriptionsRelationManager::class,
+            EditLogRelationManager::class,
+            ScrapeSourcesRelationManager::class,
         ];
     }
 
@@ -89,6 +92,7 @@ class ProfileResource extends Resource
     public static function canCreate(): bool
     {
         $user = Auth::user();
+
         return $user?->can('create', Profile::class) ?? false;
     }
 }

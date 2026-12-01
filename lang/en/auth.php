@@ -61,7 +61,7 @@ return [
         'success_title' => 'Email Sent!',
         'success_message' => 'We\'ve sent you a password reset link. Please check your email inbox and follow the instructions.',
         'close' => 'Close',
-        'loading' => 'Loading...'
+        'loading' => 'Loading...',
     ],
     // Common
     'close' => 'Close',

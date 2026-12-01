@@ -31,7 +31,7 @@ class HttpFetcher
 
     public function __construct(private readonly bool $sleep = true, ?PageEncoding $encoding = null)
     {
-        $this->encoding = $encoding ?? new PageEncoding();
+        $this->encoding = $encoding ?? new PageEncoding;
     }
 
     public function robotsFor(ScrapeSource $source): RobotsTxt
@@ -106,7 +106,7 @@ class HttpFetcher
             return str_replace('{url}', urlencode($url), $endpoint);
         }
 
-        return $endpoint . (str_contains($endpoint, '?') ? '&' : '?') . 'url=' . urlencode($url);
+        return $endpoint.(str_contains($endpoint, '?') ? '&' : '?').'url='.urlencode($url);
     }
 
     /**
@@ -329,7 +329,7 @@ class HttpFetcher
             ? " Web žádá počkat {$retryAfter} s."
             : '';
 
-        return "HTTP {$status} pro {$url}" . ($detail ? ' — ' . $detail : '') . $wait;
+        return "HTTP {$status} pro {$url}".($detail ? ' — '.$detail : '').$wait;
     }
 
     /** Fetch binary content (images), under the same rate limit. */
@@ -340,7 +340,7 @@ class HttpFetcher
         $response = $this->request($source)->get($url);
 
         if (! $response->successful()) {
-            throw new RuntimeException('Obrázek: ' . $this->explain($response->status(), $url, $this->retryAfterSeconds($response)));
+            throw new RuntimeException('Obrázek: '.$this->explain($response->status(), $url, $this->retryAfterSeconds($response)));
         }
 
         return $response->body();

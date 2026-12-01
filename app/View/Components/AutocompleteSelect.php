@@ -8,14 +8,23 @@ use Illuminate\View\View;
 class AutocompleteSelect extends Component
 {
     public string $name;
+
     public string $label;
+
     public string $placeholder;
+
     public array $options;
+
     public mixed $value;
+
     public string $wireModel;
+
     public bool $clearOnClick;
+
     public bool $searchable;
+
     public ?string $wireClick;
+
     public ?string $wireFocus;
 
     /**
@@ -58,7 +67,7 @@ class AutocompleteSelect extends Component
      */
     public function getDropdownProperty(): string
     {
-        return 'show' . ucfirst($this->name) . 'Dropdown';
+        return 'show'.ucfirst($this->name).'Dropdown';
     }
 
     /**
@@ -66,6 +75,6 @@ class AutocompleteSelect extends Component
      */
     public function getFilteredOptionsProperty(): string
     {
-        return 'filtered' . ucfirst($this->name) . 'Options';
+        return 'filtered'.ucfirst($this->name).'Options';
     }
 }

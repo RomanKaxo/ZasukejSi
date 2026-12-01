@@ -30,9 +30,9 @@ class ScrapeDuplicateTest extends TestCase
     private function source(string $slug = 'a'): ScrapeSource
     {
         return ScrapeSource::create([
-            'name' => 'Zdroj ' . $slug,
+            'name' => 'Zdroj '.$slug,
             'slug' => $slug,
-            'base_url' => 'https://' . $slug . '.test',
+            'base_url' => 'https://'.$slug.'.test',
             'adapter' => 'generic',
             'is_enabled' => true,
             'settings' => [],
@@ -43,7 +43,7 @@ class ScrapeDuplicateTest extends TestCase
     {
         return ScrapeItem::create([
             'scrape_source_id' => $source->id,
-            'source_url' => $url ?? ('https://' . $source->slug . '.test/' . uniqid()),
+            'source_url' => $url ?? ('https://'.$source->slug.'.test/'.uniqid()),
             'external_id' => uniqid(),
             'content_hash' => uniqid(),
             'normalized' => $normalized,
@@ -231,7 +231,7 @@ class ScrapeDuplicateTest extends TestCase
 
         $label = $item->fresh()->duplicateLabel();
 
-        $this->assertStringContainsString('profil #' . $profile->id, $label);
+        $this->assertStringContainsString('profil #'.$profile->id, $label);
         $this->assertStringContainsString('shodné jméno i město', $label);
     }
 }

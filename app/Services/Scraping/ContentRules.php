@@ -105,7 +105,7 @@ class ContentRules
             }
 
             if ($this->parse($line) === null) {
-                $problems[] = 'Řádek ' . ($number + 1) . ': nerozumím „' . $line . '".';
+                $problems[] = 'Řádek '.($number + 1).': nerozumím „'.$line.'".';
             }
         }
 

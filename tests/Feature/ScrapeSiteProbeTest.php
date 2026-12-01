@@ -40,12 +40,12 @@ class ScrapeSiteProbeTest extends TestCase
     private function listing(): string
     {
         return '<html><body>'
-            . '<a href="/o-nas">O nás</a>'
-            . '<a class="card-link" href="/profil/kristyna-brno">Kristýna</a>'
-            . '<a class="card-link" href="/profil/tereza-praha">Tereza</a>'
-            . '<a class="card-link" href="/profil/sarka-ostrava">Šárka</a>'
-            . '<a class="card-link" href="/profil/lucie-plzen">Lucie</a>'
-            . '</body></html>';
+            .'<a href="/o-nas">O nás</a>'
+            .'<a class="card-link" href="/profil/kristyna-brno">Kristýna</a>'
+            .'<a class="card-link" href="/profil/tereza-praha">Tereza</a>'
+            .'<a class="card-link" href="/profil/sarka-ostrava">Šárka</a>'
+            .'<a class="card-link" href="/profil/lucie-plzen">Lucie</a>'
+            .'</body></html>';
     }
 
     public function test_repeated_links_are_reported_as_a_candidate(): void
@@ -93,10 +93,10 @@ class ScrapeSiteProbeTest extends TestCase
         Http::fake([
             'https://example.test/sitemap.xml' => Http::response(
                 '<?xml version="1.0" encoding="UTF-8"?>'
-                . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-                . '<url><loc>https://example.test/profil/kristyna-brno</loc></url>'
-                . '<url><loc>https://example.test/profil/tereza-praha</loc></url>'
-                . '</urlset>',
+                .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                .'<url><loc>https://example.test/profil/kristyna-brno</loc></url>'
+                .'<url><loc>https://example.test/profil/tereza-praha</loc></url>'
+                .'</urlset>',
                 200,
                 ['Content-Type' => 'application/xml'],
             ),
@@ -116,8 +116,8 @@ class ScrapeSiteProbeTest extends TestCase
             'https://example.test/sitemap*' => Http::response('nope', 404),
             'https://example.test/eskort' => Http::response(
                 '<html><head><meta property="og:title" content="Katalog">'
-                . '<script type="application/ld+json">{"@type":"Person","name":"Kristýna"}</script>'
-                . '</head><body></body></html>',
+                .'<script type="application/ld+json">{"@type":"Person","name":"Kristýna"}</script>'
+                .'</head><body></body></html>',
                 200,
                 ['Content-Type' => 'text/html'],
             ),

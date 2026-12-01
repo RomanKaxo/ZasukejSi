@@ -3,11 +3,15 @@
 namespace Tests\Feature;
 
 use App\Livewire\ProfileList;
+use App\Models\City;
+use App\Models\Country;
 use App\Models\Page;
 use App\Models\Profile;
 use App\Models\User;
+use App\Services\CountryStatsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use SkyRaptor\FilamentBlocksBuilder\Blocks\Typography\Heading;
 use Tests\TestCase;
 
 /**
@@ -51,7 +55,7 @@ class PublicPagesPass3Test extends TestCase
         $this->publicProfile();
 
         foreach (['cs', 'en'] as $locale) {
-            $html = $this->get('/?locale=' . $locale)->assertOk()->getContent();
+            $html = $this->get('/?locale='.$locale)->assertOk()->getContent();
             $this->assertSame(1, $this->h1Count($html), "homepage ($locale)");
         }
     }
@@ -72,7 +76,7 @@ class PublicPagesPass3Test extends TestCase
     public function test_the_login_and_register_pages_have_exactly_one_h1(): void
     {
         foreach (['/login', '/register'] as $url) {
-            $html = $this->get($url . '?locale=cs')->assertOk()->getContent();
+            $html = $this->get($url.'?locale=cs')->assertOk()->getContent();
             $this->assertSame(1, $this->h1Count($html), $url);
         }
     }
@@ -85,7 +89,7 @@ class PublicPagesPass3Test extends TestCase
             'type' => 'page',
             'is_published' => true,
             'content' => ['cs' => [[
-                'type' => \SkyRaptor\FilamentBlocksBuilder\Blocks\Typography\Heading::class,
+                'type' => Heading::class,
                 'data' => ['content' => 'Často kladené otázky', 'level' => 'h1'],
             ]]],
         ]);
@@ -104,8 +108,8 @@ class PublicPagesPass3Test extends TestCase
         }
 
         Livewire::test(ProfileList::class)
-            ->assertSeeHtml('aria-label="' . __('front.profiles.list.a11y_prev_page') . '"')
-            ->assertSeeHtml('aria-label="' . __('front.profiles.list.a11y_next_page') . '"');
+            ->assertSeeHtml('aria-label="'.__('front.profiles.list.a11y_prev_page').'"')
+            ->assertSeeHtml('aria-label="'.__('front.profiles.list.a11y_next_page').'"');
     }
 
     public function test_card_photo_dots_and_arrows_have_an_accessible_name(): void
@@ -118,10 +122,10 @@ class PublicPagesPass3Test extends TestCase
         );
 
         foreach (['a11y_prev_photo', 'a11y_next_photo'] as $key) {
-            $this->assertStringContainsString('aria-label="' . __('front.profiles.list.' . $key) . '"', $html);
+            $this->assertStringContainsString('aria-label="'.__('front.profiles.list.'.$key).'"', $html);
         }
         foreach ([1, 2, 3] as $number) {
-            $this->assertStringContainsString('aria-label="' . __('front.profiles.list.a11y_photo', ['number' => $number]) . '"', $html);
+            $this->assertStringContainsString('aria-label="'.__('front.profiles.list.a11y_photo', ['number' => $number]).'"', $html);
         }
     }
 
@@ -195,10 +199,10 @@ class PublicPagesPass3Test extends TestCase
      */
     public function test_the_english_sidebar_selects_a_country_and_lists_its_towns(): void
     {
-        \App\Models\Country::create(['code' => 'CZ', 'sort_order' => 10]);
-        \App\Models\City::create(['name' => 'Brno', 'name_ascii' => 'Brno', 'country_code' => 'CZ', 'admin_name' => 'Jihomoravský Kraj']);
+        Country::create(['code' => 'CZ', 'sort_order' => 10]);
+        City::create(['name' => 'Brno', 'name_ascii' => 'Brno', 'country_code' => 'CZ', 'admin_name' => 'Jihomoravský Kraj']);
         $this->publicProfile(['country_code' => 'CZ', 'city' => 'Brno', 'verified_at' => now()]);
-        \App\Services\CountryStatsService::flush();
+        CountryStatsService::flush();
 
         $home = $this->get('/?locale=en')->assertOk()->getContent();
         $this->assertStringNotContainsString('a[data-has-regions]', $home, 'no script may cancel the country link');
@@ -236,7 +240,7 @@ class PublicPagesPass3Test extends TestCase
         $html = $this->get('/?locale=cs')->assertOk()->getContent();
 
         $this->assertMatchesRegularExpression(
-            '/id="mobile-menu-button" aria-label="' . preg_quote(__('front.nav.menu_toggle'), '/') . '"/',
+            '/id="mobile-menu-button" aria-label="'.preg_quote(__('front.nav.menu_toggle'), '/').'"/',
             $html
         );
     }

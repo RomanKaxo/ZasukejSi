@@ -28,7 +28,7 @@ class SubscriptionLifecycleTest extends TestCase
     {
         return SubscriptionType::create([
             'name' => ['cs' => 'Plán', 'en' => 'Plan'],
-            'slug' => 'plan-' . $audience . '-' . uniqid(),
+            'slug' => 'plan-'.$audience.'-'.uniqid(),
             'audience' => $audience,
             'price' => 100,
             'duration_days' => 30,

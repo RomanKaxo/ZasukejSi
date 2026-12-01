@@ -81,7 +81,7 @@ class Country extends Model
      */
     public static function isoName(string $code): string
     {
-        $key = 'codes.' . strtolower($code);
+        $key = 'codes.'.strtolower($code);
 
         return Lang::has($key) ? __($key) : strtoupper($code);
     }

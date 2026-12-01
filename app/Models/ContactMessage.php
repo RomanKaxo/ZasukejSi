@@ -19,7 +19,9 @@ class ContactMessage extends Model
     use HasFactory;
 
     public const STATUS_NEW = 'new';
+
     public const STATUS_IN_PROGRESS = 'in_progress';
+
     public const STATUS_RESOLVED = 'resolved';
 
     protected $fillable = [
@@ -62,7 +64,7 @@ class ContactMessage extends Model
 
     public function getFullNameAttribute(): string
     {
-        return trim($this->first_name . ' ' . $this->last_name);
+        return trim($this->first_name.' '.$this->last_name);
     }
 
     public function isRead(): bool

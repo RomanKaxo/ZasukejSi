@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Support\AdminGuides;
 use App\Models\User;
+use App\Support\AdminGuides;
 use Database\Seeders\CurrencySeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -80,11 +80,11 @@ class AdminSectionGuideTest extends TestCase
 
         foreach (AdminPagesRenderTest::adminPages() as $label => [$url]) {
             if (AdminGuides::for($url) === null) {
-                $missing[] = $label . ' (' . $url . ')';
+                $missing[] = $label.' ('.$url.')';
             }
         }
 
-        $this->assertSame([], $missing, 'Sekce bez legendy: ' . implode(', ', $missing));
+        $this->assertSame([], $missing, 'Sekce bez legendy: '.implode(', ', $missing));
     }
 
     public function test_the_links_point_at_sections_that_exist(): void
@@ -100,7 +100,7 @@ class AdminSectionGuideTest extends TestCase
             }
         }
 
-        $this->assertSame([], $broken, 'Odkazy nikam: ' . implode(', ', $broken));
+        $this->assertSame([], $broken, 'Odkazy nikam: '.implode(', ', $broken));
     }
 
     public function test_no_guide_is_only_an_intro_without_substance(): void

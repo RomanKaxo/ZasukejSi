@@ -146,7 +146,7 @@ class Availability
 
     private static function padTime(string $time): string
     {
-        return str_contains($time, ':') ? $time : $time . ':00';
+        return str_contains($time, ':') ? $time : $time.':00';
     }
 
     /** Recognise a day from an English key or a Czech/English label. */
@@ -192,7 +192,7 @@ class Availability
         $lines = [];
 
         foreach ($normalized['schedule'] as $day => $range) {
-            $lines[self::dayLabel($day)] = $range['from'] . ' – ' . $range['to'];
+            $lines[self::dayLabel($day)] = $range['from'].' – '.$range['to'];
         }
 
         return $lines;
@@ -216,7 +216,7 @@ class Availability
         $parts = [];
 
         foreach (self::lines($value) as $day => $range) {
-            $parts[] = $day . ' ' . $range;
+            $parts[] = $day.' '.$range;
         }
 
         return implode(', ', $parts);

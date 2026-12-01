@@ -2,11 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Models\City;
+use App\Livewire\ProfileList;
 use App\Models\Profile;
 use App\Models\Segment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -31,7 +32,7 @@ class ProfileListSegmentFilterTest extends TestCase
         $matching->segments()->attach($segment->id);
         $this->approvedPublicProfile('No Segment');
 
-        Livewire::test(\App\Livewire\ProfileList::class)
+        Livewire::test(ProfileList::class)
             ->set('segmentId', $segment->id)
             ->assertSee('Has Segment')
             ->assertDontSee('No Segment');
@@ -47,13 +48,13 @@ class ProfileListSegmentFilterTest extends TestCase
         // Each ->set() call is its own Livewire request/render round-trip, so
         // query-log capture starts only around the final render (the one that
         // forces the non-showcase branch) to isolate a single render's queries.
-        $component = Livewire::test(\App\Livewire\ProfileList::class)
+        $component = Livewire::test(ProfileList::class)
             ->set('region', '');
 
-        \Illuminate\Support\Facades\DB::enableQueryLog();
+        DB::enableQueryLog();
         $component->set('ageMin', '18');
-        $queries = \Illuminate\Support\Facades\DB::getQueryLog();
-        \Illuminate\Support\Facades\DB::disableQueryLog();
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
 
         $segmentQueries = collect($queries)->filter(fn ($q) => str_contains($q['query'], 'profile_segment'));
         // Exactly one eager-load query for all 3 profiles' segments (not zero -
@@ -65,7 +66,7 @@ class ProfileListSegmentFilterTest extends TestCase
     {
         $segment = Segment::factory()->create();
 
-        $component = Livewire::test(\App\Livewire\ProfileList::class)
+        $component = Livewire::test(ProfileList::class)
             ->set('segmentId', $segment->id);
 
         $this->assertSame(1, $component->instance()->activeFiltersCount());
@@ -80,7 +81,7 @@ class ProfileListSegmentFilterTest extends TestCase
     {
         $segment = Segment::factory()->create();
 
-        Livewire::test(\App\Livewire\ProfileList::class)
+        Livewire::test(ProfileList::class)
             ->call('gotoPage', 2)
             ->assertSet('paginators.page', 2)
             ->set('segmentId', $segment->id)

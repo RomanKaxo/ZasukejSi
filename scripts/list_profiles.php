@@ -1,13 +1,15 @@
 <?php
-require __DIR__ . '/../vendor/autoload.php';
-$app = require_once __DIR__ . '/../bootstrap/app.php';
-$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+
+require __DIR__.'/../vendor/autoload.php';
+$app = require_once __DIR__.'/../bootstrap/app.php';
+$kernel = $app->make(Kernel::class);
 $kernel->bootstrap();
 
 use App\Models\Profile;
+use Illuminate\Contracts\Console\Kernel;
 
 $profiles = Profile::with('user')->orderBy('created_at', 'desc')->get();
-echo "Profiles count: " . $profiles->count() . PHP_EOL;
+echo 'Profiles count: '.$profiles->count().PHP_EOL;
 foreach ($profiles as $p) {
     $display = '';
     if (is_array($p->display_name)) {

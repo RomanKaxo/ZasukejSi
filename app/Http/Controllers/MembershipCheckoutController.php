@@ -4,12 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\Currency;
 use App\Models\MemberSubscription;
+use App\Models\PaymentMethod;
 use App\Models\SubscriptionType;
+use App\Services\Payments\BankTransfer;
+use App\Services\Payments\PaymentMethods;
 use App\Services\Payments\StripeGateway;
+use App\Services\Payments\StripeSessionGuard;
 use App\Support\Currencies;
 use App\Support\OfflineCheckout;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -23,13 +30,13 @@ use Illuminate\Support\Facades\Log;
  * dashboard with a flash message. The activation itself happens in the
  * webhook, which is the only source of truth for "was this actually paid".
  */
-class MembershipCheckoutController extends \Illuminate\Routing\Controller
+class MembershipCheckoutController extends Controller
 {
     /**
      * Plans available to members, plus the membership currently in force.
      * Returned as data so any caller (page, panel, API) can render it.
      *
-     * @return array{types: \Illuminate\Support\Collection, active: ?MemberSubscription}
+     * @return array{types: Collection, active: ?MemberSubscription}
      */
     public static function membershipOptions(?int $userId = null): array
     {
@@ -39,7 +46,7 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
             ? MemberSubscription::query()
                 ->where('user_id', $userId)
                 ->where('status', MemberSubscription::STATUS_PENDING)
-                ->where('payment_method', \App\Models\PaymentMethod::CODE_BANK_TRANSFER)
+                ->where('payment_method', PaymentMethod::CODE_BANK_TRANSFER)
                 ->whereNull('paid_at')
                 ->latest()
                 ->first()
@@ -50,10 +57,10 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
             'active' => $userId
                 ? MemberSubscription::forUser($userId)->active()->latest('ends_at')->first()
                 : null,
-            'paymentMethods' => \App\Services\Payments\PaymentMethods::available(),
+            'paymentMethods' => PaymentMethods::available(),
             'awaitingPayment' => $awaiting,
             'transferInstructions' => $awaiting
-                ? app(\App\Services\Payments\BankTransfer::class)->instructions(
+                ? app(BankTransfer::class)->instructions(
                     $awaiting,
                     (float) ($awaiting->type->price ?? 0),
                     'CZK',
@@ -79,13 +86,13 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
      */
     private function awaitBankTransfer($user, SubscriptionType $subscriptionType)
     {
-        $transfer = app(\App\Services\Payments\BankTransfer::class);
+        $transfer = app(BankTransfer::class);
 
         $membership = MemberSubscription::create([
             'user_id' => $user->id,
             'subscription_type_id' => $subscriptionType->id,
             'status' => MemberSubscription::STATUS_PENDING,
-            'payment_method' => \App\Models\PaymentMethod::CODE_BANK_TRANSFER,
+            'payment_method' => PaymentMethod::CODE_BANK_TRANSFER,
             'starts_at' => null,
             'ends_at' => null,
         ]);
@@ -112,15 +119,15 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
         // Aktivuje se až po potvrzení v administraci.
         $chosen = (string) $request->input('payment_method', '');
 
-        if ($chosen === \App\Models\PaymentMethod::CODE_BANK_TRANSFER
-            && \App\Services\Payments\PaymentMethods::isAvailable($chosen)) {
+        if ($chosen === PaymentMethod::CODE_BANK_TRANSFER
+            && PaymentMethods::isAvailable($chosen)) {
             return $this->awaitBankTransfer($user, $subscriptionType);
         }
 
         // A disabled method can retain credentials for later re-enabling.
         // Those credentials must not send this checkout to the gateway.
-        $stripeMethod = \App\Services\Payments\PaymentMethods::find(\App\Models\PaymentMethod::CODE_STRIPE);
-        if (($chosen !== '' && ! \App\Services\Payments\PaymentMethods::isAvailable($chosen))
+        $stripeMethod = PaymentMethods::find(PaymentMethod::CODE_STRIPE);
+        if (($chosen !== '' && ! PaymentMethods::isAvailable($chosen))
             || ($stripeMethod && ! $stripeMethod->is_enabled && StripeGateway::isConfigured())) {
             return back()->with('error', __('front.membership.payments_unavailable'));
         }
@@ -343,7 +350,7 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
             return;
         }
 
-        $guard = \App\Services\Payments\StripeSessionGuard::class;
+        $guard = StripeSessionGuard::class;
 
         // Zaplaceno a v plné výši (audit 1. 12. 2026, K1).
         if (! $guard::isPaidInFull($session, $type, $guard::PRODUCT_MEMBERSHIP)) {
@@ -357,7 +364,7 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
             'currency' => $session->currency ?? null,
         ];
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($session, $userId, $type, $metadata, $guard) {
+        DB::transaction(function () use ($session, $userId, $type, $metadata, $guard) {
             // Stripe retries webhooks; the unique session row keeps this
             // idempotent even when two deliveries race (audit M3).
             if (! $guard::claim((string) $session->id, $guard::PRODUCT_MEMBERSHIP)) {

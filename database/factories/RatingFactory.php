@@ -9,7 +9,7 @@ use App\Support\RatingScale;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Rating>
+ * @extends Factory<Rating>
  *
  * The percentage is the stored truth; `rating` is derived from it so factory
  * rows can never contradict the two columns the way hand-written ones could.

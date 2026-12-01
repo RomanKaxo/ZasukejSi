@@ -47,7 +47,7 @@ class ContactMessageForm
                         Placeholder::make('account')
                             ->label(__('contact.admin.account'))
                             ->content(fn (?ContactMessage $record) => $record?->user
-                                ? $record->user->name . ' (' . $record->user->email . ')'
+                                ? $record->user->name.' ('.$record->user->email.')'
                                 : __('contact.admin.guest')),
 
                         Placeholder::make('linked_profile')

@@ -3,13 +3,19 @@
 namespace Tests\Feature;
 
 use App\Http\Middleware\SetLocale;
+use App\Livewire\CountryProfiles;
+use App\Livewire\ProfileList;
+use App\Livewire\ProfileSlider;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Session\Store;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 class BackendPerformanceTest extends TestCase
@@ -19,9 +25,9 @@ class BackendPerformanceTest extends TestCase
     public static function listings(): array
     {
         return [
-            'homepage' => [\App\Livewire\ProfileList::class],
-            'countries' => [\App\Livewire\CountryProfiles::class],
-            'slider' => [\App\Livewire\ProfileSlider::class],
+            'homepage' => [ProfileList::class],
+            'countries' => [CountryProfiles::class],
+            'slider' => [ProfileSlider::class],
         ];
     }
 
@@ -115,22 +121,22 @@ class BackendPerformanceTest extends TestCase
 
     public function test_locale_is_only_written_when_it_changes(): void
     {
-        $session = \Mockery::mock(\Illuminate\Session\Store::class);
+        $session = \Mockery::mock(Store::class);
         $session->shouldReceive('get')->with('locale')->andReturn('cs');
         $session->shouldNotReceive('put');
         $this->app->instance('session', $session);
         $request = Request::create('/?locale=cs');
-        (new SetLocale)->handle($request, fn () => new \Symfony\Component\HttpFoundation\Response('ok'));
+        (new SetLocale)->handle($request, fn () => new Response('ok'));
         $this->assertSame('cs', app()->getLocale());
     }
 
     public function test_locale_change_is_still_persisted(): void
     {
-        $session = \Mockery::mock(\Illuminate\Session\Store::class);
+        $session = \Mockery::mock(Store::class);
         $session->shouldReceive('get')->with('locale')->andReturn('cs');
         $session->shouldReceive('put')->once()->with('locale', 'en');
         $this->app->instance('session', $session);
-        (new SetLocale)->handle(Request::create('/?locale=en'), fn () => new \Symfony\Component\HttpFoundation\Response('ok'));
+        (new SetLocale)->handle(Request::create('/?locale=en'), fn () => new Response('ok'));
         $this->assertSame('en', app()->getLocale());
     }
 
@@ -153,7 +159,7 @@ class BackendPerformanceTest extends TestCase
         $connection = DB::connection('performance_mysql');
         $previous = DB::getDefaultConnection();
         DB::setDefaultConnection('performance_mysql');
-        \Illuminate\Support\Facades\Schema::clearResolvedInstance('db.schema');
+        Schema::clearResolvedInstance('db.schema');
         try {
             $up = $connection->pretend(fn () => $migration->up());
             $down = $connection->pretend(fn () => $migration->down());
@@ -164,7 +170,7 @@ class BackendPerformanceTest extends TestCase
             }
         } finally {
             DB::setDefaultConnection($previous);
-            \Illuminate\Support\Facades\Schema::clearResolvedInstance('db.schema');
+            Schema::clearResolvedInstance('db.schema');
             DB::purge('performance_mysql');
         }
     }

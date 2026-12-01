@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Profiles\Pages;
 
 use App\Filament\Resources\Profiles\Concerns\SyncsServicePrices;
 use App\Filament\Resources\Profiles\ProfileResource;
+use App\Support\Availability;
 use App\Support\ProfileContentState;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
@@ -22,7 +23,7 @@ class EditProfile extends EditRecord
 
         // Coerce whichever of the three historical shapes this row was written
         // in into the canonical one the form is built around.
-        $data['availability_hours'] = \App\Support\Availability::normalize($this->record->availability_hours);
+        $data['availability_hours'] = Availability::normalize($this->record->availability_hours);
 
         return $data;
     }
@@ -44,7 +45,7 @@ class EditProfile extends EditRecord
     protected function mutateFormDataBeforeSave(array $data): array
     {
         $currentLocale = app()->getLocale();
-        
+
         // Handle translatable fields - preserve existing translations for other locales
         if (isset($data['display_name'])) {
             $existingTranslations = $this->record->getTranslations('display_name');
@@ -62,7 +63,7 @@ class EditProfile extends EditRecord
 
         // Drops days left blank, so an empty row is absent rather than stored
         // as an open-ended range.
-        $data['availability_hours'] = \App\Support\Availability::normalize($data['availability_hours'] ?? null);
+        $data['availability_hours'] = Availability::normalize($data['availability_hours'] ?? null);
 
         // Not a column; held aside and written to the pivot in afterSave().
         return $this->extractServicePrices($data);

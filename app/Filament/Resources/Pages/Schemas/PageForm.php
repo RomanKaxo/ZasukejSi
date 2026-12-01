@@ -18,7 +18,7 @@ class PageForm
             ->columns(2)
             ->components([
                 TextInput::make('title')
-                    ->label(__('pages.form.title') . ' (' . strtoupper(app()->getLocale()) . ')')
+                    ->label(__('pages.form.title').' ('.strtoupper(app()->getLocale()).')')
                     ->required()
                     ->maxLength(255)
                     ->live(onBlur: true)
@@ -37,12 +37,12 @@ class PageForm
                     ->unique(table: 'pages', ignoreRecord: true)
                     ->maxLength(255)
                     ->helperText(__('pages.form.slug_helper'))
-                    ->prefix(url('/') . '/')
+                    ->prefix(url('/').'/')
                     ->columnSpanFull(),
 
                 BlocksInput::make('content')
-                    ->label(__('pages.form.content') . ' (' . strtoupper(app()->getLocale()) . ')')
-                    ->blocks(fn() => [
+                    ->label(__('pages.form.content').' ('.strtoupper(app()->getLocale()).')')
+                    ->blocks(fn () => [
                         Blocks\Typography\Heading::block($schema),
                         Blocks\Typography\Paragraph::block($schema),
                         Blocks\Card::block($schema),
@@ -76,7 +76,7 @@ class PageForm
 
                 // Menu and footer used to be ordered by creation date, so their
                 // order could not be changed at all without re-creating pages.
-                \Filament\Forms\Components\TextInput::make('sort_order')
+                TextInput::make('sort_order')
                     ->label(__('pages.form.sort_order'))
                     ->helperText(__('pages.form.sort_order_helper'))
                     ->numeric()
@@ -85,7 +85,7 @@ class PageForm
 
                 // The footer shared this number with the header menu, so the
                 // two could not be arranged independently.
-                \Filament\Forms\Components\TextInput::make('footer_sort_order')
+                TextInput::make('footer_sort_order')
                     ->label(__('pages.form.footer_sort_order'))
                     ->helperText(__('pages.form.footer_sort_order_helper'))
                     ->numeric()

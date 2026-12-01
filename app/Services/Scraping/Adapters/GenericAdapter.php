@@ -2,9 +2,11 @@
 
 namespace App\Services\Scraping\Adapters;
 
+use App\Models\ScrapeFieldMap;
 use App\Models\ScrapeSource;
 use App\Services\Scraping\Contracts\SourceAdapter;
 use App\Services\Scraping\FieldExtractor;
+use App\Services\Scraping\StructuredData;
 use Illuminate\Support\Str;
 
 /**
@@ -14,9 +16,7 @@ use Illuminate\Support\Str;
  */
 class GenericAdapter implements SourceAdapter
 {
-    public function __construct(protected readonly FieldExtractor $extractor = new FieldExtractor())
-    {
-    }
+    public function __construct(protected readonly FieldExtractor $extractor = new FieldExtractor) {}
 
     public function listingUrl(ScrapeSource $source, int $page): string
     {
@@ -26,12 +26,12 @@ class GenericAdapter implements SourceAdapter
 
         $base = is_string($override) && $override !== ''
             ? $override
-            : rtrim($source->base_url, '/') . '/' . ltrim((string) $source->setting('listing_path'), '/');
+            : rtrim($source->base_url, '/').'/'.ltrim((string) $source->setting('listing_path'), '/');
 
         $base = rtrim($base, '/');
 
         if ($page <= 1) {
-            return $base . '/';
+            return $base.'/';
         }
 
         $param = (string) $source->setting('pagination_param');
@@ -40,10 +40,10 @@ class GenericAdapter implements SourceAdapter
         $pattern = $source->setting('pagination_pattern');
 
         if (is_string($pattern) && $pattern !== '') {
-            return $base . str_replace('{page}', (string) $page, $pattern);
+            return $base.str_replace('{page}', (string) $page, $pattern);
         }
 
-        return $base . '/?' . $param . '=' . $page;
+        return $base.'/?'.$param.'='.$page;
     }
 
     public function detailUrls(ScrapeSource $source, string $listingHtml): array
@@ -145,16 +145,16 @@ class GenericAdapter implements SourceAdapter
     /** @return array<int, string> */
     protected function attributes(string $html, string $selector, string $attribute, string $baseUrl): array
     {
-        $map = new \App\Models\ScrapeFieldMap([
+        $map = new ScrapeFieldMap([
             'selector' => $selector,
-            'extract' => 'attr:' . $attribute,
+            'extract' => 'attr:'.$attribute,
             'multiple' => true,
         ]);
 
         // `image_selector` accepts the same notation as a field map, so a site
         // that publishes its gallery as JSON-LD needs no selector at all:
         // `jsonld:image` is the whole configuration.
-        $values = \App\Services\Scraping\StructuredData::handles($selector)
+        $values = StructuredData::handles($selector)
             ? $this->extractor->selectStructured($html, $map)
             : $this->extractor->select($this->extractor->xpathFor($html), $map);
 
@@ -172,9 +172,9 @@ class GenericAdapter implements SourceAdapter
         }
 
         if (Str::startsWith($url, '//')) {
-            return (parse_url($baseUrl, PHP_URL_SCHEME) ?: 'https') . ':' . $url;
+            return (parse_url($baseUrl, PHP_URL_SCHEME) ?: 'https').':'.$url;
         }
 
-        return rtrim($baseUrl, '/') . '/' . ltrim($url, '/');
+        return rtrim($baseUrl, '/').'/'.ltrim($url, '/');
     }
 }

@@ -45,7 +45,7 @@ class ScrapeStructuredDataTest extends TestCase
 
     public function test_values_are_read_from_json_ld(): void
     {
-        $data = new StructuredData();
+        $data = new StructuredData;
 
         $this->assertSame('Kristýna', $data->value($this->page(), 'jsonld:name'));
         $this->assertSame('168 cm', $data->value($this->page(), 'jsonld:height'));
@@ -54,14 +54,14 @@ class ScrapeStructuredDataTest extends TestCase
 
     public function test_a_list_stays_a_list(): void
     {
-        $languages = (new StructuredData())->value($this->page(), 'jsonld:knowsLanguage');
+        $languages = (new StructuredData)->value($this->page(), 'jsonld:knowsLanguage');
 
         $this->assertSame(['čeština', 'angličtina'], $languages);
     }
 
     public function test_meta_tags_are_read_too(): void
     {
-        $data = new StructuredData();
+        $data = new StructuredData;
 
         $this->assertSame('Kristýna, Brno', $data->value($this->page(), 'meta:og:title'));
         $this->assertSame('Popis profilu.', $data->value($this->page(), 'meta:description'));
@@ -72,24 +72,24 @@ class ScrapeStructuredDataTest extends TestCase
     {
         $html = $this->page('<script type="application/ld+json">{ tohle není json </script>');
 
-        $this->assertSame('Kristýna', (new StructuredData())->value($html, 'jsonld:name'));
+        $this->assertSame('Kristýna', (new StructuredData)->value($html, 'jsonld:name'));
     }
 
     /** `@graph` je běžný obal, jehož členy jsou to podstatné. */
     public function test_a_graph_wrapper_is_unpacked(): void
     {
         $html = '<html><head><script type="application/ld+json">'
-            . '{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Katalog"},{"@type":"Person","name":"Tereza"}]}'
-            . '</script></head><body></body></html>';
+            .'{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Katalog"},{"@type":"Person","name":"Tereza"}]}'
+            .'</script></head><body></body></html>';
 
-        $names = (new StructuredData())->value($html, 'jsonld:name');
+        $names = (new StructuredData)->value($html, 'jsonld:name');
 
         $this->assertSame(['Katalog', 'Tereza'], $names);
     }
 
     public function test_the_available_keys_are_listed_for_the_admin(): void
     {
-        $keys = (new StructuredData())->availableKeys($this->page());
+        $keys = (new StructuredData)->availableKeys($this->page());
 
         $this->assertContains('jsonld:name', $keys);
         $this->assertContains('jsonld:address.addressLocality', $keys);

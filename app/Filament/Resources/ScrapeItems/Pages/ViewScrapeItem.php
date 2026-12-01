@@ -15,7 +15,7 @@ class ViewScrapeItem extends ViewRecord
 
     public function getTitle(): string
     {
-        return (string) ($this->record->value('display_name') ?: 'Položka #' . $this->record->id);
+        return (string) ($this->record->value('display_name') ?: 'Položka #'.$this->record->id);
     }
 
     protected function getHeaderActions(): array

@@ -148,7 +148,7 @@ return [
         'profiles_found' => 'profilů nalezeno',
         'profiles' => 'profilů',
         'browse_by' => 'Procházet podle',
-        'countries_text' => 'Zemí'
+        'countries_text' => 'Zemí',
     ],
     'title' => 'Společnice a escort z celé České republiky',
     'account' => [
@@ -229,7 +229,7 @@ return [
             'basic_info' => 'Základní údaje',
             'online' => 'Nyní jsi online',
             'offline' => 'Nyní jsi offline',
-            'settings' => 'nastavení'
+            'settings' => 'nastavení',
         ],
         'photos' => [
             'title' => 'Fotografie',
@@ -361,9 +361,9 @@ return [
                 'mix' => 'Použijte kombinaci velkých a malých písmen, číslic a symbolů',
                 'length' => 'Heslo by mělo být alespoň 12 znaků dlouhé',
                 'manager' => 'Zvažte použití správce hesel pro generování a ukládání silných hesel',
-                'share' => 'Nikdy nesdílejte své heslo s nikým'
-            ]
-        ]
+                'share' => 'Nikdy nesdílejte své heslo s nikým',
+            ],
+        ],
     ],
     'subscription' => [
         'page_title' => 'Předplatné',
@@ -391,10 +391,10 @@ return [
         'email_verification_required' => 'Vyžadováno ověření e-mailu',
         'email_verification_text' => 'Před pokračováním prosím zkontrolujte svůj e-mail pro ověřovací odkaz. Pokud jste e-mail neobdrželi, můžete požádat o nový níže.',
         'resend_verification' => 'Znovu odeslat ověřovací e-mail',
-            'search_country_placeholder' => 'Hledat zemi...',
-            'clear_mobile_search' => 'Vymazat hledání',
-            'close_mobile_search' => 'Zavřít hledání země',
-            'no_mobile_countries_found' => 'Žádná země nenalezena.',
+        'search_country_placeholder' => 'Hledat zemi...',
+        'clear_mobile_search' => 'Vymazat hledání',
+        'close_mobile_search' => 'Zavřít hledání země',
+        'no_mobile_countries_found' => 'Žádná země nenalezena.',
         'want_different_account' => 'Chcete použít jiný účet?',
         'log_out' => 'Odhlásit se',
         'back_to_login' => 'Zpět na přihlášení',
@@ -454,8 +454,8 @@ return [
             'createbutton' => 'Vytvořit účet',
             'creating' => 'Vytváření účtu...',
             'haveaccount' => 'Již máte účet?',
-            'signinhere' => 'Přihlaste se zde'
-        ]
+            'signinhere' => 'Přihlaste se zde',
+        ],
     ],
     'reset_modal' => [
         'forgot_password' => 'Zapomenuté heslo',
@@ -594,7 +594,7 @@ return [
             'maxage' => 'Maximální věk',
             'selectage' => 'Vyberte věkovou skupinu',
             'search' => 'Hledat',
-            'searching' => 'Vyhledávání...'
+            'searching' => 'Vyhledávání...',
         ],
         'list' => [
             'topresults' => 'Nejlepší výsledky',
@@ -768,7 +768,7 @@ return [
             'local_currency' => 'Měna pro ČR',
             'global_currency' => 'Měna pro zahraničí',
             'add_local_price' => '+ Přidat další',
-            'add_price' => 'Přidat další'
+            'add_price' => 'Přidat další',
         ],
         'photos' => [
             'upload' => 'Nahrát nové fotografie',
@@ -862,8 +862,8 @@ return [
             'members_only' => 'Hodnotit profily mohou pouze členové.',
             'own_profile' => 'Vlastní profil nemůžete hodnotit.',
             'success' => 'Děkujeme za hodnocení!',
-            'error' => 'Při ukládání hodnocení došlo k chybě'
-        ]
+            'error' => 'Při ukládání hodnocení došlo k chybě',
+        ],
     ],
 
     'favorites' => [
@@ -960,7 +960,6 @@ return [
         'gender_hint' => 'Pohlaví zvolíte jen jednou. Určuje, jestli máte účet dívky (inzerát), nebo člena (hodnocení). Později ho změní jen podpora.',
         'password_text' => 'Heslo měňte pravidelně a nepoužívejte stejné jako jinde.',
     ],
-
 
     // Odkazy pod souhlasy (config/legal.php, audit 1. 12. 2026, K3).
     'legal' => [

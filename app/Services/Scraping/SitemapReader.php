@@ -27,9 +27,7 @@ class SitemapReader
     /** Ceiling on how many addresses one call will return. */
     private const MAX_URLS = 10000;
 
-    public function __construct(private readonly HttpFetcher $fetcher)
-    {
-    }
+    public function __construct(private readonly HttpFetcher $fetcher) {}
 
     /**
      * Where to look when the source does not say.
@@ -58,8 +56,8 @@ class SitemapReader
         }
 
         return array_values(array_unique(array_merge($candidates, [
-            $base . '/sitemap.xml',
-            $base . '/sitemap_index.xml',
+            $base.'/sitemap.xml',
+            $base.'/sitemap_index.xml',
         ])));
     }
 
@@ -177,7 +175,7 @@ class SitemapReader
     private function parse(string $body): ?\SimpleXMLElement
     {
         // Velké weby posílají sitemap.xml.gz; klient nám dá bajty tak, jak jsou.
-        if (str_starts_with($body, "�")) {
+        if (str_starts_with($body, '�')) {
             $body = (string) @gzdecode($body);
         }
 

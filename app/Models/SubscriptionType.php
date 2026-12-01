@@ -18,6 +18,7 @@ class SubscriptionType extends Model
      * buys to unlock ratings.
      */
     public const AUDIENCE_PROFILE = 'profile';
+
     public const AUDIENCE_MEMBER = 'member';
 
     protected $fillable = [
@@ -182,7 +183,7 @@ class SubscriptionType extends Model
     // Helpers
     public function getFormattedPriceAttribute(): string
     {
-        return '$' . number_format((float) $this->price, 2);
+        return '$'.number_format((float) $this->price, 2);
     }
 
     public function getDurationLabelAttribute(): string

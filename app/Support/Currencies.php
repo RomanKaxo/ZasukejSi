@@ -16,7 +16,9 @@ use App\Models\Currency;
 class Currencies
 {
     public const CZK = 'CZK';
+
     public const EUR = 'EUR';
+
     public const USD = 'USD';
 
     /** @return array<string, string> code => symbol */
@@ -78,7 +80,7 @@ class Currencies
         $value = (float) $amount;
         $decimals = fmod($value, 1.0) === 0.0 ? 0 : 2;
 
-        return number_format($value, $decimals, ',', ' ') . ' ' . strtoupper($currency);
+        return number_format($value, $decimals, ',', ' ').' '.strtoupper($currency);
     }
 
     /** @see Currency::convert() */

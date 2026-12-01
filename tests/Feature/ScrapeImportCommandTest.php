@@ -29,7 +29,7 @@ class ScrapeImportCommandTest extends TestCase
     private function source(string $slug = 'test'): ScrapeSource
     {
         return ScrapeSource::create([
-            'name' => 'Test ' . $slug,
+            'name' => 'Test '.$slug,
             'slug' => $slug,
             'base_url' => 'https://example.test',
             'adapter' => 'generic',
@@ -42,7 +42,7 @@ class ScrapeImportCommandTest extends TestCase
     {
         return ScrapeItem::create(array_merge([
             'scrape_source_id' => $source->id,
-            'source_url' => 'https://example.test/' . uniqid(),
+            'source_url' => 'https://example.test/'.uniqid(),
             'external_id' => uniqid(),
             'content_hash' => uniqid(),
             'normalized' => ['display_name' => $name, 'city' => 'Brno', 'age' => 25],

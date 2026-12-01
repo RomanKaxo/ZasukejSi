@@ -45,10 +45,10 @@ class FieldMapsRelationManager extends RelationManager
                 ->required()
                 ->helperText(
                     'CSS, nebo XPath, když selektor není platné CSS. Navíc '
-                    . '„jsonld:název" a „meta:og:title" čtou data, která web sám '
-                    . 'zveřejňuje pro vyhledávače a sociální sítě — ta přežijí i '
-                    . 'redesign, na rozdíl od selektoru. Co konkrétní stránka '
-                    . 'nabízí, ukáže akce „Prozkoumat web" u zdroje.'
+                    .'„jsonld:název" a „meta:og:title" čtou data, která web sám '
+                    .'zveřejňuje pro vyhledávače a sociální sítě — ta přežijí i '
+                    .'redesign, na rozdíl od selektoru. Co konkrétní stránka '
+                    .'nabízí, ukáže akce „Prozkoumat web" u zdroje.'
                 ),
 
             Select::make('extract')
@@ -113,15 +113,15 @@ class FieldMapsRelationManager extends RelationManager
         $options = [];
 
         foreach (ScrapeItemImporter::DIRECT_FIELDS as $field) {
-            $options[$field] = $field . ' (profil)';
+            $options[$field] = $field.' (profil)';
         }
 
         foreach (ScrapeItemImporter::CONTENT_FIELDS as $field) {
-            $options[$field] = $field . ' (parametry)';
+            $options[$field] = $field.' (parametry)';
         }
 
         foreach (['photo_count', 'phone', 'services', 'prices', 'source_name'] as $field) {
-            $options[$field] = $field . ' (jen ke kontrole)';
+            $options[$field] = $field.' (jen ke kontrole)';
         }
 
         return $options;

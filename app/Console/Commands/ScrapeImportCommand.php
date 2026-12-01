@@ -71,7 +71,7 @@ class ScrapeImportCommand extends Command
 
         $withImages = ! $this->option('without-images');
 
-        $this->info("Položek k importu: {$items->count()}" . ($withImages ? ' (včetně fotografií)' : ' (bez fotografií)'));
+        $this->info("Položek k importu: {$items->count()}".($withImages ? ' (včetně fotografií)' : ' (bez fotografií)'));
 
         if ($withImages) {
             $this->line('Fotografie se stahují s prodlevou podle nastavení zdroje, takže to potrvá.');
@@ -82,14 +82,14 @@ class ScrapeImportCommand extends Command
         $skipped = 0;
 
         foreach ($items as $item) {
-            $name = $item->value('display_name') ?: ('#' . $item->id);
+            $name = $item->value('display_name') ?: ('#'.$item->id);
 
             // The verdict is a snapshot from when the item was staged; a
             // profile created by this very run would not be in it.
             $duplicates->check($item);
 
             if ($this->option('skip-duplicates') && $item->hasDuplicate()) {
-                $this->line("  přeskočeno (duplicita): {$name} — " . $item->duplicateLabel());
+                $this->line("  přeskočeno (duplicita): {$name} — ".$item->duplicateLabel());
                 $skipped++;
 
                 continue;
@@ -104,7 +104,7 @@ class ScrapeImportCommand extends Command
                 $photos = $profile->getAllImages()->count();
 
                 $this->line("  profil #{$profile->id}: {$name} — fotografií {$photos}"
-                    . ($item->hasDuplicate() ? '  [možná duplicita: ' . $item->duplicateLabel() . ']' : ''));
+                    .($item->hasDuplicate() ? '  [možná duplicita: '.$item->duplicateLabel().']' : ''));
                 $created++;
             } catch (Throwable $e) {
                 // One bad row must not stop the rest; the reason stays on it.
@@ -113,7 +113,7 @@ class ScrapeImportCommand extends Command
                     'error' => $e->getMessage(),
                 ])->save();
 
-                $this->error("  selhalo: {$name} — " . $e->getMessage());
+                $this->error("  selhalo: {$name} — ".$e->getMessage());
                 $failed++;
             }
         }

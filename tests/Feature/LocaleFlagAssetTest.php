@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Support\Locales;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -18,7 +19,7 @@ class LocaleFlagAssetTest extends TestCase
      */
     public static function locales(): array
     {
-        $config = require dirname(__DIR__, 2) . '/config/locales.php';
+        $config = require dirname(__DIR__, 2).'/config/locales.php';
 
         return array_map(
             fn (string $locale) => [$locale],
@@ -26,7 +27,7 @@ class LocaleFlagAssetTest extends TestCase
         );
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('locales')]
+    #[DataProvider('locales')]
     public function test_every_locale_flag_is_a_round_asset(string $locale): void
     {
         if (! function_exists('imagecreatefrompng')) {

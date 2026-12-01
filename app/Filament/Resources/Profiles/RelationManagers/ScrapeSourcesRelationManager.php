@@ -49,7 +49,7 @@ class ScrapeSourcesRelationManager extends RelationManager
                     ->label('Stav na zdroji')
                     ->state(fn (ScrapeItem $record) => match (true) {
                         $record->missing_resolution !== null => 'vyřešeno',
-                        $record->missing_since !== null => 'zmizel ' . $record->missing_since->diffForHumans(),
+                        $record->missing_since !== null => 'zmizel '.$record->missing_since->diffForHumans(),
                         default => 'inzerát je tam',
                     })
                     ->badge()

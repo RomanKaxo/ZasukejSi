@@ -2,6 +2,10 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Profile;
+use App\Models\Rating;
+use App\Models\Service;
+use App\Models\User;
 use Database\Seeders\StagingSeeder;
 use Illuminate\Console\Command;
 
@@ -32,48 +36,49 @@ class SeedStagingData extends Command
         $count = (int) $this->option('count');
         $fresh = $this->option('fresh');
         $force = $this->option('force');
-        
+
         $this->info('🚀 Staging Data Seeder');
         $this->info('=====================');
-        
+
         if ($fresh) {
-            if (!$force && !$this->confirm('⚠️  This will DELETE ALL existing data. Are you sure?', false)) {
+            if (! $force && ! $this->confirm('⚠️  This will DELETE ALL existing data. Are you sure?', false)) {
                 $this->info('Operation cancelled.');
+
                 return self::SUCCESS;
             }
-            
+
             $this->call('migrate:fresh');
             $this->newLine();
         }
-        
+
         $this->info("Creating {$count} users with profiles...");
         $this->newLine();
-        
+
         // Run the staging seeder with custom count
         app()->instance('staging.user.count', $count);
-        
+
         $this->call('db:seed', [
             '--class' => StagingSeeder::class,
         ]);
-        
+
         $this->newLine();
         $this->info('📊 Summary:');
         $this->table(
             ['Entity', 'Count'],
             [
-                ['Users', \App\Models\User::count()],
-                ['Profiles', \App\Models\Profile::count()],
-                ['Approved Profiles', \App\Models\Profile::approved()->count()],
-                ['Services', \App\Models\Service::count()],
-                ['Ratings', \App\Models\Rating::count()],
+                ['Users', User::count()],
+                ['Profiles', Profile::count()],
+                ['Approved Profiles', Profile::approved()->count()],
+                ['Services', Service::count()],
+                ['Ratings', Rating::count()],
             ]
         );
-        
+
         $this->newLine();
         $this->info('✅ Staging data seeded successfully!');
         $this->info('🔐 Default password for all users: password');
         $this->info('👤 Admin login: test@example.com / admin123');
-        
+
         return self::SUCCESS;
     }
 }

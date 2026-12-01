@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Currencies;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -115,7 +116,7 @@ class Currency extends Model
     {
         return collect([
             (new self)->forceFill([
-                'code' => \App\Support\Currencies::CZK,
+                'code' => Currencies::CZK,
                 'symbol' => 'Kč',
                 'name' => ['cs' => 'Koruna česká', 'en' => 'Czech koruna', 'ru' => 'Чешская крона'],
                 'exchange_rate' => 1,
@@ -146,7 +147,7 @@ class Currency extends Model
     public static function options(): array
     {
         return self::active()
-            ->mapWithKeys(fn (self $c) => [$c->code => $c->getTranslation('name', app()->getLocale()) . ' (' . $c->symbol . ')'])
+            ->mapWithKeys(fn (self $c) => [$c->code => $c->getTranslation('name', app()->getLocale()).' ('.$c->symbol.')'])
             ->all();
     }
 
@@ -196,7 +197,7 @@ class Currency extends Model
         );
 
         return $trailing
-            ? $formatted . ' ' . $this->symbol
-            : $this->symbol . $formatted;
+            ? $formatted.' '.$this->symbol
+            : $this->symbol.$formatted;
     }
 }

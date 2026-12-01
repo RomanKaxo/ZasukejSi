@@ -2,7 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\ProfileForm;
 use App\Livewire\RegisterModal;
+use App\Livewire\ServicesManager;
+use App\Models\Notification;
+use App\Models\Profile;
+use App\Models\Service;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -111,11 +116,11 @@ class AccountFlowsPass3Test extends TestCase
     public function test_services_and_languages_toggles_are_saved(): void
     {
         $user = User::factory()->create(['gender' => 'female']);
-        $profile = \App\Models\Profile::factory()->create(['user_id' => $user->id]);
-        $service = \App\Models\Service::create(['name' => 'Masáž', 'slug' => 'masaz-p3', 'is_active' => true, 'sort_order' => 1]);
+        $profile = Profile::factory()->create(['user_id' => $user->id]);
+        $service = Service::create(['name' => 'Masáž', 'slug' => 'masaz-p3', 'is_active' => true, 'sort_order' => 1]);
 
         Livewire::actingAs($user)
-            ->test(\App\Livewire\ServicesManager::class)
+            ->test(ServicesManager::class)
             ->call('toggleService', $service->id)
             ->call('toggleLanguage', 'Čeština');
 
@@ -131,7 +136,7 @@ class AccountFlowsPass3Test extends TestCase
         $user = User::factory()->create(['gender' => 'female']);
 
         $countries = Livewire::actingAs($user)
-            ->test(\App\Livewire\ProfileForm::class)
+            ->test(ProfileForm::class)
             ->get('countries');
 
         $names = array_column($countries, 'name');
@@ -146,12 +151,12 @@ class AccountFlowsPass3Test extends TestCase
     public function test_approval_notification_is_shown_in_the_readers_language(): void
     {
         $user = User::factory()->create(['gender' => 'female']);
-        $profile = \App\Models\Profile::factory()->create(['user_id' => $user->id, 'status' => 'pending', 'is_public' => false]);
+        $profile = Profile::factory()->create(['user_id' => $user->id, 'status' => 'pending', 'is_public' => false]);
 
         App::setLocale('en');
         $profile->update(['status' => 'approved']);
 
-        $notification = \App\Models\Notification::where('user_id', $user->id)->latest('id')->firstOrFail();
+        $notification = Notification::where('user_id', $user->id)->latest('id')->firstOrFail();
 
         App::setLocale('cs');
         $this->assertSame('Profil schválen', $notification->title);
@@ -166,7 +171,7 @@ class AccountFlowsPass3Test extends TestCase
     public function test_translated_notification_keeps_its_parameters(): void
     {
         $user = User::factory()->create();
-        $n = \App\Models\Notification::createTranslatedForUser($user->id, 'notifications.message.received_title', 'notifications.message.received_message', ['name' => 'Petr']);
+        $n = Notification::createTranslatedForUser($user->id, 'notifications.message.received_title', 'notifications.message.received_message', ['name' => 'Petr']);
 
         App::setLocale('cs');
         $this->assertStringContainsString('Petr', $n->fresh()->message);
@@ -199,4 +204,3 @@ class AccountFlowsPass3Test extends TestCase
             ->assertSee('Zapomenuté heslo');
     }
 }
-

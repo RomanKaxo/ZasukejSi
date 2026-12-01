@@ -58,10 +58,10 @@ class ScrapeVerifyCommand extends Command
                 $result = $checker->check(
                     $source,
                     $this->option('limit') ? (int) $this->option('limit') : null,
-                    fn (string $line) => $this->line('  ' . $line),
+                    fn (string $line) => $this->line('  '.$line),
                 );
             } catch (Throwable $e) {
-                $this->error('  ' . $e->getMessage());
+                $this->error('  '.$e->getMessage());
                 $failed++;
 
                 continue;

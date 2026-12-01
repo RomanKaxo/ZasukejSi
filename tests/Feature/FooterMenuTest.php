@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\FooterMenuItem;
 use App\Models\Page;
 use App\Models\Translation;
+use App\Models\User;
 use Database\Seeders\CurrencySeeder;
 use Database\Seeders\FooterMenuSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -227,8 +228,8 @@ class FooterMenuTest extends TestCase
             'sort_order' => 20,
         ]);
 
-        $woman = \App\Models\User::factory()->create(['gender' => 'female']);
-        $man = \App\Models\User::factory()->create(['gender' => 'male']);
+        $woman = User::factory()->create(['gender' => 'female']);
+        $man = User::factory()->create(['gender' => 'male']);
 
         $this->actingAs($woman);
         $this->assertSame([['VIP účet pro dívky']], $this->renderedColumns());
@@ -271,7 +272,7 @@ class FooterMenuTest extends TestCase
 
         $this->assertSame([['Kontakt']], $this->renderedColumns());
 
-        $this->actingAs(\App\Models\User::factory()->create(['gender' => 'male']));
+        $this->actingAs(User::factory()->create(['gender' => 'male']));
 
         $this->assertSame([['Kontakt']], $this->renderedColumns());
     }

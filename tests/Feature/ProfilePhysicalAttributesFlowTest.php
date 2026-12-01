@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\ProfileForm;
+use App\Models\City;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,7 +26,7 @@ class ProfilePhysicalAttributesFlowTest extends TestCase
     {
         // The form validates that the city exists for the selected country,
         // so give the test DB a real one to select.
-        \App\Models\City::create([
+        City::create([
             'name' => 'Praha',
             'name_ascii' => 'Praha',
             'country_code' => 'CZ',
@@ -82,7 +83,7 @@ class ProfilePhysicalAttributesFlowTest extends TestCase
         $this->assertSame('5\'7"', $profile->height_feet);
 
         // 4. They actually render on the public profile detail page.
-        $response = $this->get('/profiles/' . $profile->id);
+        $response = $this->get('/profiles/'.$profile->id);
         $response->assertOk();
         $response->assertSee('58');
         $response->assertSee('170');

@@ -15,7 +15,7 @@ use SkyRaptor\FilamentBlocksBuilder\Blocks\Contracts\HTMLBlock;
 class Faq extends HTMLBlock
 {
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public static function block(Schema $schema): Builder\Block
     {
@@ -24,7 +24,7 @@ class Faq extends HTMLBlock
                 ->label('Section Heading')
                 ->placeholder('Frequently Asked Questions')
                 ->maxLength(255),
-            
+
             Repeater::make('items')
                 ->label('FAQ Items')
                 ->schema([
@@ -33,7 +33,7 @@ class Faq extends HTMLBlock
                         ->required()
                         ->maxLength(500)
                         ->columnSpanFull(),
-                    
+
                     Textarea::make('answer')
                         ->label('Answer')
                         ->required()
@@ -50,7 +50,7 @@ class Faq extends HTMLBlock
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public static function view(): ?string
     {

@@ -43,8 +43,11 @@ class Subscription extends Model
 
     // Status constants
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_EXPIRED = 'expired';
+
     public const STATUS_CANCELLED = 'cancelled';
+
     public const STATUS_PENDING = 'pending';
 
     public static function statuses(): array

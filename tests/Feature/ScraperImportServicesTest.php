@@ -9,6 +9,7 @@ use App\Models\ScrapeSource;
 use App\Models\Service;
 use App\Services\Scraping\ScrapeItemImporter;
 use App\Services\Scraping\ScrapeRunner;
+use Database\Seeders\ProfileAttributeOptionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -22,7 +23,7 @@ class ScraperImportServicesTest extends TestCase
 
         // The importer only stores a value the catalogue knows; bust size has
         // a list behind it now.
-        $this->seed(\Database\Seeders\ProfileAttributeOptionSeeder::class);
+        $this->seed(ProfileAttributeOptionSeeder::class);
     }
 
     private function source(bool $enabled = true): ScrapeSource

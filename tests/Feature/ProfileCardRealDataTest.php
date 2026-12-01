@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\ProfileList;
+use App\Livewire\ProfileSlider;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -77,7 +79,7 @@ class ProfileCardRealDataTest extends TestCase
     {
         $this->publicProfile(['content' => ['card_height_cm' => 181]]);
 
-        Livewire::test(\App\Livewire\ProfileList::class)
+        Livewire::test(ProfileList::class)
             ->assertSee('181 cm')
             ->assertDontSee('168 cm');
     }
@@ -91,7 +93,7 @@ class ProfileCardRealDataTest extends TestCase
     {
         $this->publicProfile(['content' => ['card_height_cm' => 159]]);
 
-        $profile = Livewire::test(\App\Livewire\ProfileSlider::class)
+        $profile = Livewire::test(ProfileSlider::class)
             ->instance()
             ->profiles()
             ->first();
@@ -108,7 +110,7 @@ class ProfileCardRealDataTest extends TestCase
     {
         $this->publicProfile();
 
-        $profile = Livewire::test(\App\Livewire\ProfileSlider::class)
+        $profile = Livewire::test(ProfileSlider::class)
             ->instance()
             ->profiles()
             ->first();

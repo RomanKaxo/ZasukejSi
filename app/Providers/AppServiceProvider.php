@@ -5,12 +5,16 @@ namespace App\Providers;
 use App\Models\Page;
 use App\Models\Profile;
 use App\Models\User;
+use App\Observers\ProfileEditLogger;
 use App\Services\DatabaseTranslationLoader;
 use App\Support\Locales;
 use BezhanSalleh\LanguageSwitch\LanguageSwitch;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,22 +40,22 @@ class AppServiceProvider extends ServiceProvider
     {
         // Jedno pravidlo hesla všude (registrace, změna, obnova) a odpovídá
         // nápovědě: aspoň 8 znaků, písmena i číslice (audit 1. 12. 2026, M5).
-        \Illuminate\Validation\Rules\Password::defaults(fn () => \Illuminate\Validation\Rules\Password::min(8)->letters()->numbers());
+        Password::defaults(fn () => Password::min(8)->letters()->numbers());
 
         // Důvěryhodné proxy/CDN z config/security.php (audit M2). Bez nich
         // by za proxy měli všichni návštěvníci stejnou IP a sdílený limit.
         if ($proxies = config('security.trusted_proxies')) {
-            \Illuminate\Http\Middleware\TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', (string) $proxies)));
+            TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', (string) $proxies)));
         }
 
         // Force HTTPS in production/staging environments
         if ($this->app->environment('production', 'staging')) {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
+            URL::forceScheme('https');
         }
 
         // An admin editing somebody else's advertisement used to leave no
         // trace, so „kdo mi to přepsal" had no answer.
-        Profile::observe(\App\Observers\ProfileEditLogger::class);
+        Profile::observe(ProfileEditLogger::class);
 
         // Configure language switch — driven by config/locales.php so adding a
         // language does not need a change here.
@@ -90,7 +94,7 @@ class AppServiceProvider extends ServiceProvider
                 // FAQ ahead of VIP & Premium, against the design.
                 ->ordered()
                 ->get();
-            
+
             $view->with('navPages', $pages);
         });
 

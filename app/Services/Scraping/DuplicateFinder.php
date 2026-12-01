@@ -22,8 +22,11 @@ class DuplicateFinder
 {
     /** Ordered strongest first; the first hit wins. */
     public const REASON_PHONE = 'phone';
+
     public const REASON_URL = 'url';
+
     public const REASON_NAME_CITY = 'name_city';
+
     public const REASON_NAME = 'name';
 
     /**

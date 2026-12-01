@@ -34,8 +34,11 @@ class FooterMenuItem extends Model
      * signed-in visitor is offered the one that applies to her or him.
      */
     public const AUDIENCE_ALL = 'all';
+
     public const AUDIENCE_GUESTS = 'guests';
+
     public const AUDIENCE_WOMEN = 'women';
+
     public const AUDIENCE_MEN = 'men';
 
     protected $fillable = [
@@ -120,7 +123,7 @@ class FooterMenuItem extends Model
                 return null;
             }
 
-            return url('/' . ltrim((string) $page->slug, '/'));
+            return url('/'.ltrim((string) $page->slug, '/'));
         }
 
         $url = trim((string) $this->url);

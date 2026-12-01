@@ -22,7 +22,7 @@ class FooterMenuItemForm
                     ->columnSpanFull()
                     ->components([
                         TextInput::make('label')
-                            ->label('Popisek (' . strtoupper(app()->getLocale()) . ')')
+                            ->label('Popisek ('.strtoupper(app()->getLocale()).')')
                             ->helperText('Text, který se zobrazí v patičce. Nemusí se shodovat s názvem stránky.')
                             ->required()
                             ->maxLength(60)

@@ -9,6 +9,7 @@ use App\Models\SubscriptionType;
 use App\Models\User;
 use App\Services\Payments\BankTransfer;
 use App\Services\Payments\PaymentMethods;
+use App\Services\Payments\StripeGateway;
 use Database\Seeders\CurrencySeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -114,7 +115,6 @@ class BankTransferPaymentTest extends TestCase
                 'payment_method' => PaymentMethod::CODE_BANK_TRANSFER,
             ])
             ->assertRedirect(route('account.subscription.index'));
-
 
         $subscription = Subscription::first();
 
@@ -231,7 +231,7 @@ class BankTransferPaymentTest extends TestCase
             'settings' => ['secret_key' => 'sk_from_admin'],
         ])->save();
 
-        $this->assertSame('sk_from_admin', \App\Services\Payments\StripeGateway::secret());
+        $this->assertSame('sk_from_admin', StripeGateway::secret());
     }
 
     /** Bez klíče v administraci platí soubor — je to výchozí nastavení nasazení. */
@@ -239,6 +239,6 @@ class BankTransferPaymentTest extends TestCase
     {
         config(['services.stripe.secret' => 'sk_from_env']);
 
-        $this->assertSame('sk_from_env', \App\Services\Payments\StripeGateway::secret());
+        $this->assertSame('sk_from_env', StripeGateway::secret());
     }
 }

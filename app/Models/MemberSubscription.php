@@ -49,8 +49,11 @@ class MemberSubscription extends Model
     }
 
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_EXPIRED = 'expired';
+
     public const STATUS_CANCELLED = 'cancelled';
+
     public const STATUS_PENDING = 'pending';
 
     /**

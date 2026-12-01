@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 class ProfileView extends Model
 {
@@ -40,6 +41,7 @@ class ProfileView extends Model
      * View types.
      */
     public const TYPE_CLICK = 'click';
+
     public const TYPE_IMPRESSION = 'impression';
 
     /**
@@ -56,7 +58,7 @@ class ProfileView extends Model
     {
         $this->attributes['viewed_date'] = $value instanceof \DateTimeInterface
             ? $value->format('Y-m-d')
-            : \Illuminate\Support\Carbon::parse($value)->toDateString();
+            : Carbon::parse($value)->toDateString();
     }
 
     /**
@@ -142,7 +144,7 @@ class ProfileView extends Model
             ];
         }
 
-        if (!empty($records)) {
+        if (! empty($records)) {
             self::insert($records);
         }
     }

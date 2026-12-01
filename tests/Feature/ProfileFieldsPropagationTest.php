@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Profiles\Pages\EditProfile;
 use App\Models\Profile;
 use App\Models\ScrapeItem;
 use App\Models\ScrapeSource;
 use App\Models\User;
 use App\Services\Scraping\ScrapeItemImporter;
 use Database\Seeders\CurrencySeeder;
+use Database\Seeders\ProfileAttributeOptionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +32,7 @@ class ProfileFieldsPropagationTest extends TestCase
         $this->seed(CurrencySeeder::class);
         // Bust size and the other attribute lists come from the catalogue now,
         // and an empty catalogue means an unfillable select.
-        $this->seed(\Database\Seeders\ProfileAttributeOptionSeeder::class);
+        $this->seed(ProfileAttributeOptionSeeder::class);
     }
 
     private function columns(Profile $profile): object
@@ -55,7 +57,7 @@ class ProfileFieldsPropagationTest extends TestCase
         ]);
 
         Livewire::actingAs($admin)
-            ->test(\App\Filament\Resources\Profiles\Pages\EditProfile::class, ['record' => $profile->getRouteKey()])
+            ->test(EditProfile::class, ['record' => $profile->getRouteKey()])
             ->fillForm([
                 'content.card_height_cm' => 172,
                 'content.weight_kg' => 58,

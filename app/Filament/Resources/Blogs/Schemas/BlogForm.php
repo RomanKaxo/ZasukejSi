@@ -20,7 +20,7 @@ class BlogForm
             ->columns(2)
             ->components([
                 TextInput::make('title')
-                    ->label(__('pages.form.title') . ' (' . strtoupper(app()->getLocale()) . ')')
+                    ->label(__('pages.form.title').' ('.strtoupper(app()->getLocale()).')')
                     ->required()
                     ->maxLength(255)
                     ->live(onBlur: true)
@@ -39,7 +39,7 @@ class BlogForm
                     ->unique(table: 'pages', ignoreRecord: true)
                     ->maxLength(255)
                     ->helperText(__('pages.form.slug_helper'))
-                    ->prefix(url('/') . '/')
+                    ->prefix(url('/').'/')
                     ->columnSpanFull(),
 
                 SpatieMediaLibraryFileUpload::make('header_image')
@@ -52,7 +52,7 @@ class BlogForm
                     ->columnSpanFull(),
 
                 Textarea::make('description')
-                    ->label(__('pages.form.description') . ' (' . strtoupper(app()->getLocale()) . ')')
+                    ->label(__('pages.form.description').' ('.strtoupper(app()->getLocale()).')')
                     ->rows(3)
                     ->maxLength(500)
                     ->helperText(__('pages.form.description_helper'))
@@ -65,8 +65,8 @@ class BlogForm
                     ->columnSpanFull(),
 
                 BlocksInput::make('content')
-                    ->label(__('pages.form.content') . ' (' . strtoupper(app()->getLocale()) . ')')
-                    ->blocks(fn() => [
+                    ->label(__('pages.form.content').' ('.strtoupper(app()->getLocale()).')')
+                    ->blocks(fn () => [
                         Blocks\Typography\Heading::block($schema),
                         Blocks\Typography\Paragraph::block($schema),
                         Blocks\Card::block($schema),

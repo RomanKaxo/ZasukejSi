@@ -137,7 +137,7 @@ return [
         'profiles_found' => 'profiles found',
         'profiles' => 'profiles',
         'browse_by' => 'Browse by',
-        'countries_text' => 'Countries'
+        'countries_text' => 'Countries',
     ],
     'title' => 'Escorts and companions by country',
     'account' => [
@@ -216,7 +216,7 @@ return [
             'basic_info' => 'Basic Information',
             'online' => 'You are online',
             'offline' => 'You are offline',
-            'settings' => 'settings'
+            'settings' => 'settings',
         ],
         'photos' => [
             'title' => 'Photos',
@@ -348,9 +348,9 @@ return [
                 'mix' => 'Use a mix of uppercase and lowercase letters, numbers, and symbols',
                 'length' => 'Make your password at least 12 characters long',
                 'manager' => 'Consider using a password manager to generate and store strong passwords',
-                'share' => 'Never share your password with anyone'
-            ]
-        ]
+                'share' => 'Never share your password with anyone',
+            ],
+        ],
     ],
     'subscription' => [
         'page_title' => 'Subscription',
@@ -378,10 +378,10 @@ return [
         'email_verification_required' => 'Email Verification Required',
         'email_verification_text' => 'Before proceeding, please check your email for a verification link. If you didn\'t receive the email, you can request another one below.',
         'resend_verification' => 'Resend Verification Email',
-            'search_country_placeholder' => 'Search country...',
-            'clear_mobile_search' => 'Clear search',
-            'close_mobile_search' => 'Close country search',
-            'no_mobile_countries_found' => 'No countries found.',
+        'search_country_placeholder' => 'Search country...',
+        'clear_mobile_search' => 'Clear search',
+        'close_mobile_search' => 'Close country search',
+        'no_mobile_countries_found' => 'No countries found.',
         'want_different_account' => 'Want to use a different account?',
         'log_out' => 'Log out',
         'back_to_login' => 'Back to login',
@@ -441,8 +441,8 @@ return [
             'createbutton' => 'Create account',
             'creating' => 'Creating account...',
             'haveaccount' => 'Already have an account?',
-            'signinhere' => 'Sign in here'
-        ]
+            'signinhere' => 'Sign in here',
+        ],
     ],
     'reset_modal' => [
         'forgot_password' => 'Forgot password',
@@ -582,7 +582,7 @@ return [
             'maxage' => 'Max Age',
             'selectage' => 'Select age range',
             'search' => 'Search',
-            'searching' => 'Searching...'
+            'searching' => 'Searching...',
         ],
         'list' => [
             'topresults' => 'Girls in Europe',
@@ -756,7 +756,7 @@ return [
             'local_currency' => 'Currency for local prices',
             'global_currency' => 'Currency for international prices',
             'add_local_price' => '+ Add another',
-            'add_price' => 'Add another'
+            'add_price' => 'Add another',
         ],
         'photos' => [
             'upload' => 'Upload New Photos',
@@ -842,7 +842,7 @@ return [
         'rating' => [
             'no_ratings' => 'No ratings yet',
             'your_rating' => 'Your rating:',
-            
+
             'you_rated' => 'You rated: :rating stars',
             'login_to_rate' => 'Login to rate this profile',
             'click_to_rate' => 'Click to rate',
@@ -851,8 +851,8 @@ return [
             'members_only' => 'Only members can rate profiles.',
             'own_profile' => 'You cannot rate your own profile.',
             'success' => 'Thank you for rating!',
-            'error' => 'An error occurred while saving your rating'
-        ]
+            'error' => 'An error occurred while saving your rating',
+        ],
     ],
 
     'favorites' => [
@@ -944,7 +944,6 @@ return [
         'gender_hint' => 'You choose your gender once. It decides whether you have a provider account (listing) or a member account (ratings). Later only support can change it.',
         'password_text' => 'Change your password regularly and do not reuse one from elsewhere.',
     ],
-
 
     // Odkazy pod souhlasy (config/legal.php, audit 1. 12. 2026, K3).
     'legal' => [

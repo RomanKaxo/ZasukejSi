@@ -69,7 +69,7 @@ class SubscriptionOverview extends StatsOverviewWidget
         return match (true) {
             $change === 0 => "stejně jako {$previous}",
             $change > 0 => "o {$change} % víc než {$previous}",
-            default => 'o ' . abs($change) . " % míň než {$previous}",
+            default => 'o '.abs($change)." % míň než {$previous}",
         };
     }
 

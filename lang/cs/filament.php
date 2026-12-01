@@ -31,7 +31,7 @@ return [
         'membership' => 'Členství',
         'membership_active' => 'Aktivní',
     ],
-    
+
     'values' => [
         'gender' => [
             'woman' => 'Žena',
@@ -45,7 +45,7 @@ return [
         'yes' => 'Ano',
         'no' => 'Ne',
     ],
-    
+
     'dashboard' => [
         'pending_profiles' => 'Profily ke schválení',
         'pending_profiles_hint' => 'Čekají na kontrolu',
@@ -76,7 +76,7 @@ return [
         'permissions' => 'Oprávnění',
         'photo_verifications' => 'Ověření fotografií',
     ],
-    
+
     'actions' => [
         'create' => 'Vytvořit',
         'edit' => 'Upravit',
@@ -86,7 +86,7 @@ return [
         'view' => 'Zobrazit',
         'export' => 'Exportovat',
     ],
-    
+
     'pages' => [
         'create' => 'Vytvořit :resource',
         'edit' => 'Upravit :resource',

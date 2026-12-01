@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ScrapeItem;
 use App\Models\ScrapeSource;
 use App\Services\Scraping\EmbeddedJson;
+use App\Services\Scraping\HttpFetcher;
 use App\Services\Scraping\ScrapeRunner;
 use App\Services\Scraping\SiteProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,9 +28,9 @@ class ScrapeClientRenderedTest extends TestCase
     private function nextPage(): string
     {
         return '<html><head><title>Katalog</title></head><body><div id="app"></div>'
-            . '<script src="/static/app.js"></script>'
-            . '<script id="__NEXT_DATA__" type="application/json">'
-            . json_encode([
+            .'<script src="/static/app.js"></script>'
+            .'<script id="__NEXT_DATA__" type="application/json">'
+            .json_encode([
                 'props' => [
                     'pageProps' => [
                         'profile' => [
@@ -41,7 +42,7 @@ class ScrapeClientRenderedTest extends TestCase
                     ],
                 ],
             ], JSON_UNESCAPED_UNICODE)
-            . '</script></body></html>';
+            .'</script></body></html>';
     }
 
     private function source(array $settings = []): ScrapeSource
@@ -80,7 +81,7 @@ class ScrapeClientRenderedTest extends TestCase
 
     public function test_values_are_read_out_of_the_embedded_json(): void
     {
-        $json = new EmbeddedJson();
+        $json = new EmbeddedJson;
         $html = $this->nextPage();
 
         $this->assertSame('Kristýna', $json->value($html, 'json:props.pageProps.profile.name'));
@@ -90,11 +91,11 @@ class ScrapeClientRenderedTest extends TestCase
 
     public function test_a_client_rendered_page_is_recognised(): void
     {
-        $json = new EmbeddedJson();
+        $json = new EmbeddedJson;
 
         $this->assertTrue($json->looksClientRendered($this->nextPage()));
         $this->assertFalse($json->looksClientRendered(
-            '<html><body><h1>Kristýna</h1><p>' . str_repeat('Text o profilu. ', 60) . '</p></body></html>',
+            '<html><body><h1>Kristýna</h1><p>'.str_repeat('Text o profilu. ', 60).'</p></body></html>',
         ));
     }
 
@@ -137,18 +138,18 @@ class ScrapeClientRenderedTest extends TestCase
     public function test_a_state_assigned_to_window_is_read_too(): void
     {
         $html = '<html><body><div id="app"></div><script>window.__NUXT__ = '
-            . '{"data":{"profile":{"name":"Tereza"}}};</script><script src="/a.js"></script></body></html>';
+            .'{"data":{"profile":{"name":"Tereza"}}};</script><script src="/a.js"></script></body></html>';
 
-        $this->assertSame('Tereza', (new EmbeddedJson())->value($html, 'json:data.profile.name'));
+        $this->assertSame('Tereza', (new EmbeddedJson)->value($html, 'json:data.profile.name'));
     }
 
     /** Rozbitý blok nesmí sebrat ten funkční. */
     public function test_a_broken_block_is_skipped(): void
     {
         $html = '<script type="application/json">{ tohle není json </script>'
-            . '<script type="application/json">{"profile":{"name":"Lucie"}}</script>';
+            .'<script type="application/json">{"profile":{"name":"Lucie"}}</script>';
 
-        $this->assertSame('Lucie', (new EmbeddedJson())->value($html, 'json:profile.name'));
+        $this->assertSame('Lucie', (new EmbeddedJson)->value($html, 'json:profile.name'));
     }
 
     /**
@@ -163,7 +164,7 @@ class ScrapeClientRenderedTest extends TestCase
 
         $source = $this->source(['render_endpoint' => 'https://render.test/html?token=abc']);
 
-        $html = app(\App\Services\Scraping\HttpFetcher::class)->get($source, 'https://example.test/p/1');
+        $html = app(HttpFetcher::class)->get($source, 'https://example.test/p/1');
 
         $this->assertStringContainsString('Vykresleno', $html);
 
@@ -177,7 +178,7 @@ class ScrapeClientRenderedTest extends TestCase
 
         $source = $this->source(['render_endpoint' => 'https://render.test/{url}/html']);
 
-        app(\App\Services\Scraping\HttpFetcher::class)->get($source, 'https://example.test/p/1');
+        app(HttpFetcher::class)->get($source, 'https://example.test/p/1');
 
         Http::assertSent(fn ($request) => str_contains($request->url(), '/html'));
     }

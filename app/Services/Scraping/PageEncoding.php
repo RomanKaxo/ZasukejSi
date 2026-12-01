@@ -196,6 +196,6 @@ class PageEncoding
             $head,
         ) ?? $head;
 
-        return $head . $rest;
+        return $head.$rest;
     }
 }

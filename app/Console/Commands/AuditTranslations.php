@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\Locales;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
@@ -66,10 +67,12 @@ class AuditTranslations extends Command
 
         if ($hasFailures) {
             $this->error('Translation audit failed.');
+
             return self::FAILURE;
         }
 
         $this->info('Translation audit passed.');
+
         return self::SUCCESS;
     }
 
@@ -108,6 +111,7 @@ class AuditTranslations extends Command
                 if (str_contains($key, '.')) {
                     $keyedCalls[$key] ??= [];
                     $keyedCalls[$key][] = "{$path}:{$line}";
+
                     continue;
                 }
 
@@ -142,11 +146,13 @@ class AuditTranslations extends Command
                     if ($escaped) {
                         $key .= $char;
                         $escaped = false;
+
                         continue;
                     }
 
                     if ($char === '\\') {
                         $escaped = true;
+
                         continue;
                     }
 
@@ -178,7 +184,7 @@ class AuditTranslations extends Command
             // Only locales marked complete in config/locales.php. A partial
             // translation falls back at runtime and must not report every key
             // in the project as missing.
-            foreach (\App\Support\Locales::audited() as $locale) {
+            foreach (Locales::audited() as $locale) {
                 if (! Lang::hasForLocale($key, $locale)) {
                     $missing[] = "{$locale}: {$key} (used in {$locations[0]})";
                 }
@@ -196,7 +202,7 @@ class AuditTranslations extends Command
             // Only locales marked complete in config/locales.php. A partial
             // translation falls back at runtime and must not report every key
             // in the project as missing.
-            foreach (\App\Support\Locales::audited() as $locale) {
+            foreach (Locales::audited() as $locale) {
                 $jsonPath = lang_path("{$locale}.json");
                 $translations = File::exists($jsonPath)
                     ? json_decode(File::get($jsonPath), true, 512, JSON_THROW_ON_ERROR)

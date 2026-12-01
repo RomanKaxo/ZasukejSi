@@ -4,10 +4,11 @@ namespace App\Filament\Pages;
 
 use App\Models\PaymentMethod;
 use App\Services\Payments\PaymentMethods;
+use App\Support\OfflineCheckout;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -80,7 +81,7 @@ class ManagePaymentMethods extends Page
 
         // Audit 1. 12. 2026 (K2): bez klíčů se už nic nerozdává zdarma –
         // proto to musí být v administraci vidět hned.
-        if ($problem = \App\Support\OfflineCheckout::adminProblem()) {
+        if ($problem = OfflineCheckout::adminProblem()) {
             Notification::make()
                 ->title('Platby kartou nejsou připravené')
                 ->body($problem)
@@ -230,7 +231,7 @@ class ManagePaymentMethods extends Page
             Notification::make()
                 ->title('Uloženo, ale některé metody nejdou použít')
                 ->body($unusable
-                    ->map(fn (PaymentMethod $method) => PaymentMethods::label($method->code) . ': ' . $method->unusableReason())
+                    ->map(fn (PaymentMethod $method) => PaymentMethods::label($method->code).': '.$method->unusableReason())
                     ->implode(' '))
                 ->warning()
                 ->persistent()

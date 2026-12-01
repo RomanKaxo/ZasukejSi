@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Cities\Tables;
 
+use App\Models\City;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -58,7 +59,7 @@ class CitiesTable
             ->filters([
                 SelectFilter::make('country_code')
                     ->label('Země')
-                    ->options(fn () => \App\Models\City::query()
+                    ->options(fn () => City::query()
                         ->distinct()
                         ->orderBy('country_code')
                         ->pluck('country_code', 'country_code')

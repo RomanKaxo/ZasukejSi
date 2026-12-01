@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\MemberSubscription;
 use App\Models\PaymentMethod;
 use App\Models\Profile;
+use App\Models\Setting;
 use App\Models\Subscription;
 use App\Models\SubscriptionType;
 use App\Models\User;
@@ -41,7 +42,7 @@ class CheckoutRedirectsTest extends TestCase
 
         // Bez brány se objednávka dokončí bez placení — tím se dá projít celá
         // cesta až na cílovou stránku.
-        \App\Models\Setting::set(OfflineCheckout::KEY, '1');
+        Setting::set(OfflineCheckout::KEY, '1');
     }
 
     private function plan(string $audience): SubscriptionType

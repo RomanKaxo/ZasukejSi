@@ -2,10 +2,11 @@
 
 namespace App\Livewire;
 
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Illuminate\Http\UploadedFile;
 
 class PhotosManager extends Component
 {
@@ -13,10 +14,12 @@ class PhotosManager extends Component
 
     // Image upload properties
     public $images = [];
+
     public $existingImages = [];
 
     // Video upload properties
     public $video = null;
+
     public $existingVideo = null;
 
     // Profile state
@@ -30,7 +33,9 @@ class PhotosManager extends Component
 
     // Verification status constants
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_VERIFIED = 'verified';
+
     public const STATUS_REJECTED = 'rejected';
 
     /** Maximum number of images a single profile may store. */
@@ -39,11 +44,11 @@ class PhotosManager extends Component
     public function mount()
     {
         // Get user with profile relationship loaded
-        $user = \App\Models\User::with('profile')->find(Auth::id());
+        $user = User::with('profile')->find(Auth::id());
         $profile = $user->profile;
 
         // Set profile state
-        $this->hasProfile = !is_null($profile);
+        $this->hasProfile = ! is_null($profile);
 
         // Load existing images if profile exists
         if ($profile) {
@@ -85,7 +90,7 @@ class PhotosManager extends Component
     public function setAsMainPhoto($mediaId)
     {
         $user = Auth::user();
-        if (!$user->profile) {
+        if (! $user->profile) {
             return;
         }
 
@@ -112,7 +117,7 @@ class PhotosManager extends Component
     public function requestVerification()
     {
         $user = Auth::user();
-        if (!$user->profile || !$this->mainPhoto) {
+        if (! $user->profile || ! $this->mainPhoto) {
             return;
         }
 
@@ -120,11 +125,13 @@ class PhotosManager extends Component
         $currentStatus = $this->mainPhoto->getCustomProperty('verification_status');
         if ($currentStatus === self::STATUS_VERIFIED) {
             session()->flash('info', __('front.profiles.photos.already_verified'));
+
             return;
         }
 
         if ($currentStatus === self::STATUS_PENDING) {
             session()->flash('info', __('front.profiles.photos.verification_pending'));
+
             return;
         }
 
@@ -140,9 +147,10 @@ class PhotosManager extends Component
 
     public function getVerificationStatus(): ?string
     {
-        if (!$this->mainPhoto) {
+        if (! $this->mainPhoto) {
             return null;
         }
+
         return $this->mainPhoto->getCustomProperty('verification_status');
     }
 
@@ -208,14 +216,14 @@ class PhotosManager extends Component
     public function uploadImages()
     {
         $this->validate([
-            'images' => 'array|max:' . self::MAX_PHOTOS,
+            'images' => 'array|max:'.self::MAX_PHOTOS,
             'images.*' => 'image|mimes:jpg,jpeg,png,webp,gif|max:20480', // Max 20MB per image
         ]);
 
         $user = Auth::user();
 
         // Profile must exist (enforced by middleware)
-        if (!$user->profile) {
+        if (! $user->profile) {
             return;
         }
 
@@ -224,11 +232,12 @@ class PhotosManager extends Component
         // Reject the batch if it would exceed the per-profile photo cap.
         if (count($this->images) > $this->remainingPhotoSlots()) {
             $this->addError('images', __('front.profiles.photos.limit_reached', ['max' => self::MAX_PHOTOS]));
+
             return;
         }
 
         // Handle image uploads
-        if (!empty($this->images)) {
+        if (! empty($this->images)) {
             $isFirst = $profile->getMedia('profile-images')->isEmpty();
 
             foreach ($this->images as $index => $image) {
@@ -244,13 +253,13 @@ class PhotosManager extends Component
                         ->toMediaCollection('profile-images');
                 }
             }
-            
+
             // Clear uploaded images after saving
             $this->images = [];
-            
+
             // Refresh existing images
             $this->loadImages($profile->fresh());
-            
+
             session()->flash('message', __('front.profiles.photos.success'));
 
             // The upload dialog stayed open and empty after a successful save,
@@ -275,9 +284,9 @@ class PhotosManager extends Component
         ]);
 
         $user = Auth::user();
-        
+
         // Profile must exist (enforced by middleware)
-        if (!$user->profile) {
+        if (! $user->profile) {
             return;
         }
 
@@ -294,10 +303,10 @@ class PhotosManager extends Component
 
         // Clear uploaded video after saving
         $this->video = null;
-        
+
         // Refresh existing video
         $this->loadVideo($profile->fresh());
-        
+
         session()->flash('message', __('front.profiles.photos.video_success'));
     }
 

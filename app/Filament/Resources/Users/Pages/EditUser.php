@@ -8,6 +8,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Auth\Events\Verified;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 class EditUser extends EditRecord
 {
@@ -20,26 +21,26 @@ class EditUser extends EditRecord
                 ->label('Verify Email')
                 ->icon('heroicon-o-check-badge')
                 ->color('success')
-                ->visible(fn () => !$this->record->hasVerifiedEmail())
+                ->visible(fn () => ! $this->record->hasVerifiedEmail())
                 ->requiresConfirmation()
                 ->modalHeading('Verify Email Address')
                 ->modalDescription('Are you sure you want to manually verify this user\'s email address?')
                 ->modalSubmitActionLabel('Verify Email')
                 ->action(function () {
                     $user = $this->record;
-                    
+
                     if ($user->markEmailAsVerified()) {
                         // Cast to ensure type compatibility for the Verified event
-                        if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail) {
+                        if ($user instanceof MustVerifyEmail) {
                             event(new Verified($user));
                         }
-                        
+
                         Notification::make()
                             ->title('Email Verified')
                             ->body('The user\'s email address has been successfully verified.')
                             ->success()
                             ->send();
-                            
+
                         // Refresh the page to update the button visibility
                         $this->redirect($this->getResource()::getUrl('edit', ['record' => $user]));
                     } else {

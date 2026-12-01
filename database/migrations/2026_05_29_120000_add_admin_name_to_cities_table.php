@@ -29,7 +29,7 @@ return new class extends Migration
     {
         $csvPath = database_path('data/worldcities.csv');
 
-        if (!is_file($csvPath)) {
+        if (! is_file($csvPath)) {
             return;
         }
 
@@ -54,10 +54,10 @@ return new class extends Migration
                 continue;
             }
 
-            $regionMap[$countryCode . '|' . mb_strtolower($name)] = $adminName;
+            $regionMap[$countryCode.'|'.mb_strtolower($name)] = $adminName;
 
             if ($nameAscii !== '') {
-                $asciiRegionMap[$countryCode . '|' . mb_strtolower($nameAscii)] = $adminName;
+                $asciiRegionMap[$countryCode.'|'.mb_strtolower($nameAscii)] = $adminName;
             }
         }
 
@@ -70,8 +70,8 @@ return new class extends Migration
                 $updates = [];
 
                 foreach ($cities as $city) {
-                    $nameKey = $city->country_code . '|' . mb_strtolower($city->name);
-                    $asciiKey = $city->country_code . '|' . mb_strtolower($city->name_ascii);
+                    $nameKey = $city->country_code.'|'.mb_strtolower($city->name);
+                    $asciiKey = $city->country_code.'|'.mb_strtolower($city->name_ascii);
                     $adminName = $regionMap[$nameKey] ?? $asciiRegionMap[$asciiKey] ?? null;
 
                     if ($adminName === null) {

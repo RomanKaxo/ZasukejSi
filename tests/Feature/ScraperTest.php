@@ -99,10 +99,10 @@ class ScraperTest extends TestCase
         ]);
 
         $html = '<html><body><h1>  Anna   Nováková </h1>'
-            . '<table><tr><td>Věk 25</td></tr><tr><td>Výška 172 cm</td></tr></table>'
-            . '</body></html>';
+            .'<table><tr><td>Věk 25</td></tr><tr><td>Výška 172 cm</td></tr></table>'
+            .'</body></html>';
 
-        $result = (new FieldExtractor())->extract($html, $maps, $source);
+        $result = (new FieldExtractor)->extract($html, $maps, $source);
 
         $this->assertSame('Anna Nováková', $result['values']['display_name']);
         $this->assertSame(172, $result['values']['card_height_cm']);
@@ -122,7 +122,7 @@ class ScraperTest extends TestCase
             ]),
         ]);
 
-        $result = (new FieldExtractor())->extract('<html><body></body></html>', $maps, $source);
+        $result = (new FieldExtractor)->extract('<html><body></body></html>', $maps, $source);
 
         $this->assertSame(['display_name'], $result['missing']);
         $this->assertArrayNotHasKey('display_name', $result['values']);
@@ -130,7 +130,7 @@ class ScraperTest extends TestCase
 
     public function test_compact_drops_empties_before_first_picks_a_value(): void
     {
-        $transformers = new Transformers();
+        $transformers = new Transformers;
 
         $value = $transformers->apply([null, '', '168'], ['compact', 'first', 'int']);
 
@@ -149,7 +149,7 @@ class ScraperTest extends TestCase
             ]),
         ]);
 
-        $result = (new FieldExtractor())->extract('<html><body><h1>x</h1></body></html>', $maps, $source);
+        $result = (new FieldExtractor)->extract('<html><body><h1>x</h1></body></html>', $maps, $source);
 
         $this->assertSame([], $result['values']);
     }

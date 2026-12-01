@@ -10,10 +10,15 @@ use Livewire\Component;
 class ProfileRating extends Component
 {
     public Profile $profile;
+
     public $currentRating = 0;
+
     public $userRating = null;
+
     public $averageRating = 0;
+
     public $totalRatings = 0;
+
     public $message = '';
 
     public function mount(Profile $profile)
@@ -21,7 +26,7 @@ class ProfileRating extends Component
         $this->profile = $profile;
         $this->averageRating = $profile->getAverageRating();
         $this->totalRatings = $profile->getTotalRatings();
-        
+
         if (Auth::check()) {
             $this->userRating = $profile->getUserRating(Auth::id());
             $this->currentRating = $this->userRating ?? 0;
@@ -32,8 +37,9 @@ class ProfileRating extends Component
     {
         // Cast defensively: the value arrives from the browser and must be a
         // real integer before it reaches the unsignedTinyInteger column.
-        if (!is_numeric($rating)) {
+        if (! is_numeric($rating)) {
             $this->message = __('front.profiles.rating.invalid_rating');
+
             return;
         }
 

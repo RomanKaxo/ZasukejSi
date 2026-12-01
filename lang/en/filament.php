@@ -31,7 +31,7 @@ return [
         'membership' => 'Membership',
         'membership_active' => 'Active',
     ],
-    
+
     'values' => [
         'gender' => [
             'woman' => 'Woman',
@@ -45,7 +45,7 @@ return [
         'yes' => 'Yes',
         'no' => 'No',
     ],
-    
+
     'dashboard' => [
         'pending_profiles' => 'Profiles awaiting approval',
         'pending_profiles_hint' => 'Waiting for review',
@@ -76,7 +76,7 @@ return [
         'permissions' => 'Permissions',
         'photo_verifications' => 'Photo Verifications',
     ],
-    
+
     'actions' => [
         'create' => 'Create',
         'edit' => 'Edit',
@@ -86,7 +86,7 @@ return [
         'view' => 'View',
         'export' => 'Export',
     ],
-    
+
     'pages' => [
         'create' => 'Create :resource',
         'edit' => 'Edit :resource',

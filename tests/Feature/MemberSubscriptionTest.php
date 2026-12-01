@@ -29,7 +29,7 @@ class MemberSubscriptionTest extends TestCase
     {
         return SubscriptionType::create([
             'name' => ['cs' => 'Premium na měsíc', 'en' => 'Premium monthly'],
-            'slug' => 'premium-test-' . $days,
+            'slug' => 'premium-test-'.$days,
             'audience' => SubscriptionType::AUDIENCE_MEMBER,
             'price' => 299,
             'duration_days' => $days,

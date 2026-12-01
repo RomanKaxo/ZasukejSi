@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Translation;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Translation\FileLoader;
 use Throwable;
 
@@ -51,7 +52,7 @@ class DatabaseTranslationLoader extends FileLoader
             return;
         }
 
-        unset($this->memo[$locale . '|' . $group]);
+        unset($this->memo[$locale.'|'.$group]);
     }
 
     public function load($locale, $group, $namespace = null)
@@ -83,7 +84,7 @@ class DatabaseTranslationLoader extends FileLoader
      */
     private function overridesFor(string $locale, string $group): array
     {
-        $memoKey = $locale . '|' . $group;
+        $memoKey = $locale.'|'.$group;
 
         if (array_key_exists($memoKey, $this->memo)) {
             return $this->memo[$memoKey];
@@ -130,7 +131,7 @@ class DatabaseTranslationLoader extends FileLoader
         }
 
         try {
-            $available = \Illuminate\Support\Facades\Schema::hasTable('translations');
+            $available = Schema::hasTable('translations');
         } catch (Throwable $e) {
             // No database connection at all (e.g. `config:cache` during build).
             return false;

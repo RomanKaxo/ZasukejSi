@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Http\Controllers\Auth\MemberController;
 use App\Models\Notification;
 use App\Models\Profile;
 use App\Support\RatingScale;
@@ -47,8 +48,11 @@ class MemberRatings extends Component
     public string $region = '';
 
     public ?Profile $selectedProfile = null;
+
     public int $selectedProfileId = 0;
+
     public bool $isFavorited = false;
+
     /** User-facing message shown when a rating attempt is refused. */
     public string $ratingError = '';
 
@@ -95,7 +99,7 @@ class MemberRatings extends Component
     {
         $userId = Auth::id();
         $firstProfile = $this->profilesQuery()
-            ->whereDoesntHave('ratings', fn($q) => $q->where('user_id', $userId))
+            ->whereDoesntHave('ratings', fn ($q) => $q->where('user_id', $userId))
             ->inRandomOrder()
             ->first()
             ?? $this->profilesQuery()->inRandomOrder()->first();
@@ -119,7 +123,7 @@ class MemberRatings extends Component
         }
 
         $regionName = self::REGION_ADMIN_NAMES[$this->region];
-        $regionLabel = \App\Http\Controllers\Auth\MemberController::CZECH_REGIONS[$this->region];
+        $regionLabel = MemberController::CZECH_REGIONS[$this->region];
 
         return $query->where('profiles.country_code', 'CZ')
             ->where(function ($query) use ($regionName, $regionLabel) {
@@ -198,8 +202,9 @@ class MemberRatings extends Component
      */
     private function updateFavoriteStatus()
     {
-        if (!$this->selectedProfile || !Auth::check()) {
+        if (! $this->selectedProfile || ! Auth::check()) {
             $this->isFavorited = false;
+
             return;
         }
 
@@ -211,14 +216,14 @@ class MemberRatings extends Component
      */
     public function toggleFavorite()
     {
-        if (!Auth::check() || !$this->selectedProfile) {
+        if (! Auth::check() || ! $this->selectedProfile) {
             return;
         }
 
         $user = Auth::user();
 
         // Only male users can favorite profiles
-        if (!$user->isMale()) {
+        if (! $user->isMale()) {
             return;
         }
 
@@ -243,7 +248,7 @@ class MemberRatings extends Component
      */
     public function rateProfile(int $percentage)
     {
-        if (!$this->selectedProfile) {
+        if (! $this->selectedProfile) {
             return;
         }
 
@@ -302,7 +307,7 @@ class MemberRatings extends Component
      */
     private function moveToNextProfile()
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return;
         }
 
@@ -312,7 +317,7 @@ class MemberRatings extends Component
         // Pick a random profile the user hasn't rated yet, excluding the one
         // currently shown.
         $nextProfile = $this->profilesQuery()
-            ->whereDoesntHave('ratings', fn($q) => $q->where('user_id', $userId))
+            ->whereDoesntHave('ratings', fn ($q) => $q->where('user_id', $userId))
             ->where('id', '!=', $currentId)
             ->with(['media'])
             ->inRandomOrder()
@@ -328,7 +333,7 @@ class MemberRatings extends Component
      */
     public function getUserRatingForSelected(): ?int
     {
-        if (!Auth::check() || !$this->selectedProfile) {
+        if (! Auth::check() || ! $this->selectedProfile) {
             return null;
         }
 
@@ -355,7 +360,7 @@ class MemberRatings extends Component
             'userRating' => $this->getUserRatingForSelected(),
             'userPercentage' => $this->getUserPercentageForSelected(),
             'ratingOptions' => RatingScale::options(),
-            'regions' => \App\Http\Controllers\Auth\MemberController::CZECH_REGIONS,
+            'regions' => MemberController::CZECH_REGIONS,
         ]);
     }
 }

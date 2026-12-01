@@ -75,7 +75,7 @@ class ManageAgeGate extends Page
         foreach (Locales::codes() as $locale) {
             foreach (array_keys(self::FIELDS) as $key) {
                 // The effective value: whatever the gate would print today.
-                $values[$locale][$key] = (string) __('front.age_gate.' . $key, [], $locale);
+                $values[$locale][$key] = (string) __('front.age_gate.'.$key, [], $locale);
             }
         }
 
@@ -149,7 +149,7 @@ class ManageAgeGate extends Page
                 // Written as an override row; the lang file stays the shipped
                 // default, so it is always clear what the text used to be.
                 Translation::updateOrCreate(
-                    ['locale' => $locale, 'group' => 'front', 'key' => 'age_gate.' . $key],
+                    ['locale' => $locale, 'group' => 'front', 'key' => 'age_gate.'.$key],
                     ['value' => $value],
                 );
             }

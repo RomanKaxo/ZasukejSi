@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ProfileAttributeOptions\Tables;
 
 use App\Models\ProfileAttributeOption;
+use App\Models\ScrapeUnknownValue;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -21,7 +22,7 @@ class ProfileAttributeOptionsTable
             ->columns([
                 TextColumn::make('label')
                     ->label('Název')
-                    ->searchable(query: fn ($query, string $search) => $query->where('normalized', 'like', '%' . ProfileAttributeOptionsTable::normalize($search) . '%'))
+                    ->searchable(query: fn ($query, string $search) => $query->where('normalized', 'like', '%'.ProfileAttributeOptionsTable::normalize($search).'%'))
                     ->weight('bold'),
 
                 TextColumn::make('attribute')
@@ -85,6 +86,6 @@ class ProfileAttributeOptionsTable
     /** Search ignores diacritics, the same way the scraper's matching does. */
     private static function normalize(string $value): string
     {
-        return \App\Models\ScrapeUnknownValue::normalize($value);
+        return ScrapeUnknownValue::normalize($value);
     }
 }

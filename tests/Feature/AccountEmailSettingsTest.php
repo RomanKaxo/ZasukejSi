@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\ProfileForm;
 use App\Models\Profile;
 use App\Models\User;
+use Database\Seeders\CurrencySeeder;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -23,7 +24,7 @@ class AccountEmailSettingsTest extends TestCase
     {
         parent::setUp();
         Notification::fake();
-        $this->seed(\Database\Seeders\CurrencySeeder::class);
+        $this->seed(CurrencySeeder::class);
     }
 
     public static function accounts(): array

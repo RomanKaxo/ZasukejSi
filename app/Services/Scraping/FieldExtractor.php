@@ -27,13 +27,13 @@ class FieldExtractor
     private readonly EmbeddedJson $embedded;
 
     public function __construct(
-        private readonly Transformers $transformers = new Transformers(),
+        private readonly Transformers $transformers = new Transformers,
         ?StructuredData $structured = null,
         ?EmbeddedJson $embedded = null,
     ) {
-        $this->css = new CssSelectorConverter();
-        $this->structured = $structured ?? new StructuredData();
-        $this->embedded = $embedded ?? new EmbeddedJson();
+        $this->css = new CssSelectorConverter;
+        $this->structured = $structured ?? new StructuredData;
+        $this->embedded = $embedded ?? new EmbeddedJson;
     }
 
     /**
@@ -206,12 +206,12 @@ class FieldExtractor
 
     public function xpathFor(string $html): DOMXPath
     {
-        $document = new DOMDocument();
+        $document = new DOMDocument;
 
         // Scraped markup is rarely valid; parse errors are expected and muted.
         $previous = libxml_use_internal_errors(true);
         $document->loadHTML(
-            '<?xml encoding="utf-8" ?>' . $html,
+            '<?xml encoding="utf-8" ?>'.$html,
             LIBXML_NOWARNING | LIBXML_NOERROR
         );
         libxml_clear_errors();

@@ -50,7 +50,7 @@ class SmokeRoutesTest extends TestCase
     {
         $provider = $this->provider();
 
-        $this->get('/profiles/' . $provider->profile->id)->assertOk();
+        $this->get('/profiles/'.$provider->profile->id)->assertOk();
     }
 
     public function test_member_can_reach_every_member_page(): void

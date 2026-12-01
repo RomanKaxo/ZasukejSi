@@ -20,7 +20,7 @@ class EditService extends EditRecord
     protected function mutateFormDataBeforeSave(array $data): array
     {
         $currentLocale = app()->getLocale();
-        
+
         // Handle translatable fields - preserve existing translations for other locales
         if (isset($data['name'])) {
             $existingTranslations = $this->record->getTranslations('name');

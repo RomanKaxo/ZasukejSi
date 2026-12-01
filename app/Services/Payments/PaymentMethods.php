@@ -4,6 +4,7 @@ namespace App\Services\Payments;
 
 use App\Models\PaymentMethod;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The methods this application knows how to take money with.
@@ -91,7 +92,7 @@ class PaymentMethods
             // zmizet — což je pravda v provozu a nepravda v testech, kde ji
             // jeden test zahodí a další v témže procesu si pak myslí, že tam
             // pořád je. Dotaz navíc je levnější než tahle třída chyb.
-            return \Illuminate\Support\Facades\Schema::hasTable('payment_methods');
+            return Schema::hasTable('payment_methods');
         } catch (\Throwable) {
             return false;
         }

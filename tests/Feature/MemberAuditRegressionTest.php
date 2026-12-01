@@ -12,11 +12,16 @@ use App\Models\ProfileReport;
 use App\Models\Rating;
 use App\Models\SubscriptionType;
 use App\Models\User;
+use Database\Seeders\CurrencySeeder;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Stripe\ApiRequestor;
+use Stripe\HttpClient\ClientInterface;
+use Stripe\HttpClient\CurlClient;
 use Tests\TestCase;
 
 class MemberAuditRegressionTest extends TestCase
@@ -26,8 +31,8 @@ class MemberAuditRegressionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(\Database\Seeders\CurrencySeeder::class);
-        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $this->seed(CurrencySeeder::class);
+        $this->seed(RoleSeeder::class);
     }
 
     private function member(): User
@@ -153,9 +158,9 @@ class MemberAuditRegressionTest extends TestCase
     public function test_disabled_stripe_with_retained_credentials_makes_no_gateway_request(): void
     {
         config(['services.stripe.secret' => null]);
-        $gateway = $this->createMock(\Stripe\HttpClient\ClientInterface::class);
+        $gateway = $this->createMock(ClientInterface::class);
         $gateway->expects($this->never())->method('request');
-        \Stripe\ApiRequestor::setHttpClient($gateway);
+        ApiRequestor::setHttpClient($gateway);
         try {
             PaymentMethod::create(['code' => 'stripe', 'is_enabled' => false, 'settings' => ['secret_key' => 'sk_test_DISABLED_AUDIT_ONLY']]);
             $plan = SubscriptionType::create(['name' => ['cs' => 'Audit plan'], 'slug' => 'disabled-gateway-audit', 'audience' => 'member', 'price' => 299, 'price_czk' => 299, 'duration_days' => 30, 'is_active' => true]);
@@ -164,7 +169,7 @@ class MemberAuditRegressionTest extends TestCase
                 ->assertRedirect('/account/member/membership')->assertSessionHas('error', __('front.membership.payments_unavailable'));
             $this->assertDatabaseCount('member_subscriptions', 0);
         } finally {
-            \Stripe\ApiRequestor::setHttpClient(\Stripe\HttpClient\CurlClient::instance());
+            ApiRequestor::setHttpClient(CurlClient::instance());
         }
     }
 

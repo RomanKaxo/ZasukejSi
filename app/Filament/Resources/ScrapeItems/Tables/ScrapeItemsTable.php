@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ScrapeItems\Tables;
 
 use App\Filament\Resources\ScrapeUnknownValues\ScrapeUnknownValueResource;
+use App\Models\Profile;
 use App\Models\ScrapeItem;
 use App\Services\Scraping\DuplicateFinder;
 use App\Services\Scraping\ScrapeItemImporter;
@@ -12,7 +13,6 @@ use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\ViewAction;
-use App\Models\Profile;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -43,7 +43,7 @@ class ScrapeItemsTable
                     ->searchable(query: fn ($query, $search) => $query->where('normalized', 'like', "%{$search}%"))
                     ->description(fn (ScrapeItem $record) => collect([
                         $record->value('city'),
-                        $record->value('age') ? $record->value('age') . ' let' : null,
+                        $record->value('age') ? $record->value('age').' let' : null,
                     ])->filter()->implode(' · ') ?: null)
                     ->weight('bold')
                     ->placeholder('—'),
@@ -87,7 +87,7 @@ class ScrapeItemsTable
                     ->state(function (ScrapeItem $record) {
                         $missing = app(UnknownValueCollector::class)->unknownServices($record);
 
-                        return $missing->isEmpty() ? '—' : $missing->count() . '×';
+                        return $missing->isEmpty() ? '—' : $missing->count().'×';
                     })
                     ->badge()
                     ->color(fn (ScrapeItem $record) => app(UnknownValueCollector::class)->isComplete($record) ? 'gray' : 'warning')
@@ -108,7 +108,7 @@ class ScrapeItemsTable
 
                 TextColumn::make('imported_profile_id')
                     ->label('Profil')
-                    ->formatStateUsing(fn ($state) => $state ? '#' . $state : '—')
+                    ->formatStateUsing(fn ($state) => $state ? '#'.$state : '—')
                     ->url(fn (ScrapeItem $record) => $record->imported_profile_id
                         ? route('filament.admin.resources.profiles.view', $record->imported_profile_id)
                         : null)
@@ -139,7 +139,7 @@ class ScrapeItemsTable
                     ->formatStateUsing(fn (ScrapeItem $record) => $record->attempts > 0 ? (string) $record->attempts : '—')
                     ->description(fn (ScrapeItem $record) => match (true) {
                         $record->attempts === 0 => null,
-                        $record->retry_after !== null => 'znovu ' . $record->retry_after->format('j. n. H:i'),
+                        $record->retry_after !== null => 'znovu '.$record->retry_after->format('j. n. H:i'),
                         default => 'automaticky už ne',
                     })
                     ->toggleable(),
@@ -256,8 +256,8 @@ class ScrapeItemsTable
                     ->modalDescription(function (ScrapeItem $record) {
                         $missing = app(UnknownValueCollector::class)->unknownServices($record);
 
-                        return 'Náš katalog nezná: ' . $missing->implode(', ')
-                            . '. Když položku schválíte teď, profil vznikne bez těchto služeb.';
+                        return 'Náš katalog nezná: '.$missing->implode(', ')
+                            .'. Když položku schválíte teď, profil vznikne bez těchto služeb.';
                     })
                     ->modalSubmitActionLabel('Schválit i tak')
                     ->action(fn (ScrapeItem $record) => $record->update(['status' => ScrapeItem::STATUS_APPROVED])),
@@ -407,7 +407,7 @@ class ScrapeItemsTable
                                 ->attachTo($record, $profile, (bool) ($data['with_images'] ?? true));
 
                             Notification::make()
-                                ->title('Připojeno k profilu #' . $profile->id)
+                                ->title('Připojeno k profilu #'.$profile->id)
                                 ->body('Nový profil nevznikl. Prázdná pole se doplnila, ostatní zůstala.')
                                 ->success()
                                 ->send();
@@ -431,8 +431,8 @@ class ScrapeItemsTable
                     // The warning belongs where the decision is made, not in a
                     // column the reviewer may have scrolled past.
                     ->modalDescription(fn (ScrapeItem $record) => $record->hasDuplicate()
-                        ? 'Pozor: vypadá jako už existující — ' . $record->duplicateLabel()
-                            . '. Import vytvoří druhý profil. Vznikne nepublikovaný profil ve stavu ke schválení.'
+                        ? 'Pozor: vypadá jako už existující — '.$record->duplicateLabel()
+                            .'. Import vytvoří druhý profil. Vznikne nepublikovaný profil ve stavu ke schválení.'
                         : 'Vznikne nepublikovaný profil ve stavu ke schválení. Na web se nedostane, dokud ho nepublikujete.')
                     ->action(function (ScrapeItem $record, array $data) {
                         try {
@@ -511,7 +511,7 @@ class ScrapeItemsTable
                                 ->title("Vytvořeno profilů: {$created}")
                                 ->body(trim(
                                     ($failed > 0 ? "Selhalo: {$failed}. " : '')
-                                    . ($skipped > 0 ? "Přeskočeno neschválených: {$skipped}." : '')
+                                    .($skipped > 0 ? "Přeskočeno neschválených: {$skipped}." : '')
                                 ) ?: 'Vše proběhlo bez chyby.')
                                 ->color($failed > 0 ? 'warning' : 'success')
                                 ->send();
@@ -569,7 +569,7 @@ class ScrapeItemsTable
                             }
 
                             Notification::make()
-                                ->title('Vráceno ke kontrole: ' . $reset->count())
+                                ->title('Vráceno ke kontrole: '.$reset->count())
                                 ->success()
                                 ->send();
                         }),
@@ -590,7 +590,7 @@ class ScrapeItemsTable
                             }
 
                             Notification::make()
-                                ->title('Zařazeno k dalšímu běhu: ' . $queued->count())
+                                ->title('Zařazeno k dalšímu běhu: '.$queued->count())
                                 ->body('Spusťte běh zdroje, nebo počkejte na naplánovaný.')
                                 ->success()
                                 ->send();

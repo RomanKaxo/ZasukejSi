@@ -2,12 +2,15 @@
 
 namespace App\Filament\Resources\Subscriptions;
 
+use App\Filament\Resources\Profiles\ProfileResource;
 use App\Filament\Resources\Subscriptions\Pages\CreateSubscription;
 use App\Filament\Resources\Subscriptions\Pages\EditSubscription;
 use App\Filament\Resources\Subscriptions\Pages\ListSubscriptions;
 use App\Filament\Resources\Subscriptions\Pages\ViewSubscription;
+use App\Filament\Resources\Subscriptions\Widgets\SubscriptionStatsWidget;
 use App\Models\Profile;
 use App\Models\Subscription;
+use App\Models\SubscriptionLog;
 use App\Models\SubscriptionType;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -225,7 +228,7 @@ class SubscriptionResource extends Resource
                         true: fn (Builder $query) => $query->expiring(7),
                         false: fn (Builder $query) => $query->where(function ($q) {
                             $q->where('ends_at', '>', now()->addDays(7))
-                              ->orWhere('status', '!=', 'active');
+                                ->orWhere('status', '!=', 'active');
                         }),
                     ),
 
@@ -349,7 +352,7 @@ class SubscriptionResource extends Resource
                             ->schema([
                                 TextEntry::make('profile.display_name')
                                     ->label(__('subscriptions.form.profile'))
-                                    ->url(fn (Subscription $record): string => \App\Filament\Resources\Profiles\ProfileResource::getUrl('edit', ['record' => $record->profile_id]))
+                                    ->url(fn (Subscription $record): string => ProfileResource::getUrl('edit', ['record' => $record->profile_id]))
                                     ->color('primary'),
 
                                 TextEntry::make('subscriptionType.name')
@@ -396,7 +399,7 @@ class SubscriptionResource extends Resource
                                 TextEntry::make('action')
                                     ->label(__('subscriptions.log.action'))
                                     ->badge()
-                                    ->formatStateUsing(fn (string $state) => \App\Models\SubscriptionLog::actions()[$state] ?? $state)
+                                    ->formatStateUsing(fn (string $state) => SubscriptionLog::actions()[$state] ?? $state)
                                     ->color(fn ($record) => $record->action_color),
 
                                 TextEntry::make('user.name')
@@ -437,7 +440,7 @@ class SubscriptionResource extends Resource
     public static function getWidgets(): array
     {
         return [
-            \App\Filament\Resources\Subscriptions\Widgets\SubscriptionStatsWidget::class,
+            SubscriptionStatsWidget::class,
         ];
     }
 }

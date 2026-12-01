@@ -4,6 +4,8 @@ namespace App\Filament\Resources\ScrapeUnknownValues\Tables;
 
 use App\Models\ScrapeItem;
 use App\Models\ScrapeUnknownValue;
+use App\Services\Scraping\Catalogues\CatalogueRegistry;
+use App\Services\Scraping\ScrapeItemImporter;
 use App\Services\Scraping\UnknownValueCollector;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -106,7 +108,7 @@ class ScrapeUnknownValuesTable
                     // becomes a permanent catalogue entry.
                     ->form(fn (ScrapeUnknownValue $record) => [
                         TextInput::make('name')
-                            ->label('Název v číselníku „' . (ScrapeUnknownValue::fieldOptions()[$record->field] ?? $record->field) . '"')
+                            ->label('Název v číselníku „'.(ScrapeUnknownValue::fieldOptions()[$record->field] ?? $record->field).'"')
                             ->helperText('Můžete ho přepsat. Shodný název se nezaloží podruhé.')
                             ->required()
                             ->maxLength(120),
@@ -187,7 +189,7 @@ class ScrapeUnknownValuesTable
     /** Whether this value's field has a list that can actually grow. */
     private static function canExtend(ScrapeUnknownValue $record): bool
     {
-        $catalogue = app(\App\Services\Scraping\Catalogues\CatalogueRegistry::class)->for($record->field);
+        $catalogue = app(CatalogueRegistry::class)->for($record->field);
 
         return $catalogue?->canCreate() ?? false;
     }
@@ -201,7 +203,7 @@ class ScrapeUnknownValuesTable
     private static function releaseBlockedItems(): int
     {
         $collector = app(UnknownValueCollector::class);
-        $importer = app(\App\Services\Scraping\ScrapeItemImporter::class);
+        $importer = app(ScrapeItemImporter::class);
         $released = 0;
 
         foreach ($collector->unblockedItems() as $item) {

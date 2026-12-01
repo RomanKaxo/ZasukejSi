@@ -72,7 +72,7 @@ class ScrapeItemRevision extends Model
 
         if ($fields !== []) {
             $shown = array_slice($fields, 0, 3);
-            $parts[] = implode(', ', $shown) . (count($fields) > 3 ? ' a další' : '');
+            $parts[] = implode(', ', $shown).(count($fields) > 3 ? ' a další' : '');
         }
 
         $added = count($this->images_added ?? []);
@@ -106,11 +106,11 @@ class ScrapeItemRevision extends Model
                 array_slice($value, 0, 6),
             );
 
-            return implode(' · ', $flat) . (count($value) > 6 ? ' …' : '');
+            return implode(' · ', $flat).(count($value) > 6 ? ' …' : '');
         }
 
         $text = (string) $value;
 
-        return mb_strlen($text) > 200 ? mb_substr($text, 0, 200) . '…' : $text;
+        return mb_strlen($text) > 200 ? mb_substr($text, 0, 200).'…' : $text;
     }
 }

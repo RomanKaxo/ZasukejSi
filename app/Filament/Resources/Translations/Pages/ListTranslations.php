@@ -7,6 +7,7 @@ use App\Models\Translation;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Illuminate\Support\Facades\Artisan;
 
 class ListTranslations extends ListRecords
 {
@@ -24,11 +25,11 @@ class ListTranslations extends ListRecords
                 ->requiresConfirmation()
                 ->modalDescription(__('translations.actions.import_description'))
                 ->action(function () {
-                    \Illuminate\Support\Facades\Artisan::call('translations:import');
+                    Artisan::call('translations:import');
 
                     Notification::make()
                         ->title(__('translations.actions.import_done'))
-                        ->body(trim(\Illuminate\Support\Facades\Artisan::output()))
+                        ->body(trim(Artisan::output()))
                         ->success()
                         ->send();
                 }),

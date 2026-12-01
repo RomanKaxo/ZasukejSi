@@ -4,8 +4,10 @@ namespace App\Console\Commands;
 
 use App\Models\ScrapeItem;
 use App\Models\ScrapeUnknownValue;
+use App\Services\Scraping\ScrapeItemImporter;
 use App\Services\Scraping\UnknownValueCollector;
 use Illuminate\Console\Command;
+use Illuminate\Support\Collection;
 
 /**
  * Fills the "to be added" queue from items that are already staged.
@@ -84,7 +86,7 @@ class ScrapeUnknownValuesCommand extends Command
      */
     private function releaseBlocked(UnknownValueCollector $collector): void
     {
-        $importer = app(\App\Services\Scraping\ScrapeItemImporter::class);
+        $importer = app(ScrapeItemImporter::class);
         $approved = 0;
 
         foreach ($collector->unblockedItems() as $item) {
@@ -108,11 +110,11 @@ class ScrapeUnknownValuesCommand extends Command
     /**
      * Hand already-imported profiles what the importer could not store before.
      *
-     * @param  \Illuminate\Support\Collection<int, ScrapeItem>  $items
+     * @param  Collection<int, ScrapeItem>  $items
      */
     private function resyncOnly($items): int
     {
-        $importer = app(\App\Services\Scraping\ScrapeItemImporter::class);
+        $importer = app(ScrapeItemImporter::class);
         $touched = 0;
 
         foreach ($items->where('status', ScrapeItem::STATUS_IMPORTED) as $item) {
@@ -127,16 +129,16 @@ class ScrapeUnknownValuesCommand extends Command
         return self::SUCCESS;
     }
 
-    /** @param  \Illuminate\Support\Collection<int, ScrapeItem>  $items */
+    /** @param  Collection<int, ScrapeItem>  $items */
     private function listOnly($items, UnknownValueCollector $collector): int
     {
-        $labels = \App\Models\ScrapeUnknownValue::fieldOptions();
+        $labels = ScrapeUnknownValue::fieldOptions();
         $counts = [];
 
         foreach ($items as $item) {
             foreach ($collector->unknownValues($item) as $field => $values) {
                 foreach ($values as $value) {
-                    $key = $field . '|' . ScrapeUnknownValue::normalize($value);
+                    $key = $field.'|'.ScrapeUnknownValue::normalize($value);
                     $counts[$key] ??= ['field' => $field, 'value' => $value, 'count' => 0];
                     $counts[$key]['count']++;
                 }

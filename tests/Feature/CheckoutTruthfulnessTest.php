@@ -7,6 +7,8 @@ use App\Models\Profile;
 use App\Models\Subscription;
 use App\Models\SubscriptionType;
 use App\Models\User;
+use Database\Seeders\CurrencySeeder;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
@@ -20,8 +22,8 @@ class CheckoutTruthfulnessTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(\Database\Seeders\CurrencySeeder::class);
-        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $this->seed(CurrencySeeder::class);
+        $this->seed(RoleSeeder::class);
         config(['services.stripe.secret' => null]);
     }
 

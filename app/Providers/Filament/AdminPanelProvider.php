@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Middleware\EnsureUserIsAdmin;
+use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -10,6 +12,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -86,7 +89,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-                \App\Http\Middleware\EnsureUserIsAdmin::class,
+                EnsureUserIsAdmin::class,
             ])
             // Photo thumbnails four to five across instead of stacked one per
             // row, which made the profile form scroll for a screen and a half.
@@ -95,11 +98,11 @@ class AdminPanelProvider extends PanelProvider
             // tříd stránek — obsah se bere podle adresy, takže nová sekce
             // dostane legendu přidáním záznamu do App\Support\AdminGuides.
             ->renderHook(
-                \Filament\View\PanelsRenderHook::CONTENT_START,
+                PanelsRenderHook::CONTENT_START,
                 fn (): string => view('filament.section-guide')->render(),
             )
             ->renderHook(
-                \Filament\View\PanelsRenderHook::HEAD_END,
+                PanelsRenderHook::HEAD_END,
                 fn (): string => <<<'HTML'
                     <style>
                         /* Legenda k sekci. Vlastní CSS, protože panel nemá
@@ -230,7 +233,7 @@ class AdminPanelProvider extends PanelProvider
                     HTML,
             )
             ->plugins([
-                \BezhanSalleh\FilamentShield\FilamentShieldPlugin::make(),
+                FilamentShieldPlugin::make(),
             ]);
     }
 }

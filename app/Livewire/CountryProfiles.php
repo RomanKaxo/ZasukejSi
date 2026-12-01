@@ -4,33 +4,42 @@ namespace App\Livewire;
 
 use App\Models\Profile;
 use App\Services\CountryStatsService;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Illuminate\Support\Facades\DB;
 
 class CountryProfiles extends Component
 {
     use WithPagination;
 
     public $selectedCountryCode = null;
+
     public $selectedRegion = null;
+
     public $expandedCountries = [];
+
     public $perPage = 20;
-    
+
     // Search parameter from redirect
     public $region = '';
-    
+
     // Quick filter properties (matching ProfileList)
     public $ageGroup = ''; // '18-25', '26-30', '31-35', '36-40', '40-50', '50+'
+
     public $sortRecommendation = ''; // '', 'desc' (best first), 'asc' (worst first)
+
     public $hasVerifiedPhoto = false;
+
     public $hasVideo = false;
+
     public $isPornActress = false;
+
     public $sortNew = ''; // '', 'desc' (newest first), 'asc' (oldest first)
+
     public $hasRating = false; // profiles with rating/reviews
 
     protected $paginationTheme = 'bootstrap';
-    
+
     protected $queryString = [
         'region' => ['except' => ''],
         'selectedCountryCode' => ['except' => null, 'as' => 'country_code'],
@@ -57,7 +66,7 @@ class CountryProfiles extends Component
         $this->isPornActress = request()->boolean('actress');
         $this->sortNew = request('new', '');
         $this->hasRating = request()->boolean('rated');
-        
+
         if ($this->region) {
             $this->autoSelectRegionFromSearch($this->region);
             $this->selectedRegion ??= $this->region;
@@ -67,7 +76,7 @@ class CountryProfiles extends Component
             $this->expandedCountries = [$this->selectedCountryCode];
         }
     }
-    
+
     /**
      * Auto-select country and region when coming from search.
      */
@@ -90,7 +99,7 @@ class CountryProfiles extends Component
             ->select('profiles.country_code', 'cities.admin_name')
             ->first();
 
-        if (!$match) {
+        if (! $match) {
             $match = DB::table('profiles')
                 ->join('cities', function ($join) {
                     $join->on('cities.country_code', '=', 'profiles.country_code')
@@ -98,11 +107,11 @@ class CountryProfiles extends Component
                 })
                 ->where('profiles.status', 'approved')
                 ->where('profiles.is_public', true)
-                  ->whereNotNull('profiles.verified_at')
-                  ->whereNull('profiles.deleted_at')
-                  ->whereNotNull('profiles.country_code')
-                  ->when($this->selectedCountryCode, fn ($query) => $query->where('profiles.country_code', $this->selectedCountryCode))
-                ->whereRaw('LOWER(cities.admin_name) LIKE ?', ['%' . mb_strtolower($searchRegion) . '%'])
+                ->whereNotNull('profiles.verified_at')
+                ->whereNull('profiles.deleted_at')
+                ->whereNotNull('profiles.country_code')
+                ->when($this->selectedCountryCode, fn ($query) => $query->where('profiles.country_code', $this->selectedCountryCode))
+                ->whereRaw('LOWER(cities.admin_name) LIKE ?', ['%'.mb_strtolower($searchRegion).'%'])
                 ->select('profiles.country_code', 'cities.admin_name')
                 ->first();
         }
@@ -114,7 +123,6 @@ class CountryProfiles extends Component
         }
     }
 
-
     public function selectCountry($countryCode = null)
     {
         $this->selectedCountryCode = $countryCode;
@@ -123,7 +131,6 @@ class CountryProfiles extends Component
         $this->resetPage();
     }
 
-
     public function selectRegion($countryCode, $region = null)
     {
         $this->selectedCountryCode = $countryCode;
@@ -131,7 +138,7 @@ class CountryProfiles extends Component
         $this->region = $region ?? '';
         $this->resetPage();
     }
-    
+
     /**
      * Clear the selected location (country and region).
      */
@@ -143,7 +150,6 @@ class CountryProfiles extends Component
         $this->expandedCountries = [];
         $this->resetPage();
     }
-
 
     public function toggleCountryExpansion($countryCode)
     {
@@ -159,7 +165,7 @@ class CountryProfiles extends Component
     {
         $this->perPage += 20;
     }
-    
+
     /**
      * Reset all filters
      */
@@ -196,19 +202,19 @@ class CountryProfiles extends Component
 
     public function toggleVerifiedPhoto()
     {
-        $this->hasVerifiedPhoto = !$this->hasVerifiedPhoto;
+        $this->hasVerifiedPhoto = ! $this->hasVerifiedPhoto;
         $this->resetPage();
     }
 
     public function toggleVideo()
     {
-        $this->hasVideo = !$this->hasVideo;
+        $this->hasVideo = ! $this->hasVideo;
         $this->resetPage();
     }
 
     public function togglePornActress()
     {
-        $this->isPornActress = !$this->isPornActress;
+        $this->isPornActress = ! $this->isPornActress;
         $this->resetPage();
     }
 
@@ -227,23 +233,38 @@ class CountryProfiles extends Component
 
     public function toggleRating()
     {
-        $this->hasRating = !$this->hasRating;
+        $this->hasRating = ! $this->hasRating;
         $this->resetPage();
     }
-    
+
     /**
      * Get active filters count for UI
      */
     public function activeFiltersCount()
     {
         $count = 0;
-        if ($this->ageGroup) $count++;
-        if ($this->sortRecommendation) $count++;
-        if ($this->hasVerifiedPhoto) $count++;
-        if ($this->hasVideo) $count++;
-        if ($this->isPornActress) $count++;
-        if ($this->sortNew) $count++;
-        if ($this->hasRating) $count++;
+        if ($this->ageGroup) {
+            $count++;
+        }
+        if ($this->sortRecommendation) {
+            $count++;
+        }
+        if ($this->hasVerifiedPhoto) {
+            $count++;
+        }
+        if ($this->hasVideo) {
+            $count++;
+        }
+        if ($this->isPornActress) {
+            $count++;
+        }
+        if ($this->sortNew) {
+            $count++;
+        }
+        if ($this->hasRating) {
+            $count++;
+        }
+
         return $count;
     }
 
@@ -296,7 +317,7 @@ class CountryProfiles extends Component
         if ($this->selectedRegion) {
             $this->applyRegionFilter($query, $this->selectedRegion);
         }
-        
+
         // Apply quick filters (matching ProfileList logic)
         if ($this->ageGroup) {
             $this->applyAgeGroupFilter($query, $this->ageGroup);
@@ -305,9 +326,9 @@ class CountryProfiles extends Component
         if ($this->sortRecommendation) {
             // Sort by: 1) VIP status, 2) average rating, 3) newest
             $sortDirection = $this->sortRecommendation === 'desc' ? 'desc' : 'asc';
-            
+
             $query->orderBy('is_vip', $sortDirection)
-                  ->orderBy('ratings_avg_percentage', $sortDirection);
+                ->orderBy('ratings_avg_percentage', $sortDirection);
         }
 
         if ($this->hasVerifiedPhoto) {
@@ -316,9 +337,9 @@ class CountryProfiles extends Component
 
         if ($this->hasVideo) {
             // New uploads use profile-video; older imports may mix videos and photos.
-            $query->whereHas('media', function($q) {
+            $query->whereHas('media', function ($q) {
                 $q->whereIn('collection_name', ['profile-video', 'profile-images'])
-                  ->where('mime_type', 'like', 'video/%');
+                    ->where('mime_type', 'like', 'video/%');
             });
         }
 
@@ -329,7 +350,7 @@ class CountryProfiles extends Component
         if ($this->hasRating) {
             // Filter profiles that have at least one rating and order by most rated (rating count)
             $query->whereHas('ratings')
-                  ->orderBy('ratings_count', 'desc');
+                ->orderBy('ratings_count', 'desc');
         }
 
         $query->orderBy('created_at', $this->sortNew === 'asc' ? 'asc' : 'desc')
@@ -362,9 +383,9 @@ class CountryProfiles extends Component
             return '0';
         }
 
-        return '1-' . $normalizedRegion;
+        return '1-'.$normalizedRegion;
     }
-    
+
     /**
      * Apply age group filter logic (matching ProfileList)
      */
@@ -392,10 +413,9 @@ class CountryProfiles extends Component
         }
     }
 
-
     public function getSelectedCountryProperty()
     {
-        if (!$this->selectedCountryCode) {
+        if (! $this->selectedCountryCode) {
             return null;
         }
 
@@ -409,6 +429,7 @@ class CountryProfiles extends Component
         }
 
         $codes = include base_path('lang/en/codes.php');
+
         return (object) [
             'country_code' => $this->selectedCountryCode,
             'country_name' => $codes[strtolower($this->selectedCountryCode)] ?? $this->selectedCountryCode,
