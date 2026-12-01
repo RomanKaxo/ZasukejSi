@@ -18,6 +18,7 @@ class PaymentMethod extends Model
     use HasTranslations;
 
     public const CODE_STRIPE = 'stripe';
+
     public const CODE_BANK_TRANSFER = 'bank_transfer';
 
     public array $translatable = ['instructions'];
@@ -35,7 +36,8 @@ class PaymentMethod extends Model
         return [
             'is_enabled' => 'boolean',
             'sort_order' => 'integer',
-            'settings' => 'array',
+            // Klíče Stripe a údaje účtu šifrovaně (APP_KEY), audit 1. 12. 2026, Z2.
+            'settings' => 'encrypted:array',
         ];
     }
 
