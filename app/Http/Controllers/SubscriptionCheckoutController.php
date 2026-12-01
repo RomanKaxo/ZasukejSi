@@ -7,7 +7,6 @@ use App\Models\SubscriptionType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Stripe\StripeClient;
 use Stripe\Webhook;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -69,6 +68,11 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
 
         abort_unless($profile, 403, __('front.subscription.no_profile'));
 
+        // Jen aktivní tarif pro poskytovatelky (audit 1. 12. 2026, M3) –
+        // stejná pravidla jako u členství.
+        abort_if($subscriptionType->isForMembers(), 404);
+        abort_unless($subscriptionType->is_active, 404);
+
         // Bankovní převod: objednávka vznikne, peníze dorazí za pár dní.
         // Aktivace až po potvrzení v administraci — jinak by web vydával
         // placený produkt na to, že někdo klikl na tlačítko.
@@ -118,7 +122,7 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
                     ],
                 ],
             ]],
-            'success_url' => route('account.subscription.success') . '?session_id={CHECKOUT_SESSION_ID}',
+            'success_url' => route('account.subscription.success').'?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url' => route('account.subscription.cancel'),
             'metadata' => [
                 'profile_id' => $profile->id,
@@ -235,12 +239,25 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
     public function webhook(Request $request)
     {
         $payload = $request->getContent();
-        $signature = $request->header('Stripe-Signature');
+        $signature = (string) $request->header('Stripe-Signature', '');
         $webhookSecret = \App\Services\Payments\StripeGateway::webhookSecret();
 
+        // Bez podpisového klíče nelze ověřit, že oznámení poslal Stripe.
+        // Dřív se ověřovalo „prázdným" klíčem a podvržené „zaplaceno" mohlo
+        // projít (audit 1. 12. 2026, K1). Odmítnout a nahlásit provozovateli.
+        if (blank($webhookSecret)) {
+            Log::critical('Stripe webhook received but no webhook secret is configured; request refused');
+
+            return response('Webhook not configured', Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+
+        if ($signature === '') {
+            return response('Missing signature', Response::HTTP_BAD_REQUEST);
+        }
+
         try {
-            $event = Webhook::constructEvent($payload, $signature, $webhookSecret);
-        } catch (\Exception $e) {
+            $event = Webhook::constructEvent($payload, $signature, (string) $webhookSecret);
+        } catch (\Throwable $e) {
             Log::warning('Stripe webhook signature verification failed', ['error' => $e->getMessage()]);
 
             return response('Invalid signature', Response::HTTP_BAD_REQUEST);
@@ -255,14 +272,14 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
             if (! empty($session->metadata->member_user_id)) {
                 MembershipCheckoutController::activateFromSession($session);
             } else {
-                $this->activateSubscription($session);
+                self::activateSubscription($session);
             }
         }
 
         return response('OK', Response::HTTP_OK);
     }
 
-    private function activateSubscription(object $session): void
+    public static function activateSubscription(object $session): void
     {
         $profileId = $session->metadata->profile_id ?? null;
         $subscriptionTypeId = $session->metadata->subscription_type_id ?? null;
@@ -273,34 +290,44 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
             return;
         }
 
-        $alreadyProcessed = Subscription::query()
-            ->where('metadata->stripe_session_id', $session->id)
-            ->exists();
-
-        if ($alreadyProcessed) {
-            return;
-        }
-
         $subscriptionType = SubscriptionType::find($subscriptionTypeId);
 
-        if (! $subscriptionType) {
+        if (! $subscriptionType || $subscriptionType->isForMembers()) {
+            Log::warning('Stripe checkout session referenced a non-profile plan', [
+                'session_id' => $session->id,
+                'subscription_type_id' => $subscriptionTypeId,
+            ]);
+
             return;
         }
 
-        Subscription::create([
-            'profile_id' => $profileId,
-            'subscription_type_id' => $subscriptionType->id,
-            'starts_at' => now(),
-            'ends_at' => now()->addDays($subscriptionType->duration_days),
-            'status' => Subscription::STATUS_ACTIVE,
-            'auto_renew' => false,
-            'metadata' => [
-                'stripe_session_id' => $session->id,
-                'stripe_payment_intent' => $session->payment_intent ?? null,
-                'amount_total' => $session->amount_total ?? null,
-                'currency' => $session->currency ?? null,
-            ],
-        ]);
+        $guard = \App\Services\Payments\StripeSessionGuard::class;
+
+        if (! $guard::isPaidInFull($session, $subscriptionType, $guard::PRODUCT_PROFILE)) {
+            return;
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($session, $profileId, $subscriptionType, $guard) {
+            // Stripe opakuje webhooky; unikátní index rozhodne i o souběhu.
+            if (! $guard::claim((string) $session->id, $guard::PRODUCT_PROFILE)) {
+                return;
+            }
+
+            Subscription::create([
+                'profile_id' => $profileId,
+                'subscription_type_id' => $subscriptionType->id,
+                'starts_at' => now(),
+                'ends_at' => now()->addDays($subscriptionType->duration_days),
+                'status' => Subscription::STATUS_ACTIVE,
+                'auto_renew' => false,
+                'metadata' => [
+                    'stripe_session_id' => $session->id,
+                    'stripe_payment_intent' => $session->payment_intent ?? null,
+                    'amount_total' => $session->amount_total ?? null,
+                    'currency' => $session->currency ?? null,
+                ],
+            ]);
+        });
     }
 
     /**

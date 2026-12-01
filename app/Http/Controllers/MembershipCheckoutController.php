@@ -11,7 +11,6 @@ use App\Support\OfflineCheckout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Stripe\StripeClient;
 
 /**
  * Stripe checkout for the member Premium membership.
@@ -168,27 +167,27 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
 
         try {
             $session = $stripe->checkout->sessions->create([
-            'mode' => 'payment',
-            'payment_method_types' => ['card'],
-            'customer_email' => $user->email,
-            'line_items' => [[
-                'quantity' => 1,
-                'price_data' => [
-                    'currency' => strtolower($currency),
-                    'unit_amount' => StripeGateway::amountInMinorUnits($amount, $currency),
-                    'product_data' => [
-                        'name' => $subscriptionType->getTranslation('name', app()->getLocale()),
+                'mode' => 'payment',
+                'payment_method_types' => ['card'],
+                'customer_email' => $user->email,
+                'line_items' => [[
+                    'quantity' => 1,
+                    'price_data' => [
+                        'currency' => strtolower($currency),
+                        'unit_amount' => StripeGateway::amountInMinorUnits($amount, $currency),
+                        'product_data' => [
+                            'name' => $subscriptionType->getTranslation('name', app()->getLocale()),
+                        ],
                     ],
+                ]],
+                'success_url' => route('account.member.membership.success').'?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => route('account.member.membership.cancel'),
+                // `member_user_id` is what tells the shared webhook this is a
+                // membership rather than a profile VIP tier.
+                'metadata' => [
+                    'member_user_id' => $user->id,
+                    'subscription_type_id' => $subscriptionType->id,
                 ],
-            ]],
-            'success_url' => route('account.member.membership.success') . '?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url' => route('account.member.membership.cancel'),
-            // `member_user_id` is what tells the shared webhook this is a
-            // membership rather than a profile VIP tier.
-            'metadata' => [
-                'member_user_id' => $user->id,
-                'subscription_type_id' => $subscriptionType->id,
-            ],
             ]);
         } catch (\Throwable $e) {
             // A refused or misconfigured gateway is reported, not rendered as
@@ -333,15 +332,6 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
             return;
         }
 
-        // Stripe retries webhooks; the session id keeps this idempotent.
-        $alreadyProcessed = MemberSubscription::query()
-            ->where('metadata->stripe_session_id', $session->id)
-            ->exists();
-
-        if ($alreadyProcessed) {
-            return;
-        }
-
         $type = SubscriptionType::find($typeId);
 
         if (! $type || ! $type->isForMembers()) {
@@ -353,6 +343,13 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
             return;
         }
 
+        $guard = \App\Services\Payments\StripeSessionGuard::class;
+
+        // Zaplaceno a v plné výši (audit 1. 12. 2026, K1).
+        if (! $guard::isPaidInFull($session, $type, $guard::PRODUCT_MEMBERSHIP)) {
+            return;
+        }
+
         $metadata = [
             'stripe_session_id' => $session->id,
             'stripe_payment_intent' => $session->payment_intent ?? null,
@@ -360,23 +357,31 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
             'currency' => $session->currency ?? null,
         ];
 
-        $existing = MemberSubscription::forUser($userId)->active()->latest('ends_at')->first();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($session, $userId, $type, $metadata, $guard) {
+            // Stripe retries webhooks; the unique session row keeps this
+            // idempotent even when two deliveries race (audit M3).
+            if (! $guard::claim((string) $session->id, $guard::PRODUCT_MEMBERSHIP)) {
+                return;
+            }
 
-        if ($existing) {
-            $existing->renew($type->duration_days);
-            $existing->update(['metadata' => $metadata]);
+            $existing = MemberSubscription::forUser($userId)->active()->latest('ends_at')->first();
 
-            return;
-        }
+            if ($existing) {
+                $existing->renew($type->duration_days);
+                $existing->update(['metadata' => $metadata]);
 
-        MemberSubscription::create([
-            'user_id' => $userId,
-            'subscription_type_id' => $type->id,
-            'starts_at' => now(),
-            'ends_at' => now()->addDays($type->duration_days),
-            'status' => MemberSubscription::STATUS_ACTIVE,
-            'auto_renew' => false,
-            'metadata' => $metadata,
-        ]);
+                return;
+            }
+
+            MemberSubscription::create([
+                'user_id' => $userId,
+                'subscription_type_id' => $type->id,
+                'starts_at' => now(),
+                'ends_at' => now()->addDays($type->duration_days),
+                'status' => MemberSubscription::STATUS_ACTIVE,
+                'auto_renew' => false,
+                'metadata' => $metadata,
+            ]);
+        });
     }
 }

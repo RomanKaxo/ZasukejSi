@@ -78,6 +78,17 @@ class ManagePaymentMethods extends Page
             return;
         }
 
+        // Audit 1. 12. 2026 (K2): bez klíčů se už nic nerozdává zdarma –
+        // proto to musí být v administraci vidět hned.
+        if ($problem = \App\Support\OfflineCheckout::adminProblem()) {
+            Notification::make()
+                ->title('Platby kartou nejsou připravené')
+                ->body($problem)
+                ->danger()
+                ->persistent()
+                ->send();
+        }
+
         $stripe = PaymentMethods::find(PaymentMethod::CODE_STRIPE);
         $bank = PaymentMethods::find(PaymentMethod::CODE_BANK_TRANSFER);
 

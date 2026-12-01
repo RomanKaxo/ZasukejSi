@@ -151,7 +151,7 @@ class ManageSettings extends Page
                     ]),
 
                 Section::make('Platby')
-                    ->description('Když není nastavená platební brána, objednávku lze dokončit i bez platby — jinak by tarify nešlo koupit vůbec. Takto vzniklé předplatné je označené jako ručně přidělené.')
+                    ->description('Jen pro testovací prostředí: když není nastavená platební brána, objednávku lze dokončit i bez platby. Takto vzniklé předplatné je označené jako ručně přidělené. V produkčním prostředí se tato volba nikdy neuplatní.')
                     ->schema([
                         Toggle::make('offline_checkout')
                             ->label('Dokončit objednávku i bez platební brány')

@@ -41,6 +41,9 @@ class MembershipCheckoutTest extends TestCase
     public function test_checkout_without_stripe_keys_completes_without_payment(): void
     {
         config(['services.stripe.secret' => null]);
+        // Offline checkout is off by default since the 1. 12. 2026 audit (K2);
+        // a test environment switches it on explicitly.
+        \App\Models\Setting::set(\App\Support\OfflineCheckout::KEY, '1');
 
         $plan = $this->plan();
         $member = $this->member();
@@ -80,6 +83,7 @@ class MembershipCheckoutTest extends TestCase
     public function test_buying_again_without_a_gateway_extends_the_membership(): void
     {
         config(['services.stripe.secret' => null]);
+        \App\Models\Setting::set(\App\Support\OfflineCheckout::KEY, '1');
 
         $plan = $this->plan();
         $member = $this->member();

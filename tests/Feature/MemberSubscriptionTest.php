@@ -156,6 +156,7 @@ class MemberSubscriptionTest extends TestCase
 
         MembershipCheckoutController::activateFromSession((object) [
             'id' => 'cs_test_1',
+            'payment_status' => 'paid',
             'payment_intent' => 'pi_1',
             'amount_total' => 29900,
             'currency' => 'czk',
@@ -182,6 +183,7 @@ class MemberSubscriptionTest extends TestCase
 
         $session = (object) [
             'id' => 'cs_dup',
+            'payment_status' => 'paid',
             'payment_intent' => 'pi_dup',
             'amount_total' => 29900,
             'currency' => 'czk',
@@ -216,6 +218,7 @@ class MemberSubscriptionTest extends TestCase
 
         MembershipCheckoutController::activateFromSession((object) [
             'id' => 'cs_renew',
+            'payment_status' => 'paid',
             'payment_intent' => 'pi_renew',
             'amount_total' => 29900,
             'currency' => 'czk',
@@ -240,6 +243,7 @@ class MemberSubscriptionTest extends TestCase
 
         MembershipCheckoutController::activateFromSession((object) [
             'id' => 'cs_wrong',
+            'payment_status' => 'paid',
             'payment_intent' => 'pi_wrong',
             'amount_total' => 100000,
             'currency' => 'czk',
