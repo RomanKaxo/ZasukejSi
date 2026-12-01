@@ -362,7 +362,7 @@
                                 @error('password_confirmation')<p class="form-error">{{ $message }}</p>@enderror
                             </div>
                             <div class="consent-text">
-                                {{ __('auth.register.terms') }}
+                                <x-legal-text key="registration_consent" />
                             </div>
                             <div class="pt-2">
                                 <button type="submit" wire:loading.attr="disabled" wire:target="register" class="modal-btn-primary">
@@ -428,7 +428,7 @@
                                 @error('password_confirmation')<p class="form-error">{{ $message }}</p>@enderror
                             </div>
                             <div class="consent-text">
-                                {{ __('auth.register.terms') }}
+                                <x-legal-text key="registration_consent" />
                             </div>
                             <div class="pt-2">
                                 <button type="submit" wire:loading.attr="disabled" wire:target="register" class="modal-btn-primary">
@@ -517,7 +517,7 @@
 
                     <!-- Terms -->
                     <div class="consent-text">
-                        {{ __('auth.register.terms') }}
+                        <x-legal-text key="registration_consent" />
                     </div>
 
                     <!-- Submit Button -->

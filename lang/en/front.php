@@ -162,7 +162,7 @@ return [
             'vip_description' => 'Upgrade to VIP and get more visibility and features.',
             'vip_button' => 'Activate VIP',
             'premium_title' => 'Try Premium',
-            'premium_description' => 'Special terms arranged before state payment',
+            'premium_description' => 'Unlocks the girls\' ratings and other membership benefits.',
             'premium_button' => 'Start PREMIUM',
         ],
         'member' => [
@@ -499,7 +499,6 @@ return [
                 'choose_file' => 'Choose file',
                 'no_file' => 'No file chosen',
                 'uploading' => 'Uploading...',
-                'consent' => 'By continuing you agree that the information you provide may be used to review this report.',
                 'submit' => 'Submit',
                 'submitting' => 'Submitting...',
                 'success_title' => 'Report submitted successfully, thank you',
@@ -785,13 +784,12 @@ return [
             'upload_first_desc' => 'You need to upload at least one photo to activate verification.',
             // Verification
             'verify_title' => 'Consider photo verification...',
-            'verify_desc' => 'Verified profiles get 60% more visibility and trust from potential clients.',
+            'verify_desc' => 'Verified profiles get more visibility and trust from potential clients.',
             'verify_button' => 'Verify my photos',
             'verify_modal_title' => 'Verify your photo',
-            'verify_modal_desc_1' => 'Oprávněné aniž i odstoupil o snadno osoby',
+            'verify_modal_desc_1' => 'A verified photo gives your profile',
             'verify_modal_trust' => 'greater trustworthiness',
-            'verify_modal_desc_2' => 'osobami úmyslu 60 % před platbě státu zvláštních tuzemsku.',
-            'verify_modal_terms' => 'By continuing and registering you agree to Oprávněné aniž i odstoupil o snadno osoby vede grafikou osobami úmyslu 60 % poskytovat, dělí způsobem, § 36 veletrhu pověřit spravují zřejmém, k před platbě státu zvláštních tuzemsku. Dohodnou zvláštní provádí.',
+            'verify_modal_desc_2' => 'with visitors of the site.',
             'verify_modal_submit' => 'Submit photo for approval',
             'verify_thanks_line1' => 'Thank you,',
             'verify_thanks_line2' => 'we will verify your photo and let you know within 72 hours.',
@@ -816,7 +814,7 @@ return [
             'video_title' => 'Your Real Video',
             'video_add_line1' => 'Add',
             'video_add_line2' => 'video',
-            'video_verify_desc' => 'Oprávněné aniž i odstoupil o snadno osoby vede grafikou osobami úmyslu 60 % před platbě státu zvláštních tuzemsku. Dohodnou zvláštní provádí o nebezpečí kódech § 6 příjmu vhodným třetím',
+            'video_verify_desc' => 'A short video shows visitors that the photos on your profile are really yours.',
             'video_upload' => 'Upload video',
             'video_formats' => 'MP4, WebM, MOV. Max 150MB.',
             'video_delete_confirm' => 'Are you sure you want to delete this video?',
@@ -939,4 +937,10 @@ return [
         'password_text' => 'Change your password regularly and do not reuse one from elsewhere.',
     ],
 
+
+    // Odkazy pod souhlasy (config/legal.php, audit 1. 12. 2026, K3).
+    'legal' => [
+        'terms' => 'Terms of service',
+        'privacy' => 'Privacy policy',
+    ],
 ];

@@ -169,7 +169,7 @@
                             </div>
 
                             <p style="width:421px;max-width:100%;min-height:54px;margin:0 auto;font-family:'Poppins',sans-serif;font-weight:400;font-size:11px;color:#5C5C5C;line-height:1.3;flex-shrink:0;">
-                                {{ __('front.profiles.detail_page.report_modal.consent') }}
+                                <x-legal-text key="report_consent" />
                             </p>
 
                             <button type="submit"

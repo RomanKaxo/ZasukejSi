@@ -199,7 +199,7 @@
                                             </button>
                                         </div>
 
-                                        <p class="w-[450px] max-w-full mt-4" style="font-family:'Poppins',sans-serif; font-weight:400; font-size:11px; color:#5C5C5C;">{{ __('front.profiles.photos.verify_modal_terms') }}</p>
+                                        <p class="w-[450px] max-w-full mt-4" style="font-family:'Poppins',sans-serif; font-weight:400; font-size:11px; color:#5C5C5C;"><x-legal-text key="photo_verification_consent" /></p>
 
                                         <button type="button" wire:click="requestVerification" wire:loading.attr="disabled"
                                             wire:loading.class="opacity-50 cursor-not-allowed"
