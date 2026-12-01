@@ -25,4 +25,5 @@ return [
     'Account' => 'Account',
     'Settings' => 'Settings',
     'Logout' => 'Logout',
+    'created_at' => 'Created',
 ];

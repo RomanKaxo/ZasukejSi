@@ -32,6 +32,7 @@ return [
     'filters' => [
         'status' => 'Status',
         'city' => 'Město',
+        'country' => 'Země',
         'gender' => 'Pohlaví',
         'segment' => 'Segment',
         'waiting' => 'Čeká na schválení',

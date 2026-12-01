@@ -25,4 +25,5 @@ return [
     'Account' => 'Účet',
     'Settings' => 'Nastavení',
     'Logout' => 'Odhlásit se',
+    'created_at' => 'Vytvořeno',
 ];
