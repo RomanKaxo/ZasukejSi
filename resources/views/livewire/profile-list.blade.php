@@ -164,7 +164,7 @@
                 margin-top: 10px;
             }
 
-            .desk-filter-row .filter-pill { padding-left: 0 !important; padding-right: 0 !important; justify-content: center; }
+            .desk-filter-row .filter-pill { padding-left: 10px !important; padding-right: 10px !important; justify-content: center; } /* min-width keeps the Figma width; longer Czech labels grow with 10 px air (audit V1). */
             .desk-filter-row .desk-filter-clear { width: 102px; }
 
             .desk-filter-row .filter-pill {
