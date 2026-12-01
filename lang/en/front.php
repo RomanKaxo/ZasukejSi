@@ -169,6 +169,7 @@ return [
             'profile' => 'My Profile',
             'messages' => 'My Messages',
             'settings' => 'Basic Settings',
+            'account_settings' => 'Account settings',
             'settings_description' => 'Manage your account settings and preferences.',
             'settings_saved' => 'Settings saved successfully!',
             'ratings' => 'Ratings',

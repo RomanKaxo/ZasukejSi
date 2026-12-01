@@ -514,6 +514,8 @@
                             ['route' => 'account.member.archive', 'label' => __('front.account.member.archive'), 'icon' => 'History'],
                             ['route' => 'account.member.reported', 'label' => __('front.account.member.reported'), 'icon' => 'OctagonAlert'],
                             ['route' => 'account.member.membership.index', 'label' => __('front.account.member.membership'), 'icon' => 'star'],
+                            // Audit Z6: smazání účtu musí být dosažitelné z menu.
+                            ['route' => 'account.edit', 'label' => __('front.account.member.account_settings'), 'icon' => 'Settings'],
                         ] : [
                             // Veřejný profil, pokud ho má; jinak zůstává
                             // odkaz na nastavení, aby tlačítko nebylo mrtvé.

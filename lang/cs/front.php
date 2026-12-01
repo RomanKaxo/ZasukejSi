@@ -182,6 +182,7 @@ return [
             'profile' => 'Můj profil',
             'messages' => 'Moje zprávy',
             'settings' => 'Základní nastavení',
+            'account_settings' => 'Nastavení účtu',
             'settings_description' => 'Spravujte nastavení a preference svého účtu.',
             'settings_saved' => 'Nastavení bylo úspěšně uloženo!',
             'ratings' => 'Hodnocení',

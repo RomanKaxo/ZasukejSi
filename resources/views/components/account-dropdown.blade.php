@@ -50,6 +50,8 @@
                             ['url' => route('account.member.reported'), 'label' => __('front.account.member.reported'), 'icon' => 'TriangleAlert.svg'],
                             ['url' => route('account.member.membership.index'), 'label' => __('front.account.member.membership'), 'icon' => 'BadgeCheck.svg'],
                             ['url' => route('account.member.dashboard'), 'label' => __('front.account.member.settings'), 'icon' => 'Settings.svg'],
+                            // Audit Z6: smazání účtu musí být dosažitelné z menu.
+                            ['url' => route('account.edit'), 'label' => __('front.account.member.account_settings'), 'icon' => 'Settings.svg'],
                         ]
                         : ($accountGender === 'female'
                             ? [
@@ -64,6 +66,7 @@
                                 // Figma home-12 lists Recenze (thumbs-up) before Statistiky.
                                 ['url' => route('account.reviews'), 'label' => __('front.account.sidebar.reviews'), 'icon' => 'ThumbsUp.svg'],
                                 ['url' => route('account.statistics'), 'label' => __('front.account.sidebar.statistics'), 'icon' => 'BarChart4.svg'],
+                                ['url' => route('account.edit'), 'label' => __('front.account.member.account_settings'), 'icon' => 'Settings.svg'],
                             ]
                             : [
                                 // Pohlaví nevyplněné: nabídnout jde jedině to,

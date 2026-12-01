@@ -90,6 +90,15 @@
                     {{ __('front.account.sidebar.reviews') }}
                 </a>
             </li>
+            {{-- Audit 1. 12. 2026 (Z6): smazání účtu (GDPR) musí být
+                 dosažitelné z menu, ne jen přímou adresou. --}}
+            <li>
+                <a href="{{ route('account.edit') }}" data-account-settings-link
+                   class="nav-button {{ request()->routeIs('account.edit') ? 'active' : '' }}">
+                    <x-icons name="Settings" class="w-5 h-5 mr-3" />
+                    {{ __('front.account.member.account_settings') }}
+                </a>
+            </li>
         </ul>
 
         <!-- Advert for VIP (hidden on mobile) -->
