@@ -1,5 +1,7 @@
 @extends('layouts.member')
 
+@section('title', __('front.account.member.girls_of_month'))
+
 @section('member-width', 'wide')
 
 @section('member-heading')

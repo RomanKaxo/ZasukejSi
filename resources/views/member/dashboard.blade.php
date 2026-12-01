@@ -1,5 +1,7 @@
 @extends('layouts.member')
 
+@section('title', __('front.account.member.basic_settings'))
+
 @section('member-heading')
     <h1 class="member-title">{{ __('front.account.member.settings') }}</h1>
 @endsection

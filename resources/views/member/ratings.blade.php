@@ -1,5 +1,7 @@
 @extends('layouts.member')
 
+@section('title', __('front.account.member.ratings_nav'))
+
 @section('member-heading')
     <h1 class="member-title">
         {{-- Čárka je součástí překladu, ne šablony — jazyk, který ji nepoužívá,
