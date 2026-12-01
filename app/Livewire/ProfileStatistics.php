@@ -28,17 +28,24 @@ use Livewire\Component;
 class ProfileStatistics extends Component
 {
     public ?int $profileId = null;
+
     public string $variant = 'homepage';
+
     public string $instanceId = '';
 
     /** Month being displayed, as Y-m. Kept as a string so Livewire can hydrate it. */
     public string $month = '';
 
     public int $yAxisMax = 10;
+
     public int $yAxisStep = 2;
+
     public array $chartLabels = [];
+
     public array $chartValues = [];
+
     public array $chartColors = [];
+
     public array $chartVip = [];
 
     public function mount(string $variant = 'homepage'): void
@@ -49,7 +56,7 @@ class ProfileStatistics extends Component
 
         // No fallback to an arbitrary profile: a user without one has no
         // statistics, and the view renders its empty state.
-        $this->profileId = auth()->user()?->profile?->id;
+        $this->profileId = $this->ownProfileId();
 
         $this->buildChart();
     }
@@ -61,6 +68,29 @@ class ProfileStatistics extends Component
      * chart would silently rebuild the range it already had. Templates are free
      * to use it; internal callers use monthStart().
      */
+    /**
+     * Audit 1. 12. 2026 (Z1): `profileId` is public so the template can use
+     * it, which also means the browser can send a different value. The chart
+     * only ever belongs to the signed-in user's own profile; anything else is
+     * refused outright.
+     */
+    public function updatingProfileId(mixed $value): void
+    {
+        abort(403);
+    }
+
+    public function hydrate(): void
+    {
+        if ($this->profileId !== $this->ownProfileId()) {
+            abort(403);
+        }
+    }
+
+    private function ownProfileId(): ?int
+    {
+        return auth()->user()?->profile?->id;
+    }
+
     public function getCurrentMonthProperty(): Carbon
     {
         return $this->monthStart();
@@ -126,7 +156,7 @@ class ProfileStatistics extends Component
         $this->chartColors = [];
         $this->chartVip = [];
 
-        if (! $this->profileId || $end->lessThan($start)) {
+        if (! $this->profileId || $this->profileId !== $this->ownProfileId() || $end->lessThan($start)) {
             $this->yAxisMax = 10;
             $this->yAxisStep = 2;
 
@@ -134,7 +164,7 @@ class ProfileStatistics extends Component
         }
 
         $daily = ProfileView::getDailyStats(
-            $this->profileId,
+            $this->ownProfileId(),
             $start->toDateString(),
             $end->toDateString(),
             $this->variant === 'detail' ? ProfileView::TYPE_CLICK : ProfileView::TYPE_IMPRESSION
@@ -167,7 +197,7 @@ class ProfileStatistics extends Component
     private function vipDays(Carbon $start, Carbon $end): array
     {
         $subscriptions = Subscription::query()
-            ->where('profile_id', $this->profileId)
+            ->where('profile_id', $this->ownProfileId())
             ->where('status', Subscription::STATUS_ACTIVE)
             ->where('starts_at', '<=', $end)
             ->where('ends_at', '>=', $start)
