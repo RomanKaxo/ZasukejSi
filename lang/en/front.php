@@ -139,7 +139,7 @@ return [
         'browse_by' => 'Browse by',
         'countries_text' => 'Countries'
     ],
-    'title' => 'Find Your Perfect Massage Therapist',
+    'title' => 'Escorts and companions by country',
     'account' => [
         'profile_required' => 'You must create your profile first. Fill in the basic information and save your profile.',
         'profile_required_short' => 'Create your profile first',
@@ -942,5 +942,11 @@ return [
     'legal' => [
         'terms' => 'Terms of service',
         'privacy' => 'Privacy policy',
+    ],
+
+    // SEO (audit 1. 12. 2026, Z4) – texty jdou upravit i v administraci (Překlady).
+    'seo' => [
+        'brand' => 'Escort-Online.com',
+        'description' => 'A directory of escorts and companions. Search by country, city and services.',
     ],
 ];

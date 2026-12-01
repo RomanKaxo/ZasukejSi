@@ -15,6 +15,9 @@ Route::get('/storage/{media}/{filename}', [MediaController::class, 'show'])
     ->name('media.storage');
 Route::get('/media/{media}/{filename}', [MediaController::class, 'show'])->name('media.show');
 Route::get('/', [ProfileController::class, 'index'])->name('profiles.index');
+// SEO (audit 1. 12. 2026, Z4): generované pro aktuální doménu.
+Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [\App\Http\Controllers\SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/profiles/{id}', [ProfileController::class, 'show'])->name('profiles.show');
 Route::get('/countries', function () {
     $girlsCount = \App\Models\User::where('gender', 'female')->count();

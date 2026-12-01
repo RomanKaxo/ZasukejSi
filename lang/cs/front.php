@@ -150,7 +150,7 @@ return [
         'browse_by' => 'Procházet podle',
         'countries_text' => 'Zemí'
     ],
-    'title' => 'Najděte si dokonalou masérku',
+    'title' => 'Společnice a escort z celé České republiky',
     'account' => [
         'profile_required' => 'Nejprve musíte vytvořit svůj profil. Vyplňte základní údaje a uložte profil.',
         'profile_required_short' => 'Nejprve vytvořte profil',
@@ -958,5 +958,11 @@ return [
     'legal' => [
         'terms' => 'Obchodní podmínky',
         'privacy' => 'Ochrana osobních údajů',
+    ],
+
+    // SEO (audit 1. 12. 2026, Z4) – texty jdou upravit i v administraci (Překlady).
+    'seo' => [
+        'brand' => 'ZašukejSi.cz',
+        'description' => 'Katalog společnic a escort služeb z celé České republiky. Hledejte podle kraje, města a služeb.',
     ],
 ];

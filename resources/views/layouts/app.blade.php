@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name') }} - @yield('title', __('front.title'))</title>
+    <title>@yield('title', __('front.title')) | {{ \App\Support\Seo::brand() }}</title>
+    <x-seo-head />
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
