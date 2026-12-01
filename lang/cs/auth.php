@@ -37,7 +37,7 @@ return [
             'email_invalid' => 'Chybný formát e-mailu',
             'email_taken' => 'E-mail je už registrovaný',
             'phone_taken' => 'Telefon je už registrovaný',
-            'password_too_short' => 'Alespoň 8 znaků',
+            'password_too_short' => 'Alespoň 8 znaků, písmena i číslice',
             'password_mismatch' => 'Hesla se neshodují',
         ],
         'register_button' => 'Registrovat se ZDARMA',

@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Actions\Auth\RegisterUser;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rules\Password;
 
 class RegisterController extends Controller
 {
@@ -63,7 +64,6 @@ class RegisterController extends Controller
         return redirect($this->redirectTo);
     }
 
-
     /**
      * Get a validator for an incoming registration request.
      */
@@ -74,7 +74,7 @@ class RegisterController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'phone' => ['nullable', 'string', 'max:20', 'unique:users'],
             'gender' => ['required', 'in:male,female'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', Password::defaults(), 'confirmed'],
         ]);
     }
 

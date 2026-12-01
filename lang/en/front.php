@@ -338,7 +338,7 @@ return [
             'current' => 'Current Password',
             'new' => 'New Password',
             'confirm' => 'Confirm New Password',
-            'requirements' => 'Your password must be at least 8 characters long and contain a mix of letters, numbers, and symbols.',
+            'requirements' => 'Your password must be at least 8 characters long and contain both letters and numbers.',
             'cancel' => 'Cancel',
             'save' => 'Update Password',
             'saving' => 'Updating...',

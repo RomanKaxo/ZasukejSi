@@ -34,6 +34,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Jedno pravidlo hesla všude (registrace, změna, obnova) a odpovídá
+        // nápovědě: aspoň 8 znaků, písmena i číslice (audit 1. 12. 2026, M5).
+        \Illuminate\Validation\Rules\Password::defaults(fn () => \Illuminate\Validation\Rules\Password::min(8)->letters()->numbers());
+
         // Důvěryhodné proxy/CDN z config/security.php (audit M2). Bez nich
         // by za proxy měli všichni návštěvníci stejnou IP a sdílený limit.
         if ($proxies = config('security.trusted_proxies')) {

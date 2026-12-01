@@ -48,10 +48,10 @@ Route::middleware('guest')->group(function () {
     })->name('password.request');
     Route::post('/forgot-password', function (Request $request) {
         $request->validate(['email' => 'required|email']);
-        $status = \Illuminate\Support\Facades\Password::sendResetLink($request->only('email'));
-        return $status === \Illuminate\Support\Facades\Password::RESET_LINK_SENT
-                    ? back()->with(['status' => __($status)])
-                    : back()->withErrors(['email' => __($status)]);
+        \Illuminate\Support\Facades\Password::sendResetLink($request->only('email'));
+
+        // Neutrální odpověď: neprozradí, zda e-mail patří k účtu (audit M5).
+        return back()->with(['status' => __(\Illuminate\Support\Facades\Password::RESET_LINK_SENT)]);
     })->middleware('throttle:6,1')->name('password.email');
     Route::get('/reset-password/{token}', function (string $token) {
         return view('auth.reset-password', ['token' => $token]);
@@ -60,7 +60,7 @@ Route::middleware('guest')->group(function () {
         $request->validate([
             'token' => 'required',
             'email' => 'required|email',
-            'password' => 'required|min:8|confirmed',
+            'password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::defaults()],
         ]);
         $status = \Illuminate\Support\Facades\Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),

@@ -350,7 +350,7 @@ return [
             'current' => 'Aktuální heslo',
             'new' => 'Nové heslo',
             'confirm' => 'Potvrďte nové heslo',
-            'requirements' => 'Vaše heslo musí mít alespoň 8 znaků a obsahovat kombinaci písmen, číslic a symbolů.',
+            'requirements' => 'Heslo musí mít alespoň 8 znaků a obsahovat písmena i číslice.',
             'cancel' => 'Zrušit',
             'save' => 'Aktualizovat heslo',
             'saving' => 'Aktualizuji...',

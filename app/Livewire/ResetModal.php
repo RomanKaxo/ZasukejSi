@@ -2,8 +2,8 @@
 
 namespace App\Livewire;
 
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Password;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -13,6 +13,7 @@ class ResetModal extends Component
     public string $email = '';
 
     public bool $showModal = false;
+
     public bool $emailSent = false;
 
     protected $listeners = ['show-reset-modal' => 'show', 'hide-reset-modal' => 'hide'];
@@ -35,10 +36,10 @@ class ResetModal extends Component
         // Immediately hide modal without server round trip
         $this->showModal = false;
         $this->emailSent = false;
-        
+
         // Reset form data without triggering loading states
         $this->email = '';
-        
+
         $this->resetErrorBag();
         $this->dispatch('modal-closed', 'reset');
     }
@@ -56,7 +57,9 @@ class ResetModal extends Component
                 $this->only(['email'])
             );
 
-            if ($status === Password::RESET_LINK_SENT) {
+            // Stejná odpověď pro existující i neexistující e-mail, aby
+            // formulář neprozrazoval, kdo má účet (audit 1. 12. 2026, M5).
+            if (in_array($status, [Password::RESET_LINK_SENT, Password::INVALID_USER, Password::RESET_THROTTLED], true)) {
                 $this->reset('email');
                 $this->emailSent = true;
 
@@ -64,7 +67,7 @@ class ResetModal extends Component
                 Log::info('Password reset link sent successfully', [
                     'email' => $this->email,
                     'ip' => request()->ip(),
-                    'user_agent' => request()->userAgent()
+                    'user_agent' => request()->userAgent(),
                 ]);
 
                 // Auto-close modal after 5 seconds
@@ -72,20 +75,20 @@ class ResetModal extends Component
             } else {
                 // Handle different error statuses
                 $this->addError('email', __($status));
-                
+
                 Log::warning('Password reset link failed to send', [
                     'email' => $this->email,
                     'status' => $status,
-                    'ip' => request()->ip()
+                    'ip' => request()->ip(),
                 ]);
             }
         } catch (\Exception $e) {
             $this->addError('email', __('front.reset_modal.error_message'));
-            
+
             Log::error('Password reset exception', [
                 'email' => $this->email,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
         }
     }

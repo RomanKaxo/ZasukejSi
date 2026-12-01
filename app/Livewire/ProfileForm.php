@@ -772,7 +772,7 @@ class ProfileForm extends Component
         // Add password validation rules if user is changing password
         if (!empty($this->current_password) || !empty($this->new_password) || !empty($this->new_password_confirmation)) {
             $validationRules['current_password'] = 'required|current_password';
-            $validationRules['new_password'] = 'required|string|min:8|confirmed';
+            $validationRules['new_password'] = ['required', 'string', \Illuminate\Validation\Rules\Password::defaults(), 'confirmed'];
         }
 
         $emailChanged = trim((string) $this->new_email) !== '' && $user->email !== $this->new_email;

@@ -37,7 +37,7 @@ return [
             'email_invalid' => 'Invalid email format',
             'email_taken' => 'Email already registered',
             'phone_taken' => 'Phone already registered',
-            'password_too_short' => 'At least 8 characters',
+            'password_too_short' => 'At least 8 characters, letters and numbers',
             'password_mismatch' => 'Passwords do not match',
         ],
         'register_button' => 'Register for FREE',
