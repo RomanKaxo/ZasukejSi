@@ -9,7 +9,7 @@
         "php": "^8.2",
         "ext-gd": "*",
         "bezhansalleh/filament-language-switch": "^4.0",
-        "bezhansalleh/filament-shield": "dev-feature/4.x-stable",
+        "bezhansalleh/filament-shield": "^4.3",
         "fakerphp/faker": "^1.23",
         "filament/filament": "^4.0",
         "filament/spatie-laravel-media-library-plugin": "^4.0",
