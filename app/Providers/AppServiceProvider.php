@@ -34,6 +34,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Důvěryhodné proxy/CDN z config/security.php (audit M2). Bez nich
+        // by za proxy měli všichni návštěvníci stejnou IP a sdílený limit.
+        if ($proxies = config('security.trusted_proxies')) {
+            \Illuminate\Http\Middleware\TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', (string) $proxies)));
+        }
+
         // Force HTTPS in production/staging environments
         if ($this->app->environment('production', 'staging')) {
             \Illuminate\Support\Facades\URL::forceScheme('https');

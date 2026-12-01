@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\UpdateLastActivity::class,
         ]);
 
+        // CSP, HSTS a další hlavičky pro všechny odpovědi (audit M2).
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
         $middleware->validateCsrfTokens(except: [
             'stripe/webhook',
         ]);
