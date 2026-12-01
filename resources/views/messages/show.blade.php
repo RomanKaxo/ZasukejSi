@@ -259,19 +259,10 @@
         @endforelse
     </div>
 
-    {{-- Blokování a pravidla zpráv (audit 1. 12. 2026, M6). --}}
-    <div class="msg-block-bar" style="display:flex;justify-content:flex-end;gap:12px;align-items:center;margin:8px 0;font-family:'Poppins',sans-serif;font-size:13px;">
-        <form action="{{ route($hasBlocked ? 'messages.unblock' : 'messages.block', $user) }}" method="POST">
-            @csrf
-            @if($hasBlocked) @method('DELETE') @endif
-            <button type="submit" style="color:#DD3888;text-decoration:underline;background:none;border:0;cursor:pointer;">
-                {{ $hasBlocked ? __('front.messages.unblock') : __('front.messages.block') }}
-            </button>
-        </form>
-    </div>
-
+    {{-- Pravidla zpráv (audit 1. 12. 2026, M6): když psát nejde, formulář se
+         skryje a stávající hláška řekne proč. Vzhled beze změny (pokyn zadavatele). --}}
     @if($refusal)
-        <div class="msg-flash" role="status" style="background:#FFF4F8;color:#505050;">{{ __($refusal) }}</div>
+        <div class="msg-flash" role="status">{{ __($refusal) }}</div>
     @else
     <div class="msg-compose">
         <form action="{{ route('messages.store', $user) }}" method="POST" id="msg-form">

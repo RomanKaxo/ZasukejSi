@@ -15,9 +15,12 @@
      subtitle is gone with it. --}}
 @php
     $searchRegion = (string) request('region', '');
-    // Jeden zápis kraje pro výpis i detail (audit M12).
+    $regionLabels = [
+        'Praha' => 'Hlavní město Praha',
+        'Vysočina' => 'Kraj Vysočina',
+    ];
     $resultsTitle = $searchRegion !== ''
-        ? \App\Support\RegionName::display($searchRegion)
+        ? ($regionLabels[$searchRegion] ?? str_replace(' Kraj', ' kraj', $searchRegion))
         : null;
 @endphp
 

@@ -1,0 +1,17 @@
+# Statická analýza (larastan). Jen vývojový nástroj, na produkci se neinstaluje.
+# Úroveň 5; dosavadní nálezy jsou v phpstan-baseline.neon, kontrola hlídá nové.
+# Spuštění: composer analyse
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+        - routes
+        - config
+        - database
+        - bootstrap/app.php
+    tmpDir: storage/framework/cache/phpstan
+    reportUnmatchedIgnoredErrors: false

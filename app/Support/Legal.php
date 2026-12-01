@@ -9,19 +9,34 @@ use App\Models\Page;
  */
 class Legal
 {
+    /**
+     * Znění souhlasu: text od provozovatele, jinak beze změny dosavadní
+     * překlad (pokyn zadavatele 1. 12. 2026 – vzhled se nemění).
+     */
     public static function text(string $key, ?string $locale = null): string
     {
-        $texts = config("legal.texts.{$key}", []);
+        $texts = (array) config("legal.texts.{$key}", []);
         $locale ??= app()->getLocale();
 
-        return (string) ($texts[$locale] ?? $texts[Locales::source()] ?? reset($texts) ?: '');
+        $value = $texts[$locale] ?? null;
+        if (filled($value)) {
+            return (string) $value;
+        }
+
+        $fallback = $texts['fallback'] ?? null;
+
+        return $fallback ? (string) __($fallback, [], $locale) : '';
     }
 
-    /** Zástupný text, který ještě nenahradilo skutečné znění. */
+    /** Provozovatel ještě nedodal skutečné znění (hodnota chybí nebo je zástupná). */
     public static function isPlaceholder(string $key): bool
     {
-        foreach ((array) config("legal.texts.{$key}", []) as $value) {
-            if (str_starts_with(trim((string) $value), '[')) {
+        $texts = (array) config("legal.texts.{$key}", []);
+
+        // Jazyky, které soubor config/legal.php vyplňuje (cs, en).
+        foreach (array_diff(array_keys($texts), ['fallback']) as $locale) {
+            $value = trim((string) ($texts[$locale] ?? ''));
+            if ($value === '' || str_starts_with($value, '[')) {
                 return true;
             }
         }
@@ -50,6 +65,10 @@ class Legal
     public static function links(): array
     {
         $links = [];
+
+        if (! config('legal.show_links', false)) {
+            return $links;
+        }
 
         foreach ((array) config('legal.pages', []) as $type => $slug) {
             try {

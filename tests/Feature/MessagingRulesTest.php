@@ -76,14 +76,17 @@ class MessagingRulesTest extends TestCase
         $this->send($member, $provider)->assertSessionHasNoErrors();
     }
 
-    public function test_the_thread_offers_blocking_and_hides_the_form_when_writing_is_not_allowed(): void
+    public function test_the_thread_hides_the_form_when_writing_is_not_allowed(): void
     {
         $member = $this->user('male');
         $other = $this->user('male');
 
+        // Pokyn zadavatele (vzhled beze změny): žádné nové tlačítko blokace
+        // v konverzaci; blokace zůstává funkční na straně serveru.
         $this->actingAs($member)->get(route('messages.show', $other))
             ->assertOk()
-            ->assertSee(route('messages.block', $other), false)
+            ->assertSee(__('front.messages.cannot_message_user'))
+            ->assertDontSee(route('messages.block', $other), false)
             ->assertDontSee('id="msg-form"', false);
     }
 }

@@ -74,7 +74,12 @@ class Seo
     public static function alternates(?Request $request = null): array
     {
         $links = [];
-        foreach (Locales::codes() as $locale) {
+        foreach (Locales::all() as $locale => $meta) {
+            // Neúplný překlad (audit => false, dnes ruština) se vyhledávačům
+            // jako jazyková verze nenabízí, i když ho přepínač ukazuje.
+            if (! ($meta['audit'] ?? true)) {
+                continue;
+            }
             $links[$locale] = self::localizedUrl($locale, $request);
         }
         $links['x-default'] = self::localizedUrl(Locales::source(), $request);

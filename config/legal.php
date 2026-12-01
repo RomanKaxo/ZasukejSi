@@ -8,13 +8,16 @@
  * Právní znění nesmí vymyslet vývojář – dodá ho provozovatel (ideálně
  * právník). Do té doby se zobrazuje zřetelně označený zástupný text.
  *
+ * Pokyn zadavatele (1. 12. 2026): vzhled webu se nemění. Dokud provozovatel
+ * znění nedodá (hodnota null), zobrazuje se beze změny dosavadní text
+ * z překladu (klíč `fallback`) a odkazy pod souhlasem jsou vypnuté.
+ *
  * Jak vyplnit:
- *   1. U každého textu nahraďte hodnotu `cs` i `en` skutečným zněním.
- *      Zástupný text začíná hranatou závorkou „[“ – podle toho ho aplikace
- *      pozná a test i administrace hlásí, že texty ještě chybí.
+ *   1. U každého textu nahraďte `null` v `cs` i `en` skutečným zněním.
+ *      Dokud je hodnota prázdná, aplikace i test hlásí, že texty chybí.
  *   2. Ověřte, že stránky s podmínkami a zásadami ochrany osobních údajů
- *      existují a jsou zveřejněné (slug níže); odkazy na ně se pod souhlasem
- *      zobrazí samy.
+ *      existují a jsou zveřejněné (slug níže); odkazy na ně pod souhlasem
+ *      zapne `show_links` => true (přidá viditelný řádek s odkazy).
  *   3. Po úpravě na serveru: php artisan config:cache
  */
 return [
@@ -25,24 +28,30 @@ return [
         'privacy' => 'privacy-policy',
     ],
 
+    // Odkazy pod souhlasem mění vzhled – zapne je až provozovatel.
+    'show_links' => false,
+
     'texts' => [
 
         // Pod tlačítkem registrace (muž i žena).
         'registration_consent' => [
-            'cs' => '[DOPLNÍ PROVOZOVATEL: text souhlasu s obchodními podmínkami a se zpracováním osobních údajů při registraci]',
-            'en' => '[TO BE PROVIDED BY THE OPERATOR: consent to the terms of service and to personal data processing on registration]',
+            'fallback' => 'auth.register.terms',
+            'cs' => null,
+            'en' => null,
         ],
 
         // Pod formulářem nahlášení profilu (může odeslat i nepřihlášený).
         'report_consent' => [
-            'cs' => '[DOPLNÍ PROVOZOVATEL: informace o zpracování e-mailu, zprávy a snímku obrazovky z nahlášení]',
-            'en' => '[TO BE PROVIDED BY THE OPERATOR: how the e-mail, message and screenshot of a report are processed]',
+            'fallback' => 'front.profiles.detail_page.report_modal.consent',
+            'cs' => null,
+            'en' => null,
         ],
 
         // V okně ověření fotky (poskytovatelka nahrává fotku nebo video).
         'photo_verification_consent' => [
-            'cs' => '[DOPLNÍ PROVOZOVATEL: souhlas se zpracováním fotografie nebo videa pro ověření profilu]',
-            'en' => '[TO BE PROVIDED BY THE OPERATOR: consent to processing the photo or video used to verify the profile]',
+            'fallback' => 'front.profiles.photos.verify_modal_terms',
+            'cs' => null,
+            'en' => null,
         ],
 
     ],

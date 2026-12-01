@@ -176,7 +176,7 @@ Route::middleware(['auth', 'verified'])->prefix('account')->name('account.')->gr
 
 // Příloha nahlášení – jen pro administrátory (audit 1. 12. 2026, M4).
 Route::get('/admin-files/report-screenshots/{report}', function (ProfileReport $report) {
-    abort_unless($report->screenshot_path, 404);
+    abort_unless(filled($report->screenshot_path), 404);
 
     foreach (['local', 'public'] as $disk) {
         if (Storage::disk($disk)->exists($report->screenshot_path)) {

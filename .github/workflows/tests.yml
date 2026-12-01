@@ -29,6 +29,7 @@ jobs:
       - run: npm ci && npm run build
       - run: cp .env.example .env && php artisan key:generate
       - run: vendor/bin/pint --test
+      - run: composer analyse
       - run: php -d memory_limit=2G vendor/bin/phpunit
       - run: composer audit
       - run: npm audit --audit-level=high

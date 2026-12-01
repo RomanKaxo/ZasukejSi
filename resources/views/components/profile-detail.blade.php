@@ -113,7 +113,7 @@
     $showPhotoStatus = $isVerifiedProfile || $isVipProfile;
     // One line under the rating bar: the kraj, or the city when no kraj is
     // known. No invented fallback place.
-    $locationLabel = filled($profile->region) ? \App\Support\RegionName::display($profile->region) : (filled($profile->city) ? $profile->city : null);
+    $locationLabel = filled($profile->region) ? $profile->region : (filled($profile->city) ? $profile->city : null);
 
     if (!empty($availability['always_online'])) {
         $availabilityCaption = __('front.profiles.detail_page.availability_always_online');

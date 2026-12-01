@@ -38,10 +38,10 @@ return [
             // falls back. Flip to true once it is complete, and
             // `translations:audit` will start enforcing it.
             'audit' => false,
-            // Audit 1. 12. 2026 (Z5): vypnuto, přeloženo jen ~12 %.
-            // Soubory lang/ru zůstávají. Zapnutí bez zásahu do kódu:
-            // LOCALE_RU_ENABLED=true v .env (a php artisan config:cache).
-            'enabled' => (bool) env('LOCALE_RU_ENABLED', false),
+            // Audit 1. 12. 2026 (Z5): přeloženo jen ~12 %. Na pokyn zadavatele
+            // (vzhled beze změny) zůstává zapnutá jako dosud; vypnutí bez
+            // zásahu do kódu: LOCALE_RU_ENABLED=false v .env (a config:cache).
+            'enabled' => (bool) env('LOCALE_RU_ENABLED', true),
         ],
     ],
 
