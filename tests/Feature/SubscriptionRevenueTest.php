@@ -28,6 +28,10 @@ class SubscriptionRevenueTest extends TestCase
     {
         parent::setUp();
 
+        // Uprostřed měsíce: testy počítají „před dvěma dny je tento měsíc“,
+        // což první dny v měsíci neplatilo (audit 1. 12. 2026, M1).
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-06-17 12:00:00'));
+
         $this->seed(CurrencySeeder::class);
     }
 
