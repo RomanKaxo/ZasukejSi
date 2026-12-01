@@ -3911,7 +3911,8 @@
             </div>
         </div>
         <div class="vip-rec-slider">
-            <livewire:profile-slider sort-by="rating_this_month" sort-direction="desc" :limit="30" card-variant="vip-detail" :exclude-profile-id="$profile->id" :key="'vip-month-'.$profile->id" />
+            {{-- 12 karet místo 30: každá karta má ~14 kB HTML a detail měl ~940 kB (audit M11). --}}
+            <livewire:profile-slider sort-by="rating_this_month" sort-direction="desc" :limit="12" card-variant="vip-detail" :exclude-profile-id="$profile->id" :key="'vip-month-'.$profile->id" />
         </div>
     </section>
 
@@ -3940,7 +3941,7 @@
             {{-- The heading beside this slider says "all time", but it was
                  given the same rating_this_month sort as the section above, so
                  both listed exactly the same profiles. --}}
-            <livewire:profile-slider sort-by="rating" sort-direction="desc" :limit="30" card-variant="vip-detail" :exclude-profile-id="$profile->id" :key="'vip-all-'.$profile->id" />
+            <livewire:profile-slider sort-by="rating" sort-direction="desc" :limit="12" card-variant="vip-detail" :exclude-profile-id="$profile->id" :key="'vip-all-'.$profile->id" />
         </div>
     </section>
 
