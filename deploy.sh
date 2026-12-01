@@ -181,6 +181,36 @@ php artisan up >/dev/null 2>&1 || true
 APP_WENT_DOWN=0
 
 echo ""
+echo "[+] Fronta úloh a plánovač (docs/provoz/fronta-a-planovac.md)..."
+# Bez workeru nevzniknou náhledy fotek, bez cronu nevyprší předplatná.
+QUEUE_UNIT="${QUEUE_UNIT:-zasukejsi-queue}"
+CRON_USER="${CRON_USER:-www-data}"
+if [ "${INSTALL_SERVICES:-0}" = "1" ] && command -v systemctl >/dev/null 2>&1; then
+    sed -e "s#/var/www/zasukejsi#$DEPLOY_DIR#g" deploy/systemd/zasukejsi-queue.service \
+        | sudo tee "/etc/systemd/system/$QUEUE_UNIT.service" >/dev/null
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now "$QUEUE_UNIT"
+    CRON_LINE="* * * * * cd $DEPLOY_DIR && php artisan schedule:run >> /dev/null 2>&1"
+    ( sudo crontab -u "$CRON_USER" -l 2>/dev/null | grep -v 'artisan schedule:run'; echo "$CRON_LINE" ) \
+        | sudo crontab -u "$CRON_USER" -
+    echo "  Worker a cron nainstalovány"
+fi
+if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet "$QUEUE_UNIT" 2>/dev/null; then
+    echo "  Worker fronty běží ($QUEUE_UNIT)"
+elif command -v supervisorctl >/dev/null 2>&1 && supervisorctl status 2>/dev/null | grep -q 'zasukejsi-worker.*RUNNING'; then
+    echo "  Worker fronty běží (supervisor)"
+else
+    echo "  VAROVÁNÍ: worker fronty neběží – náhledy fotek nevzniknou."
+    echo "           Viz deploy/systemd/zasukejsi-queue.service nebo INSTALL_SERVICES=1 bash deploy.sh"
+fi
+if (crontab -l 2>/dev/null; sudo -n crontab -u "$CRON_USER" -l 2>/dev/null) | grep -q 'artisan schedule:run'; then
+    echo "  Cron plánovače nastaven"
+else
+    echo "  VAROVÁNÍ: cron 'php artisan schedule:run' nenalezen – předplatná nebudou končit."
+    echo "           Viz deploy/cron/zasukejsi.cron"
+fi
+
+echo ""
 echo "======================================"
 echo " Deploy dokončen!"
 echo " URL: https://dev.stanektech.cz"

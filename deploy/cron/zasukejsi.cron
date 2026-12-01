@@ -1,0 +1,4 @@
+# Plánovač Laravelu – jedna řádka, úlohy jsou v routes/console.php
+# (konec předplatných, scraper, archivace oznámení).
+# Instalace: crontab -u www-data -e  a vložit řádek níže (cestu upravit).
+* * * * * cd /var/www/zasukejsi && php artisan schedule:run >> /dev/null 2>&1
