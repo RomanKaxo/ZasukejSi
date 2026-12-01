@@ -95,7 +95,7 @@
             <li>
                 <a href="{{ route('account.edit') }}" data-account-settings-link
                    class="nav-button {{ request()->routeIs('account.edit') ? 'active' : '' }}">
-                    <x-icons name="Settings" class="w-5 h-5 mr-3" />
+                    <x-icons name="User" class="w-5 h-5 mr-3" />
                     {{ __('front.account.member.account_settings') }}
                 </a>
             </li>
