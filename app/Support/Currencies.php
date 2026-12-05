@@ -61,7 +61,7 @@ class Currencies
             return $preferred;
         }
 
-        return Currency::base()?->code ?? self::CZK;
+        return Currency::base()->code ?? self::CZK;
     }
 
     public static function format(float|int|string|null $amount, string $currency): string

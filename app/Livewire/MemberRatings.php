@@ -113,6 +113,7 @@ class MemberRatings extends Component
         }
     }
 
+    /** @return Builder<Profile> */
     private function profilesQuery(): Builder
     {
         $query = Profile::approved()->public()

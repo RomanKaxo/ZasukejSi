@@ -175,7 +175,7 @@ class SubscriptionRevenue
     /**
      * Paid rows only.
      *
-     * @return Collection<int, array{at: Carbon, amount: float, paid: bool}>
+     * @return Collection<int, array{at: \Carbon\Carbon, amount: float, paid: true}>
      */
     private function paidRows(?Carbon $since): Collection
     {
@@ -185,15 +185,15 @@ class SubscriptionRevenue
     /**
      * Every purchase of either product, normalised.
      *
-     * @return Collection<int, array{at: Carbon, amount: float, paid: bool}>
+     * @return Collection<int, array{at: \Carbon\Carbon, amount: float, paid: bool}>
      */
     private function rows(?Carbon $since): Collection
     {
         $prices = SubscriptionType::query()->get()->keyBy('id');
 
-        $map = function ($subscription) use ($prices) {
+        $map = function (Subscription|MemberSubscription $subscription) use ($prices) {
             $metadata = $subscription->metadata ?? [];
-            $paid = ! OfflineCheckout::wasManual(is_array($metadata) ? $metadata : []);
+            $paid = ! OfflineCheckout::wasManual($metadata);
 
             // Stripe reports in minor units; the plan's price is in whole ones.
             $charged = $metadata['amount_total'] ?? null;

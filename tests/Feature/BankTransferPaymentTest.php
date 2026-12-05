@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\MemberSubscription;
 use App\Models\PaymentMethod;
 use App\Models\Profile;
 use App\Models\Subscription;
@@ -206,6 +207,82 @@ class BankTransferPaymentTest extends TestCase
 
         $this->assertTrue($subscription->starts_at->isToday());
         $this->assertSame(30, (int) $subscription->starts_at->diffInDays($subscription->ends_at));
+    }
+
+    /**
+     * Délku platnosti určuje tarif, ne pevných 30 dní. Vazba se jmenuje
+     * subscriptionType; čtení neexistující `type` vracelo vždy null, takže
+     * roční tarif po potvrzení převodu platil jen měsíc.
+     */
+    public function test_confirming_a_transfer_grants_the_length_of_the_plan(): void
+    {
+        $this->enableBankTransfer();
+
+        $plan = SubscriptionType::create([
+            'name' => ['cs' => 'Roční', 'en' => 'Yearly'],
+            'slug' => 'vip-year',
+            'audience' => 'profile',
+            'price' => 4000,
+            'price_czk' => 4000,
+            'duration_days' => 365,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($this->provider())->post(route('account.subscription.checkout', $plan), [
+            'payment_method' => PaymentMethod::CODE_BANK_TRANSFER,
+        ]);
+
+        app(BankTransfer::class)->confirm(Subscription::first());
+
+        $subscription = Subscription::first();
+
+        $this->assertSame(365, (int) $subscription->starts_at->diffInDays($subscription->ends_at));
+    }
+
+    /** Kupující čeká na převod; částka v pokynech musí být cena tarifu, ne 0. */
+    public function test_the_transfer_instructions_quote_the_plan_price(): void
+    {
+        $this->enableBankTransfer();
+
+        $user = $this->provider();
+
+        $this->actingAs($user)->post(route('account.subscription.checkout', $this->plan()), [
+            'payment_method' => PaymentMethod::CODE_BANK_TRANSFER,
+        ]);
+
+        $instructions = $this->actingAs($user)
+            ->get(route('account.subscription.index'))
+            ->viewData('transferInstructions');
+
+        $this->assertSame('500,00 CZK', $instructions['amount']);
+    }
+
+    public function test_the_membership_transfer_instructions_quote_the_plan_price(): void
+    {
+        $this->enableBankTransfer();
+
+        $member = User::factory()->create(['gender' => 'male', 'email_verified_at' => now()])->fresh();
+        $plan = SubscriptionType::create([
+            'name' => ['cs' => 'Premium', 'en' => 'Premium'],
+            'slug' => 'premium',
+            'audience' => 'member',
+            'price' => 300,
+            'price_czk' => 300,
+            'duration_days' => 30,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($member)->post(route('account.member.membership.checkout', $plan), [
+            'payment_method' => PaymentMethod::CODE_BANK_TRANSFER,
+        ]);
+
+        $this->assertSame(1, MemberSubscription::count());
+
+        $instructions = $this->actingAs($member)
+            ->get(route('account.member.membership.index'))
+            ->viewData('transferInstructions');
+
+        $this->assertSame('300,00 CZK', $instructions['amount']);
     }
 
     /** Dokud nikdo nepotvrdil, objednávka na potvrzení čeká. */

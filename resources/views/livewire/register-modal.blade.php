@@ -5,6 +5,8 @@
     x-on:keydown.escape.window="if (show) { closing = true; show = false; $wire.hide() }">
     <!-- Registration Modal -->
     <div x-show="show"
+        x-trap.inert="show"
+        role="dialog" aria-modal="true" aria-labelledby="register-modal-title"
         x-transition.opacity.duration.300ms
         x-cloak
         class="register-modal-scope fixed inset-0 z-50 flex items-center justify-center p-1 sm:p-2 md:p-4">
@@ -267,7 +269,8 @@
         <div class="modal-container pb-4 sm:pb-5 md:pb-7 @if($currentStep === 1) register-step1 @endif @if($currentStep === 3) register-success @endif" x-bind:class="{ 'expanded': expanded }">
             <!-- Step Back Button (only on step 2, hide on success step) -->
             @if($currentStep === 2)
-            <button wire:click="previousStep"
+            <button type="button" wire:click="previousStep"
+                aria-label="{{ __('auth.register.back') }}"
                 class="modal-back-btn">
                 <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
@@ -277,14 +280,16 @@
 
             <!-- Close Button (hide on success step or show with different behavior) -->
             @if($currentStep !== 3)
-            <button @click="expanded = false; closing = true; show = false; $wire.hide()"
+            <button type="button" @click="expanded = false; closing = true; show = false; $wire.hide()"
+                aria-label="{{ __('auth.close') }}"
                 class="modal-close-btn" style="width:35px;height:35px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:absolute;right:35px;top:35px;background:#DD3888;border:none">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
             </button>
             @else
-            <button @click="expanded = false; closing = true; show = false; $wire.hide()"
+            <button type="button" @click="expanded = false; closing = true; show = false; $wire.hide()"
+                aria-label="{{ __('auth.close') }}"
                 class="modal-close-btn" style="width:35px;height:35px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:absolute;right:35px;top:35px;background:#DD3888;border:none">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
@@ -297,7 +302,7 @@
             <div class="text-center">
                 <!-- Header -->
                 <div class="modal-header">
-                    <h2 class="modal-title">{{ __('auth.register.title') }}</h2>
+                    <h2 class="modal-title" id="register-modal-title">{{ __('auth.register.title') }}</h2>
                     {{-- phone 360 px-8: once a choice is open the heading gets
                          its pink second line and a back arrow top-left. --}}
                     <h2 class="modal-subtitle register-expanded-subtitle" x-show="expanded && selectedGender === 'female'" x-cloak>{{ __('auth.register.subtitle_female') }}</h2>
@@ -340,25 +345,25 @@
                         x-transition:leave-end="opacity-0">
                         <form wire:submit="register">
                             <div>
-                                <label class="form-label">{{ __('auth.register.form.username_label') }}</label>
-                                <input wire:model="name" type="text" required class="form-field {{ $errors->has('name') ? 'form-field-error' : '' }}">
+                                <label for="register-female-name" class="form-label">{{ __('auth.register.form.username_label') }}</label>
+                                <input id="register-female-name" autocomplete="nickname" wire:model="name" type="text" required class="form-field {{ $errors->has('name') ? 'form-field-error' : '' }}">
                                 @error('name')<p class="form-error">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label class="form-label">{{ __('auth.register.form.email_label') }}</label>
-                                <input wire:model="email" type="email" required
+                                <label for="register-female-email" class="form-label">{{ __('auth.register.form.email_label') }}</label>
+                                <input id="register-female-email" autocomplete="email" wire:model="email" type="email" required
                                     @input="emailValue = $event.target.value; emailHasAt = emailValue.includes('@')"
                                     class="form-field {{ $errors->has('email') ? 'form-field-error' : '' }}" x-bind:class="{ 'form-field-error': (emailValue.length > 0 && !emailHasAt) || {{ $errors->has('email') ? 'true' : 'false' }} }">
                                 @error('email')<p class="form-error">{{ $message }}</p>@else<p x-show="emailValue.length > 0 && !emailHasAt" class="form-error" x-cloak>{{ __('auth.register.form.email_invalid') }}</p>@enderror
                             </div>
                             <div>
-                                <label class="form-label">{{ __('auth.register.form.password_create_label') }}</label>
-                                <input wire:model="password" type="password" required class="form-field {{ $errors->has('password') ? 'form-field-error' : '' }}">
+                                <label for="register-female-password" class="form-label">{{ __('auth.register.form.password_create_label') }}</label>
+                                <input id="register-female-password" autocomplete="new-password" wire:model="password" type="password" required class="form-field {{ $errors->has('password') ? 'form-field-error' : '' }}">
                                 @error('password')<p class="form-error">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label class="form-label">{{ __('auth.register.form.password_confirmation_label') }}</label>
-                                <input wire:model="password_confirmation" type="password" required class="form-field {{ $errors->has('password_confirmation') ? 'form-field-error' : '' }}">
+                                <label for="register-female-password-confirmation" class="form-label">{{ __('auth.register.form.password_confirmation_label') }}</label>
+                                <input id="register-female-password-confirmation" autocomplete="new-password" wire:model="password_confirmation" type="password" required class="form-field {{ $errors->has('password_confirmation') ? 'form-field-error' : '' }}">
                                 @error('password_confirmation')<p class="form-error">{{ $message }}</p>@enderror
                             </div>
                             <div class="consent-text">
@@ -406,25 +411,25 @@
                         x-transition:leave-end="opacity-0">
                         <form wire:submit="register">
                             <div>
-                                <label class="form-label">{{ __('auth.register.form.username_label') }}</label>
-                                <input wire:model="name" type="text" required class="form-field {{ $errors->has('name') ? 'form-field-error' : '' }}">
+                                <label for="register-male-name" class="form-label">{{ __('auth.register.form.username_label') }}</label>
+                                <input id="register-male-name" autocomplete="nickname" wire:model="name" type="text" required class="form-field {{ $errors->has('name') ? 'form-field-error' : '' }}">
                                 @error('name')<p class="form-error">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label class="form-label">{{ __('auth.register.form.email_label') }}</label>
-                                <input wire:model="email" type="email" required
+                                <label for="register-male-email" class="form-label">{{ __('auth.register.form.email_label') }}</label>
+                                <input id="register-male-email" autocomplete="email" wire:model="email" type="email" required
                                     @input="emailValue = $event.target.value; emailHasAt = emailValue.includes('@')"
                                     class="form-field {{ $errors->has('email') ? 'form-field-error' : '' }}" x-bind:class="{ 'form-field-error': (emailValue.length > 0 && !emailHasAt) || {{ $errors->has('email') ? 'true' : 'false' }} }">
                                 @error('email')<p class="form-error">{{ $message }}</p>@else<p x-show="emailValue.length > 0 && !emailHasAt" class="form-error" x-cloak>{{ __('auth.register.form.email_invalid') }}</p>@enderror
                             </div>
                             <div>
-                                <label class="form-label">{{ __('auth.register.form.password_create_label') }}</label>
-                                <input wire:model="password" type="password" required class="form-field {{ $errors->has('password') ? 'form-field-error' : '' }}">
+                                <label for="register-male-password" class="form-label">{{ __('auth.register.form.password_create_label') }}</label>
+                                <input id="register-male-password" autocomplete="new-password" wire:model="password" type="password" required class="form-field {{ $errors->has('password') ? 'form-field-error' : '' }}">
                                 @error('password')<p class="form-error">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label class="form-label">{{ __('auth.register.form.password_confirmation_label') }}</label>
-                                <input wire:model="password_confirmation" type="password" required class="form-field {{ $errors->has('password_confirmation') ? 'form-field-error' : '' }}">
+                                <label for="register-male-password-confirmation" class="form-label">{{ __('auth.register.form.password_confirmation_label') }}</label>
+                                <input id="register-male-password-confirmation" autocomplete="new-password" wire:model="password_confirmation" type="password" required class="form-field {{ $errors->has('password_confirmation') ? 'form-field-error' : '' }}">
                                 @error('password_confirmation')<p class="form-error">{{ $message }}</p>@enderror
                             </div>
                             <div class="consent-text">
@@ -450,7 +455,7 @@
             <div>
                 <!-- Header -->
                 <div class="modal-header">
-                    <h2 class="modal-title">{{ __('auth.register.title') }}</h2>
+                    <h2 class="modal-title" id="register-modal-title">{{ __('auth.register.title') }}</h2>
                     <h2 class="modal-subtitle">
                         @if($gender === 'female')
                             {{ __('auth.register.subtitle_female') }}
@@ -464,14 +469,14 @@
                 <form wire:submit="register" class="form-container space-y-2 sm:space-y-2.5 md:space-y-3">
                     <!-- Registration Error -->
                     @error('registration')
-                    <div class="form-alert">
+                    <div class="form-alert" role="alert">
                         {{ $message }}
                     </div>
                     @enderror
                     <!-- Name -->
                     <div>
-                        <label class="form-label">{{ __('auth.register.form.username_label') }}</label>
-                        <input wire:model="name"
+                        <label for="register-step2-name" class="form-label">{{ __('auth.register.form.username_label') }}</label>
+                        <input id="register-step2-name" autocomplete="nickname" wire:model="name"
                             type="text"
                             required
                             class="form-field {{ $errors->has('name') ? 'form-field-error' : '' }}">
@@ -482,8 +487,8 @@
 
                     <!-- Email -->
                     <div>
-                        <label class="form-label">{{ __('auth.register.form.email_label') }}</label>
-                        <input wire:model="email"
+                        <label for="register-step2-email" class="form-label">{{ __('auth.register.form.email_label') }}</label>
+                        <input id="register-step2-email" autocomplete="email" wire:model="email"
                             type="email"
                             required
                             @input="emailValue = $event.target.value; emailHasAt = emailValue.includes('@')"
@@ -493,8 +498,8 @@
 
                     <!-- Password -->
                     <div>
-                        <label class="form-label">{{ __('auth.register.form.password_create_label') }}</label>
-                        <input wire:model="password"
+                        <label for="register-step2-password" class="form-label">{{ __('auth.register.form.password_create_label') }}</label>
+                        <input id="register-step2-password" autocomplete="new-password" wire:model="password"
                             type="password"
                             required
                             class="form-field {{ $errors->has('password') ? 'form-field-error' : '' }}">
@@ -505,8 +510,8 @@
 
                     <!-- Confirm Password -->
                     <div>
-                        <label class="form-label">{{ __('auth.register.form.password_confirmation_label') }}</label>
-                        <input wire:model="password_confirmation"
+                        <label for="register-step2-password-confirmation" class="form-label">{{ __('auth.register.form.password_confirmation_label') }}</label>
+                        <input id="register-step2-password-confirmation" autocomplete="new-password" wire:model="password_confirmation"
                             type="password"
                             required
                             class="form-field {{ $errors->has('password_confirmation') ? 'form-field-error' : '' }}">
@@ -538,7 +543,7 @@
             <!-- Step 3: Success Message -->
             <div class="text-center">
                 <div class="modal-header">
-                    <h2 class="modal-title">{{ __('auth.register.title') }}</h2>
+                    <h2 class="modal-title" id="register-modal-title">{{ __('auth.register.title') }}</h2>
                     <h2 class="modal-subtitle">
                         @if($gender === 'female')
                             {{ __('auth.register.subtitle_female') }}

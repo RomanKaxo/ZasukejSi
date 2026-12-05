@@ -23,6 +23,8 @@ use Filament\Support\Icons\Heroicon;
  * It is a legal notice, so the operator has to be able to change the wording
  * without a deploy — and to switch the whole thing off, which is why the flag
  * lives next to the text rather than in a config file.
+ *
+ * @property-read Schema $form
  */
 class ManageAgeGate extends Page
 {

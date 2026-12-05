@@ -6,6 +6,7 @@ use App\Models\ScrapeItem;
 use App\Models\ScrapeSource;
 use App\Services\Scraping\DuplicateFinder;
 use App\Services\Scraping\ScrapeItemImporter;
+use App\Services\Scraping\ScraperGate;
 use Illuminate\Console\Command;
 use Throwable;
 
@@ -33,6 +34,12 @@ class ScrapeImportCommand extends Command
 
     public function handle(ScrapeItemImporter $importer, DuplicateFinder $duplicates): int
     {
+        if (! ScraperGate::open()) {
+            $this->error(ScraperGate::MESSAGE);
+
+            return self::FAILURE;
+        }
+
         $query = ScrapeItem::query();
 
         if ($slug = $this->argument('source')) {

@@ -6,12 +6,16 @@ use App\Models\Page;
 use App\Models\Profile;
 use App\Models\ProfileView;
 use App\Models\Segment;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
+/**
+ * @property-read LengthAwarePaginator<int, Profile> $profiles
+ */
 class ProfileList extends Component
 {
     use WithPagination;

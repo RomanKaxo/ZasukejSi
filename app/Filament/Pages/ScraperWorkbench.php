@@ -34,6 +34,8 @@ use Throwable;
  * Here one page is fetched once and every question is answered against it: how
  * the site is built, what it publishes about itself, and what each field map
  * actually returns. Nothing is written, nothing is queued.
+ *
+ * @property-read Schema $form
  */
 class ScraperWorkbench extends Page
 {

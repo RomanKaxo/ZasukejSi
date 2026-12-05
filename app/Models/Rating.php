@@ -66,6 +66,8 @@ class Rating extends Model
 
     /**
      * Get the profile that owns the rating.
+     *
+     * @return BelongsTo<Profile, $this>
      */
     public function profile(): BelongsTo
     {
@@ -74,6 +76,8 @@ class Rating extends Model
 
     /**
      * Get the user that created the rating.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {

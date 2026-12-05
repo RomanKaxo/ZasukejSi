@@ -15,3 +15,6 @@ parameters:
         - bootstrap/app.php
     tmpDir: storage/framework/cache/phpstan
     reportUnmatchedIgnoredErrors: false
+    # Modely deklarují casty v metodě casts(); bez tohoto přepínače je Larastan
+    # nečte a datetime/array atributy by viděl jako string.
+    parseModelCastsMethod: true

@@ -4,11 +4,13 @@ namespace App\Filament\Resources\ScrapeSources\Pages;
 
 use App\Filament\Resources\ScrapeSources\Concerns\HandlesGuidedSettings;
 use App\Filament\Resources\ScrapeSources\ScrapeSourceResource;
+use App\Models\ScrapeSource;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 
+/** @extends EditRecord<ScrapeSource> */
 class EditScrapeSource extends EditRecord
 {
     use HandlesGuidedSettings;

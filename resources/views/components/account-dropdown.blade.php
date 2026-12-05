@@ -29,7 +29,7 @@
         <span aria-hidden="true" class="absolute" style="top: -10px; left: 127px; width: 13px; height: 10px; background: radial-gradient(13px 10px at 0 0, transparent 98%, #DD3888 100%);"></span>
         <span aria-hidden="true" class="absolute" style="top: -10px; left: 140px; width: 60px; height: 10px; background-color: #DD3888;"></span>
         <span aria-hidden="true" class="absolute" style="top: -10px; left: 200px; width: 13px; height: 10px; background: radial-gradient(13px 10px at 100% 0, transparent 98%, #DD3888 100%);"></span>
-        <nav class="w-full px-5">
+        <nav class="w-full px-5" aria-label="{{ __('front.nav.myaccount') }}">
             <ul>
                 @php
                     // Podle pohlaví, ne podle „není muž".

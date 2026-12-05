@@ -32,5 +32,6 @@
 <span {{ $attributes->merge([
         'class' => 'empty-value',
         'style' => 'color:currentColor;opacity:0.45;',
+        'role' => 'img',
         'aria-label' => __('front.common.not_specified'),
     ]) }}>{{ $emptyLabel }}</span>

@@ -22,7 +22,7 @@ class Page extends Model implements HasMedia
     /**
      * The attributes that are mass assignable.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $fillable = [
         'title',
@@ -40,7 +40,7 @@ class Page extends Model implements HasMedia
     /**
      * The attributes that should be cast.
      *
-     * @var array<string, string>
+     * @return array<string, string>
      */
     protected function casts(): array
     {
@@ -161,7 +161,7 @@ class Page extends Model implements HasMedia
      */
     public function aproximateReadingTime(): int
     {
-        if (! $this->content || ! is_array($this->content)) {
+        if (! $this->content) {
             return 0;
         }
 

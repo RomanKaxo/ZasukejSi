@@ -3,6 +3,7 @@
 namespace App\Services\Scraping;
 
 use App\Models\ScrapeSource;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Throwable;
 
@@ -64,10 +65,10 @@ class SitemapReader
     /**
      * Addresses from a sitemap, following index files.
      *
-     * @param  Carbon|null  $changedSince  Only entries the site says moved after this.
+     * @param  CarbonInterface|null  $changedSince  Only entries the site says moved after this.
      * @return array<int, string>
      */
-    public function urls(ScrapeSource $source, string $sitemapUrl, ?Carbon $changedSince = null, int $depth = 0): array
+    public function urls(ScrapeSource $source, string $sitemapUrl, ?CarbonInterface $changedSince = null, int $depth = 0): array
     {
         if ($depth >= self::MAX_DEPTH) {
             return [];
@@ -128,7 +129,7 @@ class SitemapReader
      *
      * @return array<int, string>
      */
-    public function detailUrls(ScrapeSource $source, ?Carbon $changedSince = null): array
+    public function detailUrls(ScrapeSource $source, ?CarbonInterface $changedSince = null): array
     {
         $pattern = $source->setting('detail_url_pattern');
         $found = [];
@@ -155,7 +156,7 @@ class SitemapReader
     }
 
     /** Whether a sitemap entry claims to have changed after a date. */
-    private function movedSince(\SimpleXMLElement $entry, Carbon $since): bool
+    private function movedSince(\SimpleXMLElement $entry, CarbonInterface $since): bool
     {
         $lastmod = trim((string) ($entry->lastmod ?? ''));
 

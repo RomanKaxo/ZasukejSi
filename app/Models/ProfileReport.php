@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProfileReport extends Model
 {
@@ -14,12 +15,18 @@ class ProfileReport extends Model
         'screenshot_path',
     ];
 
-    public function profile()
+    /**
+     * @return BelongsTo<Profile, $this>
+     */
+    public function profile(): BelongsTo
     {
         return $this->belongsTo(Profile::class);
     }
 
-    public function reporter()
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function reporter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reporter_id');
     }

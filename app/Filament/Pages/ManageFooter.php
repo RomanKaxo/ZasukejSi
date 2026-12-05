@@ -21,6 +21,8 @@ use Filament\Support\Icons\Heroicon;
  * ordinary translation keys, which the translations screen could already edit —
  * but only if you knew which keys to look for. This is the same data, gathered
  * on one screen in the order the footer draws it.
+ *
+ * @property-read Schema $form
  */
 class ManageFooter extends Page
 {

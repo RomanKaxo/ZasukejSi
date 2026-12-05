@@ -19,6 +19,9 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
 
+/**
+ * @property-read array<int, string> $bustSizeOptions
+ */
 class ProfileForm extends Component
 {
     protected array $publishRequiredFields = [
@@ -442,7 +445,7 @@ class ProfileForm extends Component
 
         usort($rows, fn ($a, $b) => ($a['time_hours'] ?? 0) <=> ($b['time_hours'] ?? 0));
 
-        return array_values($rows);
+        return $rows;
     }
 
     /**

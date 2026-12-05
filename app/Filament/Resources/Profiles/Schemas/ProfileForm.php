@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Profiles\Schemas;
 use App\Filament\Blocks\Faq;
 use App\Models\City;
 use App\Models\Currency;
+use App\Models\Profile;
 use App\Models\ProfileAttributeOption;
 use App\Models\Service;
 use App\Support\Availability;
@@ -33,6 +34,7 @@ class ProfileForm
         $user = Auth::user();
         $isAdmin = $user?->hasRole('admin') ?? false;
         $record = $schema->getRecord();
+        $record = $record instanceof Profile ? $record : null;
         $profileUrl = ($record && $record->exists && $record->id)
                     ? route('profiles.show', ['id' => $record->id])
                     : null;
@@ -58,7 +60,7 @@ class ProfileForm
                         }
 
                         $name = $subscription->subscriptionType?->getTranslation('name', app()->getLocale())
-                            ?? $subscription->subscriptionType?->slug
+                            ?? $subscription->subscriptionType->slug
                             ?? '—';
 
                         return __('profiles.form.subscription_active', [
@@ -369,7 +371,7 @@ class ProfileForm
                 Select::make('price_currency')
                     ->label(__('profiles.form.price_currency'))
                     ->options(fn () => Currency::options())
-                    ->default(fn () => Currency::base()?->code ?? Currencies::CZK)
+                    ->default(fn () => Currency::base()->code ?? Currencies::CZK)
                     ->required()
                     ->live()
                     ->helperText(__('profiles.form.price_currency_helper')),

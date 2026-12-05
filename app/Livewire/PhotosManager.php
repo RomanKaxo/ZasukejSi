@@ -2,8 +2,11 @@
 
 namespace App\Livewire;
 
+use App\Models\Media;
+use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -14,6 +17,12 @@ class PhotosManager extends Component
 
     // Image upload properties
     public $images = [];
+
+    // Upload into the (empty) main photo slot: a function of its own, apart from "Add more".
+    public $mainImage = null;
+
+    // Proof photo of the verification request, kept as a temporary upload until it is submitted.
+    public $verificationImage = null;
 
     public $existingImages = [];
 
@@ -62,15 +71,33 @@ class PhotosManager extends Component
         $allImages = $profile->getMedia('profile-images');
         $this->existingImages = $allImages;
 
-        // Find main photo (marked as main or first image)
-        $this->mainPhoto = $allImages->first(function ($media) {
-            return $media->getCustomProperty('is_main', false);
-        }) ?? $allImages->first();
+        $this->mainPhoto = $this->resolveMainPhoto($allImages);
 
         // Other photos are all except main (re-indexed so Blade loops behave)
         $this->otherPhotos = $allImages->filter(function ($media) {
             return $this->mainPhoto ? $media->id !== $this->mainPhoto->id : true;
         })->values();
+    }
+
+    /**
+     * The photo flagged as main, or null when the main slot is empty.
+     *
+     * Deleting the main photo leaves the slot empty on purpose (nothing is
+     * promoted). shortcut: a profile whose photos never carried the flag
+     * (seeded, admin-uploaded) keeps showing its first photo as main, the same
+     * as the public pages do; upload/delete write the flag explicitly.
+     *
+     * @param  Collection<int, Media>  $images
+     */
+    protected function resolveMainPhoto(Collection $images): ?Media
+    {
+        $flagged = $images->first(fn ($media) => $media->getCustomProperty('is_main', false));
+
+        if ($flagged || $images->contains(fn ($media) => $media->hasCustomProperty('is_main'))) {
+            return $flagged;
+        }
+
+        return $images->first();
     }
 
     /**
@@ -135,13 +162,45 @@ class PhotosManager extends Component
             return;
         }
 
-        // Set verification status to pending
-        $this->mainPhoto->setCustomProperty('verification_status', self::STATUS_PENDING);
-        $this->mainPhoto->setCustomProperty('verification_requested_at', now()->toISOString());
-        $this->mainPhoto->save();
+        // The request is a proof photo (not a video); a rejected request is
+        // resubmitted with a new one.
+        $this->validate([
+            'verificationImage' => 'required|image|mimes:jpg,jpeg,png,webp|max:20480',
+        ], [
+            'verificationImage.required' => __('front.profiles.photos.verify_photo_required'),
+            'verificationImage.image' => __('front.profiles.photos.verify_photo_invalid'),
+            'verificationImage.mimes' => __('front.profiles.photos.verify_photo_invalid'),
+            'verificationImage.max' => __('front.profiles.photos.verify_photo_invalid'),
+        ]);
+
+        $profile = $user->profile;
+        // Own profile only: the request is bound to the main photo of the signed-in user.
+        $mainPhoto = $profile->getMedia('profile-images')->firstWhere('id', $this->mainPhoto->id);
+        if (! $mainPhoto) {
+            return;
+        }
+
+        // Single-file private collection: a resubmission replaces the old proof.
+        // The stored name is random (hashName), nothing comes from the upload's own name.
+        $proof = $profile->addMedia($this->verificationImage->path())
+            ->usingName('verification-photo')
+            ->usingFileName($this->verificationImage->hashName())
+            ->toMediaCollection(Profile::VERIFICATION_PHOTO_COLLECTION);
+
+        // The admin queue reads these properties (badge, filter, approve/reject).
+        // Flag the main photo explicitly so approving it also sets the profile badge.
+        $mainPhoto->setCustomProperty('is_main', true);
+        $mainPhoto->setCustomProperty('verification_status', self::STATUS_PENDING);
+        $mainPhoto->setCustomProperty('verification_requested_at', now()->toISOString());
+        $mainPhoto->setCustomProperty('verification_photo_id', $proof->id);
+        $mainPhoto->forgetCustomProperty('rejected_at');
+        $mainPhoto->forgetCustomProperty('rejected_by');
+        $mainPhoto->save();
+
+        $this->verificationImage = null;
 
         // Reload images
-        $this->loadImages($user->profile->fresh());
+        $this->loadImages($profile->fresh());
         session()->flash('message', __('front.profiles.photos.verification_requested'));
     }
 
@@ -184,21 +243,31 @@ class PhotosManager extends Component
             return;
         }
 
-        $wasMain = (bool) $media->getCustomProperty('is_main', false);
+        // The configured media model is App\Models\Media; the analyser only
+        // sees the library's base class here.
+        /** @var Collection<int, Media> $photos */
+        $photos = $user->profile->getMedia('profile-images');
+        $wasMain = $this->resolveMainPhoto($photos)?->is($media) ?? false;
+        $hadRequest = filled($media->getCustomProperty('verification_status'));
         $media->delete();
 
         $profile = $user->profile->fresh();
 
-        // If the main photo was removed, promote the next available one so the
-        // profile never ends up without a designated main image.
+        // Deleting the main photo leaves the main slot empty: nothing is promoted.
+        // Pin the rest as "other" so a missing flag never turns one into main.
         if ($wasMain) {
-            $next = $profile->getMedia('profile-images')->first();
-
-            if ($next) {
-                $next->setCustomProperty('is_main', true);
-                $next->save();
-                $profile = $profile->fresh();
+            foreach ($profile->getMedia('profile-images') as $other) {
+                if ($other->getCustomProperty('is_main', null) !== false) {
+                    $other->setCustomProperty('is_main', false);
+                    $other->save();
+                }
             }
+            $profile = $profile->fresh();
+        }
+
+        // The proof photo belongs to the request on the deleted photo: keep no orphan.
+        if ($hadRequest) {
+            $profile->clearMediaCollection(Profile::VERIFICATION_PHOTO_COLLECTION);
         }
 
         $this->loadImages($profile);
@@ -238,9 +307,7 @@ class PhotosManager extends Component
 
         // Handle image uploads
         if (! empty($this->images)) {
-            $isFirst = $profile->getMedia('profile-images')->isEmpty();
-
-            foreach ($this->images as $index => $image) {
+            foreach ($this->images as $image) {
                 if ($image instanceof UploadedFile) {
                     // Add each file individually to the media collection
                     $media = $profile->addMedia($image->path())
@@ -248,7 +315,8 @@ class PhotosManager extends Component
                         ->usingFileName($image->hashName())
                         ->withCustomProperties([
                             'verification_status' => null,
-                            'is_main' => $isFirst && $index === 0,
+                            // "Add more" only ever adds to the other photos.
+                            'is_main' => false,
                         ])
                         ->toMediaCollection('profile-images');
                 }
@@ -266,6 +334,61 @@ class PhotosManager extends Component
             // hiding the new photos and the success message.
             $this->dispatch('photos-uploaded');
         }
+    }
+
+    /**
+     * Picking a file for the empty main slot saves it straight away.
+     */
+    public function updatedMainImage(): void
+    {
+        $this->uploadMainPhoto();
+    }
+
+    /**
+     * Add the main photo (a separate function from "Add more").
+     */
+    public function uploadMainPhoto()
+    {
+        $this->validate([
+            'mainImage' => 'required|image|mimes:jpg,jpeg,png,webp,gif|max:20480', // Max 20MB
+        ]);
+
+        $user = Auth::user();
+
+        if (! $user->profile) {
+            return;
+        }
+
+        $profile = $user->profile;
+
+        if ($this->remainingPhotoSlots() < 1) {
+            $this->addError('mainImage', __('front.profiles.photos.limit_reached', ['max' => self::MAX_PHOTOS]));
+
+            return;
+        }
+
+        // A main photo that is already there is demoted to "other", never deleted.
+        foreach ($profile->getMedia('profile-images') as $existing) {
+            if ($existing->getCustomProperty('is_main', null) !== false) {
+                $existing->setCustomProperty('is_main', false);
+                $existing->save();
+            }
+        }
+
+        $profile->addMedia($this->mainImage->path())
+            ->usingName($this->mainImage->getClientOriginalName())
+            ->usingFileName($this->mainImage->hashName())
+            ->withCustomProperties([
+                'verification_status' => null,
+                'is_main' => true,
+            ])
+            ->toMediaCollection('profile-images');
+
+        $this->mainImage = null;
+
+        $this->loadImages($profile->fresh());
+
+        session()->flash('message', __('front.profiles.photos.success'));
     }
 
     protected function loadVideo($profile)

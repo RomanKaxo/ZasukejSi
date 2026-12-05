@@ -60,6 +60,9 @@ class ScrapeFieldMap extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<ScrapeSource, $this>
+     */
     public function source(): BelongsTo
     {
         return $this->belongsTo(ScrapeSource::class, 'scrape_source_id');

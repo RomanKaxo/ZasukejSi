@@ -840,6 +840,15 @@ return [
             'video_tip_1' => 'Keep it short (15-60 seconds)',
             'video_tip_2' => 'Good lighting and clear audio',
             'video_tip_3' => 'Show your personality',
+            // Main photo slot and verification photo (client request 5. 12. 2026)
+            'add_main_line1' => 'Add',
+            'add_main_line2' => 'main photo',
+            'verify_photo_add_line1' => 'Add',
+            'verify_photo_add_line2' => 'verification photo',
+            'verify_photo_selected_line1' => 'Photo',
+            'verify_photo_selected_line2' => 'selected',
+            'verify_photo_required' => 'Please add a verification photo.',
+            'verify_photo_invalid' => 'Please upload a JPG, PNG or WebP image up to 20 MB.',
         ],
         'rating' => [
             'no_ratings' => 'No ratings yet',

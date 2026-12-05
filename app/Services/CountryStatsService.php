@@ -80,7 +80,7 @@ class CountryStatsService
     {
         return $this->countries()
             ->firstWhere('code', strtoupper($code))
-            ?->regions ?? collect();
+            ->regions ?? collect();
     }
 
     /**

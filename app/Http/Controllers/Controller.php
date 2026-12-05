@@ -51,7 +51,7 @@ abstract class Controller
     private function getPublicProfiles(Request $request, bool $forApi = false): LengthAwarePaginator
     {
         $query = Profile::query()
-            ->with(['user:id,name,last_activity']) // Only load necessary user data
+            ->with(['user:id,name,last_activity,gender']) // Only load necessary user data
             ->public() // Only public profiles
             ->approved() // Only approved profiles
             ->select($this->getPublicProfileColumns()) // Limited columns for public view
@@ -111,7 +111,6 @@ abstract class Controller
             'id',
             'user_id',
             'display_name',
-            'gender',
             'age',
             'city',
             'about',
@@ -135,7 +134,7 @@ abstract class Controller
             'display_name' => $profile->getTranslation('display_name', $currentLocale)
                 ?: $profile->getTranslation('display_name', 'en')
                 ?: __('Anonymous Therapist'),
-            'gender' => $profile->gender,
+            'gender' => $profile->user?->gender,
             'age' => $profile->age,
             'city' => $profile->city,
             'about' => $profile->getTranslation('about', $currentLocale)

@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
 use Livewire\Component;
 
+/**
+ * @property-read list<string> $allRegions
+ */
 class SearchProfiles extends Component
 {
     // Search filters

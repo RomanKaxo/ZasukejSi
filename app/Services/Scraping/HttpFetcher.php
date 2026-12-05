@@ -179,6 +179,8 @@ class HttpFetcher
     /** The request builder every call shares: headers, timeout, proxy. */
     private function request(ScrapeSource $source): PendingRequest
     {
+        ScraperGate::assertOpen();
+
         $request = Http::withHeaders($this->headers($source))
             ->timeout((int) $source->setting('timeout'))
             ->retry(2, 1500, $this->worthRetrying(...), throw: false);
@@ -254,7 +256,7 @@ class HttpFetcher
     {
         $header = $response->header('Retry-After');
 
-        if ($header === null || $header === '') {
+        if ($header === '') {
             return null;
         }
 

@@ -62,7 +62,7 @@ class MembershipCheckoutController extends Controller
             'transferInstructions' => $awaiting
                 ? app(BankTransfer::class)->instructions(
                     $awaiting,
-                    (float) ($awaiting->type->price ?? 0),
+                    (float) ($awaiting->subscriptionType->price ?? 0),
                     'CZK',
                 )
                 : null,
@@ -159,7 +159,7 @@ class MembershipCheckoutController extends Controller
         $amount = $subscriptionType->priceIn($currency);
 
         if ($amount === null) {
-            $currency = Currency::base()?->code ?? Currencies::CZK;
+            $currency = Currency::base()->code ?? Currencies::CZK;
             $amount = $subscriptionType->priceIn($currency);
         }
 
@@ -183,7 +183,7 @@ class MembershipCheckoutController extends Controller
                         'currency' => strtolower($currency),
                         'unit_amount' => StripeGateway::amountInMinorUnits($amount, $currency),
                         'product_data' => [
-                            'name' => $subscriptionType->getTranslation('name', app()->getLocale()),
+                            'name' => (string) $subscriptionType->getTranslation('name', app()->getLocale()),
                         ],
                     ],
                 ]],
@@ -192,8 +192,8 @@ class MembershipCheckoutController extends Controller
                 // `member_user_id` is what tells the shared webhook this is a
                 // membership rather than a profile VIP tier.
                 'metadata' => [
-                    'member_user_id' => $user->id,
-                    'subscription_type_id' => $subscriptionType->id,
+                    'member_user_id' => (string) $user->id,
+                    'subscription_type_id' => (string) $subscriptionType->id,
                 ],
             ]);
         } catch (\Throwable $e) {

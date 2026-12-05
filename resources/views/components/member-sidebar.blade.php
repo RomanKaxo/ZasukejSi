@@ -6,7 +6,7 @@
     class="hidden md:block w-full md:w-[210px] md:relative bg-white"
 >
     <!-- Navigation Menu -->
-    <nav class="p-6 md:p-0">
+    <nav class="p-6 md:p-0" aria-label="{{ __('a11y.member_navigation') }}">
         {{-- Figma: 210×50 buttons on a 60 px pitch (10 px gap). --}}
         <ul class="space-y-[10px]">
             {{-- Ratings Section --}}

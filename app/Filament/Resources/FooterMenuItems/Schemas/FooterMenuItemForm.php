@@ -69,7 +69,7 @@ class FooterMenuItemForm
                         Select::make('column')
                             ->label('Sloupec')
                             ->helperText('Návrh počítá se třemi sloupci.')
-                            ->options(array_combine(FooterMenuItem::COLUMNS, FooterMenuItem::COLUMNS))
+                            ->options(array_combine(FooterMenuItem::COLUMNS, array_map('strval', FooterMenuItem::COLUMNS)))
                             ->default(1)
                             ->required(),
 

@@ -115,7 +115,7 @@ class ProfileViewSeries
             $date = Carbon::parse($row->viewed_date);
             $bucket = $daily ? $date->toDateString() : $date->format('Y-m');
 
-            $buckets[$row->profile_id][$bucket] = ($buckets[$row->profile_id][$bucket] ?? 0) + (int) $row->total;
+            $buckets[$row->profile_id][$bucket] = ($buckets[$row->profile_id][$bucket] ?? 0) + (int) $row->getAttribute('total');
         }
 
         return $this->memo[$key] = $buckets;

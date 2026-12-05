@@ -24,7 +24,7 @@ class Country extends Model
     /** @var array<int, string> */
     public $translatable = ['name_override'];
 
-    /** @var array<int, string> */
+    /** @var list<string> */
     protected $fillable = [
         'code',
         'name_override',

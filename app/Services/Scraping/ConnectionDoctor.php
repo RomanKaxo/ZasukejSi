@@ -75,6 +75,8 @@ class ConnectionDoctor
      */
     public function diagnose(ScrapeSource $source, ?string $url = null): array
     {
+        ScraperGate::assertOpen();
+
         $url = $url ?: $source->base_url;
         $host = parse_url($url, PHP_URL_HOST) ?: '';
         $root = rtrim($source->base_url, '/');
@@ -207,8 +209,8 @@ class ConnectionDoctor
         return match (true) {
             str_contains($haystack, 'just a moment') || str_contains($haystack, 'enable javascript and cookies') => 'Cloudflare — kontrola prohlížeče (vyžaduje JavaScript)',
             str_contains($haystack, 'attention required') || str_contains($haystack, 'cf-error') => 'Cloudflare (stránka blokace)',
-            $response->header('cf-ray') !== '' && $response->header('cf-ray') !== null => 'Cloudflare (hlavička cf-ray)',
-            $response->header('x-datadome') !== '' && $response->header('x-datadome') !== null => 'DataDome',
+            $response->header('cf-ray') !== '' => 'Cloudflare (hlavička cf-ray)',
+            $response->header('x-datadome') !== '' => 'DataDome',
             str_contains($haystack, 'incapsula') || str_contains($haystack, '_incap_') => 'Imperva / Incapsula',
             str_contains($haystack, 'akamai') && str_contains($haystack, 'reference #') => 'Akamai',
             str_contains($haystack, 'access denied') || str_contains($haystack, 'přístup odepřen') => 'Obecná stránka „přístup odepřen"',

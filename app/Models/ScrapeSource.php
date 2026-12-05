@@ -339,16 +339,25 @@ class ScrapeSource extends Model
         'run_days' => null,
     ];
 
+    /**
+     * @return HasMany<ScrapeFieldMap, $this>
+     */
     public function fieldMaps(): HasMany
     {
         return $this->hasMany(ScrapeFieldMap::class)->orderBy('sort_order');
     }
 
+    /**
+     * @return HasMany<ScrapeRun, $this>
+     */
     public function runs(): HasMany
     {
         return $this->hasMany(ScrapeRun::class)->latest();
     }
 
+    /**
+     * @return HasMany<ScrapeItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(ScrapeItem::class);

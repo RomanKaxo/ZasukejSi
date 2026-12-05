@@ -3,13 +3,14 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;
+use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Auth\Events\Verified;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 
+/** @property User $record */
 class EditUser extends EditRecord
 {
     protected static string $resource = UserResource::class;
@@ -30,10 +31,7 @@ class EditUser extends EditRecord
                     $user = $this->record;
 
                     if ($user->markEmailAsVerified()) {
-                        // Cast to ensure type compatibility for the Verified event
-                        if ($user instanceof MustVerifyEmail) {
-                            event(new Verified($user));
-                        }
+                        event(new Verified($user));
 
                         Notification::make()
                             ->title('Email Verified')

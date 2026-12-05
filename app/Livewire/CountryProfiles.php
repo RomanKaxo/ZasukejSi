@@ -4,10 +4,19 @@ namespace App\Livewire;
 
 use App\Models\Profile;
 use App\Services\CountryStatsService;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
+/**
+ * Computed properties (getXProperty accessors), read as `$this->countries` etc.
+ *
+ * @property-read Collection<int, object{country_code: string, country_name: string, profiles_count: int, regions: Collection<int, array{region: string, profiles_count: int}>}> $countries
+ * @property-read LengthAwarePaginator<int, Profile> $profiles
+ * @property-read object{country_code: string, country_name: string}|null $selectedCountry
+ */
 class CountryProfiles extends Component
 {
     use WithPagination;

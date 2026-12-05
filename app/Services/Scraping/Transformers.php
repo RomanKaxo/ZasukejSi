@@ -39,7 +39,7 @@ class Transformers
     }
 
     /**
-     * @param  array<int, string|array{0: string, 1: mixed}>  $transforms
+     * @param  array<int, string|array{0?: string, 1?: mixed}>  $transforms
      */
     public function apply(mixed $value, array $transforms, array $context = []): mixed
     {

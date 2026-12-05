@@ -30,6 +30,12 @@ return [
         'unpublished' => 'Nezveřejněný',
         'membership' => 'Členství',
         'membership_active' => 'Aktivní',
+        'men' => 'Muži',
+        'women' => 'Ženy',
+        'premium' => 'premium',
+        'premium_until' => 'Premium do',
+        'country' => 'Země',
+        'city' => 'Město',
     ],
 
     'values' => [
@@ -124,6 +130,8 @@ return [
             'edit_verification' => 'Upravit ověření fotografie',
             'change_status' => 'Změnit stav',
             'status_updated' => 'Stav ověření byl aktualizován',
+            'verification_photo' => 'Ověřovací fotografie',
+            'no_verification_photo' => 'Bez ověřovací fotografie (starší žádost)',
             'status' => [
                 'pending' => 'Čeká',
                 'verified' => 'Ověřeno',

@@ -56,6 +56,8 @@ class ScrapeItemImporter
 
     public function import(ScrapeItem $item, bool $withImages = true): Profile
     {
+        ScraperGate::assertOpen();
+
         if ($item->status === ScrapeItem::STATUS_IMPORTED && $item->imported_profile_id) {
             throw new RuntimeException('Položka už byla importována.');
         }
@@ -173,6 +175,8 @@ class ScrapeItemImporter
      */
     public function attachTo(ScrapeItem $item, Profile $profile, bool $withImages = true): Profile
     {
+        ScraperGate::assertOpen();
+
         if ($item->imported_profile_id !== null && $item->imported_profile_id !== $profile->id) {
             throw new RuntimeException('Položka už patří k jinému profilu. Nejdřív ji od něj odpojte.');
         }

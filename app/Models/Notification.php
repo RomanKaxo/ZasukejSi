@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Lang;
 
 class Notification extends Model
@@ -60,15 +62,20 @@ class Notification extends Model
         return $query->where('audience', '!=', self::AUDIENCE_ADMIN);
     }
 
-    public function user()
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
     /**
      * Per-user read/archived state, used only for global notifications.
+     *
+     * @return HasMany<NotificationUserState, $this>
      */
-    public function userStates()
+    public function userStates(): HasMany
     {
         return $this->hasMany(NotificationUserState::class);
     }

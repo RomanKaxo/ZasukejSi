@@ -4,6 +4,8 @@
     x-init="$watch('show', v => { document.body.style.overflow = v ? 'hidden' : ''; if (v) { document.body.classList.add('modal-open') } else { document.body.classList.remove('modal-open') } })"
     x-on:keydown.escape.window="if (show) { show = false; $wire.hide() }">
     <div x-show="show"
+        x-trap.inert="show"
+        role="dialog" aria-modal="true" aria-labelledby="report-modal-title"
         x-transition.opacity.duration.300ms
         x-cloak
         class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
@@ -132,34 +134,34 @@
                         <x-icons name="TriangleAlert" class="w-full h-full" style="color:#DD3888;" />
                     </div>
 
-                    <h2 style="width:280px;height:40px;margin:0 auto 16px;font-family:'Poppins',sans-serif;font-weight:700;font-size:36px;color:#5C2D62;text-align:center;">
+                    <h2 id="report-modal-title" style="width:280px;height:40px;margin:0 auto 16px;font-family:'Poppins',sans-serif;font-weight:700;font-size:36px;color:#5C2D62;text-align:center;">
                         {{ __('front.profiles.detail_page.report_modal.title') }}
                     </h2>
 
                     <form wire:submit="submit">
                         <div class="report-modal-panel">
                             <div style="flex-shrink:0;">
-                                <label class="report-modal-field-label">{{ __('front.profiles.detail_page.report_modal.email_label') }}</label>
-                                <input type="email" wire:model="email" class="report-modal-input" required>
+                                <label for="report-email" class="report-modal-field-label">{{ __('front.profiles.detail_page.report_modal.email_label') }}</label>
+                                <input type="email" id="report-email" autocomplete="email" wire:model="email" class="report-modal-input" required>
                                 @error('email')
                                     <p style="color:#DD3888;font-size:12px;margin-top:4px;">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div style="flex-shrink:0;">
-                                <label class="report-modal-field-label">{{ __('front.profiles.detail_page.report_modal.message_label') }}</label>
-                                <textarea wire:model="message" class="report-modal-textarea" required></textarea>
+                                <label for="report-message" class="report-modal-field-label">{{ __('front.profiles.detail_page.report_modal.message_label') }}</label>
+                                <textarea id="report-message" wire:model="message" class="report-modal-textarea" required></textarea>
                                 @error('message')
                                     <p style="color:#DD3888;font-size:12px;margin-top:4px;">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div style="flex-shrink:0;" x-data="{ fileName: '' }">
-                                <label class="report-modal-field-label">{{ __('front.profiles.detail_page.report_modal.screenshot_label') }}</label>
+                                <label for="report-screenshot" class="report-modal-field-label">{{ __('front.profiles.detail_page.report_modal.screenshot_label') }}</label>
                                 <label class="report-modal-input report-modal-file">
                                     <span class="report-modal-file-btn">{{ __('front.profiles.detail_page.report_modal.choose_file') }}</span>
                                     <span class="report-modal-file-name" x-text="fileName || '{{ __('front.profiles.detail_page.report_modal.no_file') }}'"></span>
-                                    <input type="file" wire:model="screenshot" accept="image/*" style="display:none;"
+                                    <input type="file" id="report-screenshot" wire:model="screenshot" accept="image/*" class="sr-only"
                                         @change="fileName = $event.target.files[0]?.name || ''">
                                 </label>
                                 <div wire:loading wire:target="screenshot" style="font-size:11px;color:#5C5C5C;margin-top:4px;">{{ __('front.profiles.detail_page.report_modal.uploading') }}</div>
@@ -186,7 +188,7 @@
                         <x-icons name="TriangleAlert" class="w-full h-full" style="color:#DD3888;" />
                     </div>
 
-                    <h2 style="width:280px;height:40px;margin:0 auto 16px;font-family:'Poppins',sans-serif;font-weight:700;font-size:36px;color:#5C2D62;text-align:center;">
+                    <h2 id="report-modal-title" style="width:280px;height:40px;margin:0 auto 16px;font-family:'Poppins',sans-serif;font-weight:700;font-size:36px;color:#5C2D62;text-align:center;">
                         {{ __('front.profiles.detail_page.report_modal.title') }}
                     </h2>
 

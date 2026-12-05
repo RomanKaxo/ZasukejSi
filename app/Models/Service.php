@@ -3,8 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Spatie\Translatable\HasTranslations;
 
+/**
+ * The `profile_service` pivot row. Only present on a service that was loaded
+ * through Profile::services(); both columns are read raw (JSON text for `prices`).
+ *
+ * @property-read object{prices: string|null, note: string|null}|null $pivot
+ */
 class Service extends Model
 {
     use HasTranslations;
@@ -19,7 +26,7 @@ class Service extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -31,7 +38,7 @@ class Service extends Model
     /**
      * The attributes that should be cast.
      *
-     * @var array<string, string>
+     * @return array<string, string>
      */
     protected function casts(): array
     {
@@ -42,8 +49,10 @@ class Service extends Model
 
     /**
      * Get the profiles that have this service.
+     *
+     * @return BelongsToMany<Profile, $this>
      */
-    public function profiles()
+    public function profiles(): BelongsToMany
     {
         return $this->belongsToMany(Profile::class, 'profile_service')
             ->withTimestamps();

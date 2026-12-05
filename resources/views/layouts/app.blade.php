@@ -25,11 +25,12 @@
 </head>
 <body class="font-poppins antialiased text-text-default relative bg-white md:bg-transparent">
     <div id="app" class="overflow-x-hidden bg-white md:bg-transparent">
+        <a href="#main-content" class="skip-link">{{ __('a11y.skip_to_content') }}</a>
         <!-- Navigation -->
         <x-navbar /> 
 
         <!-- Main Content -->
-        <main class="flex-1 bg-white md:bg-transparent">
+        <main id="main-content" tabindex="-1" class="flex-1 bg-white md:bg-transparent">
             @yield('content')
         </main>
 

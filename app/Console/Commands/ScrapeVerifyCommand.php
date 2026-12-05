@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\ScrapeSource;
 use App\Services\Scraping\ProfileExistenceChecker;
+use App\Services\Scraping\ScraperGate;
 use Illuminate\Console\Command;
 use Throwable;
 
@@ -26,6 +27,12 @@ class ScrapeVerifyCommand extends Command
 
     public function handle(ProfileExistenceChecker $checker): int
     {
+        if (! ScraperGate::open()) {
+            $this->error(ScraperGate::MESSAGE);
+
+            return self::FAILURE;
+        }
+
         $query = ScrapeSource::query()->where('is_enabled', true);
 
         if ($slug = $this->option('source')) {

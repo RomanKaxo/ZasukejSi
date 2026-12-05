@@ -28,6 +28,8 @@ use Filament\Support\Icons\Heroicon;
  * Both settings here used to be magic numbers in code: the rating presets were
  * written into the member ratings blade, and the simulated online share was a
  * literal 30 inside Profile::isOnline().
+ *
+ * @property-read Schema $form
  */
 class ManageSettings extends Page
 {

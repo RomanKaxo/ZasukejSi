@@ -55,7 +55,7 @@ class SubscriptionCheckoutController extends Controller
         $transferInstructions = $awaitingPayment
             ? app(BankTransfer::class)->instructions(
                 $awaitingPayment,
-                (float) ($awaitingPayment->type->price ?? 0),
+                (float) ($awaitingPayment->subscriptionType->price ?? 0),
                 'CZK',
             )
             : null;
@@ -74,7 +74,7 @@ class SubscriptionCheckoutController extends Controller
         $user = Auth::user();
         $profile = $user->profile;
 
-        abort_unless($profile, 403, __('front.subscription.no_profile'));
+        abort_unless($profile !== null, 403, __('front.subscription.no_profile'));
 
         // Jen aktivní tarif pro poskytovatelky (audit 1. 12. 2026, M3) –
         // stejná pravidla jako u členství.
@@ -126,15 +126,15 @@ class SubscriptionCheckoutController extends Controller
                     'currency' => 'czk',
                     'unit_amount' => (int) round($subscriptionType->price * 100),
                     'product_data' => [
-                        'name' => $subscriptionType->getTranslation('name', app()->getLocale()),
+                        'name' => (string) $subscriptionType->getTranslation('name', app()->getLocale()),
                     ],
                 ],
             ]],
             'success_url' => route('account.subscription.success').'?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url' => route('account.subscription.cancel'),
             'metadata' => [
-                'profile_id' => $profile->id,
-                'subscription_type_id' => $subscriptionType->id,
+                'profile_id' => (string) $profile->id,
+                'subscription_type_id' => (string) $subscriptionType->id,
             ],
         ]);
 

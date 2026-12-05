@@ -1240,7 +1240,7 @@
                 <div class="search-hero-field country">
                     <label class="search-hero-label" for="country-select">{{ __('front.profiles.search.country_and_town') }}</label>
                     <div class="search-select-wrap" x-bind:class="{ 'is-open': openCountry }">
-                        <button id="country-select" type="button" class="search-select-trigger" @click="openCountryPicker()">
+                        <button id="country-select" type="button" class="search-select-trigger" :aria-expanded="openCountry.toString()" @click="openCountryPicker()">
                             {{-- phone 360 px-16: nothing picked yet reads "All Countries" in grey. --}}
                             <span x-text="countryPicked ? (countryValue || @js(__('front.profiles.search.select_country'))) : @js(__('front.profiles.search.all_countries'))" x-bind:class="{ 'search-select-placeholder': !countryPicked }"></span>
                         </button>
@@ -1294,7 +1294,7 @@
                 <div class="search-hero-field region">
                     <label class="search-hero-label" for="region-select">{{ __('front.profiles.search.select_region') }}</label>
                     <div class="search-select-wrap" x-bind:class="{ 'is-open': openRegion }">
-                        <button id="region-select" type="button" class="search-select-trigger" @click="openRegion = !openRegion; openAge = false">
+                        <button id="region-select" type="button" class="search-select-trigger" :aria-expanded="openRegion.toString()" @click="openRegion = !openRegion; openAge = false">
                             <span x-text="regionLabels[regionValue] || regionValue"></span>
                         </button>
                         <span class="search-arrow-box" x-bind:class="{ 'is-selected': regionValue }">
@@ -1314,7 +1314,7 @@
                 <div class="search-hero-field age">
                     <label class="search-hero-label" for="age-select">{{ __('front.profiles.search.girl_age') }}</label>
                     <div class="search-select-wrap" x-bind:class="{ 'is-open': openAge }">
-                        <button id="age-select" type="button" class="search-select-trigger" @click="openAge = !openAge; openRegion = false">
+                        <button id="age-select" type="button" class="search-select-trigger" :aria-expanded="openAge.toString()" @click="openAge = !openAge; openRegion = false">
                             <span x-text="ages[ageValue] || ''"></span>
                         </button>
                         <span class="search-arrow-box" x-bind:class="{ 'is-selected': ageValue }">

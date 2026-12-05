@@ -73,6 +73,8 @@ class RobotsTxt
             return (self::$requestFactory)($userAgent, $timeout);
         }
 
+        ScraperGate::assertOpen();
+
         return Http::withHeaders(['User-Agent' => $userAgent])->timeout($timeout);
     }
 

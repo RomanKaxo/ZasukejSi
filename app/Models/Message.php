@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Message extends Model
@@ -20,12 +21,18 @@ class Message extends Model
         'read_at' => 'datetime',
     ];
 
-    public function fromUser()
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function fromUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'from_user_id');
     }
 
-    public function toUser()
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function toUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'to_user_id');
     }

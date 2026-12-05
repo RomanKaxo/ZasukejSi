@@ -142,3 +142,31 @@
 .swiper-pagination {
   bottom: 10px !important;
 }
+
+/* Accessibility (WCAG 2.4.1 skip link, 2.4.7 focus visible).
+   The ring shows only after the visitor pressed Tab (html.kbd-nav is set in
+   app.js and cleared on any pointer press), so mouse and touch users see the
+   approved look unchanged. Programmatic focus targets (tabindex="-1", e.g.
+   <main> after the skip link) get no ring. */
+html.kbd-nav :focus-visible:not([tabindex="-1"]):not(.sr-only),
+html.kbd-nav :has(> .sr-only:focus-visible) {
+  outline: 2px solid #DD3888 !important;
+  outline-offset: 2px !important;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483001;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #241E28;
+  font: 600 14px/1.2 'Poppins', sans-serif;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}

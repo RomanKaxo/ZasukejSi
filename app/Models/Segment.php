@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Spatie\Translatable\HasTranslations;
 
 class Segment extends Model
@@ -16,7 +17,7 @@ class Segment extends Model
     public $translatable = ['name'];
 
     /**
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -55,8 +56,10 @@ class Segment extends Model
 
     /**
      * Profiles this segment has been manually assigned to.
+     *
+     * @return BelongsToMany<Profile, $this>
      */
-    public function profiles()
+    public function profiles(): BelongsToMany
     {
         return $this->belongsToMany(Profile::class, 'profile_segment')
             ->withTimestamps();

@@ -30,6 +30,12 @@ return [
         'unpublished' => 'Not published',
         'membership' => 'Membership',
         'membership_active' => 'Active',
+        'men' => 'Men',
+        'women' => 'Women',
+        'premium' => 'premium',
+        'premium_until' => 'Premium until',
+        'country' => 'Country',
+        'city' => 'City',
     ],
 
     'values' => [
@@ -124,6 +130,8 @@ return [
             'edit_verification' => 'Edit Photo Verification',
             'change_status' => 'Change Status',
             'status_updated' => 'Verification status has been updated',
+            'verification_photo' => 'Verification photo',
+            'no_verification_photo' => 'No verification photo (older request)',
             'status' => [
                 'pending' => 'Pending',
                 'verified' => 'Verified',

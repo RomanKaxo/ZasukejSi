@@ -56,7 +56,7 @@ class MemberSubscriptionResource extends Resource
      */
     public static function getNavigationBadge(): ?string
     {
-        $count = static::getModel()::query()->expiring(7)->count();
+        $count = MemberSubscription::query()->expiring(7)->count();
 
         return $count > 0 ? (string) $count : null;
     }

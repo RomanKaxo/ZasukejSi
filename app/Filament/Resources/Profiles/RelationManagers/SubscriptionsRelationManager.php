@@ -46,7 +46,10 @@ class SubscriptionsRelationManager extends RelationManager
             ->components([
                 Select::make('subscription_type_id')
                     ->label(__('subscriptions.form.subscription_type'))
-                    ->relationship('subscriptionType', 'name', fn (Builder $query) => $query->active()->ordered())
+                    ->relationship('subscriptionType', 'name', function (Builder $query) {
+                        /** @var Builder<SubscriptionType> $query */
+                        return $query->active()->ordered();
+                    })
                     ->getOptionLabelFromRecordUsing(fn (SubscriptionType $record) => "{$record->name} - {$record->formatted_price}/{$record->duration_label}")
                     ->preload()
                     ->required()
@@ -122,7 +125,7 @@ class SubscriptionsRelationManager extends RelationManager
                 TextColumn::make('subscriptionType.name')
                     ->label(__('subscriptions.table.type'))
                     ->badge()
-                    ->color(fn (Subscription $record) => $record->subscriptionType?->color ?? 'gray'),
+                    ->color(fn (Subscription $record) => $record->subscriptionType->color ?? 'gray'),
 
                 TextColumn::make('ends_at')
                     ->label(__('subscriptions.table.ends'))

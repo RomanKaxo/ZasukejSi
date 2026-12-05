@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Per-user read/archived state for a global notification.
@@ -31,12 +32,18 @@ class NotificationUserState extends Model
         ];
     }
 
-    public function notification()
+    /**
+     * @return BelongsTo<Notification, $this>
+     */
+    public function notification(): BelongsTo
     {
         return $this->belongsTo(Notification::class);
     }
 
-    public function user()
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }

@@ -49,6 +49,9 @@ class ScrapeUnknownValue extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<ScrapeSource, $this>
+     */
     public function source(): BelongsTo
     {
         return $this->belongsTo(ScrapeSource::class, 'scrape_source_id');
@@ -140,7 +143,7 @@ class ScrapeUnknownValue extends Model
             'value' => $name,
             'status' => self::STATUS_APPROVED,
             'created_type' => $created::class,
-            'created_id' => $created->id,
+            'created_id' => $created->getKey(),
             'resolved_at' => now(),
         ])->save();
 

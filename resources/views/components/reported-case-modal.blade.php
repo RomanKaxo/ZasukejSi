@@ -6,6 +6,8 @@
     </div>
 
     <div x-show="$store.reportedCase.isOpen"
+        x-trap.inert="$store.reportedCase.isOpen"
+        role="dialog" aria-modal="true" aria-labelledby="reported-case-title"
         x-transition.opacity
         @click.self="$store.reportedCase.close()"
         class="fixed inset-0 z-[110] flex items-start justify-center p-4 pt-24 overflow-y-auto">
@@ -13,7 +15,7 @@
             class="relative w-[92vw] max-w-[600px] p-6 md:p-12"
             style="min-height:1323px;background:#FFFFFF;border-radius:24px;box-sizing:border-box;">
 
-            <button type="button" @click="$store.reportedCase.close()"
+            <button type="button" @click="$store.reportedCase.close()" aria-label="{{ __('front.a11y.close') }}"
                 style="position:absolute;right:35px;top:35px;width:35px;height:35px;border-radius:50%;background:#DD3888;border:none;display:flex;align-items:center;justify-content:center;">
                 <x-icons name="cross" style="width:12px;height:12px;color:#FFFFFF;" />
             </button>
@@ -24,7 +26,7 @@
                         <x-icons name="TriangleAlert" style="width:40px;height:40px;color:#DD3888;" />
                     </div>
 
-                    <h2 class="text-center mt-4" style="font-family:'Poppins',sans-serif;font-weight:700;font-size:36px;color:#5C2D62;">
+                    <h2 id="reported-case-title" class="text-center mt-4" style="font-family:'Poppins',sans-serif;font-weight:700;font-size:36px;color:#5C2D62;">
                         {{ __('front.account.member.block_reason') }}
                     </h2>
                     <h3 class="text-center mt-1" style="font-family:'Poppins',sans-serif;font-weight:700;font-size:24px;color:#DD3888;" x-text="$store.reportedCase.data.name"></h3>

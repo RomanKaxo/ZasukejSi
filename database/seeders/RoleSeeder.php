@@ -84,7 +84,7 @@ class RoleSeeder extends Seeder
         foreach (File::glob(app_path('Policies/*.php')) as $file) {
             preg_match_all("/can\('([^']+)'\)/", File::get($file), $matches);
 
-            foreach ($matches[1] ?? [] as $name) {
+            foreach ($matches[1] as $name) {
                 $names[$name] = true;
             }
         }

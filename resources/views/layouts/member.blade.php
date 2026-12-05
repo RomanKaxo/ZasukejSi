@@ -33,13 +33,13 @@
             <x-member-sidebar :activeItem="$activeItem ?? 'dashboard'" />
         </div>
 
-        <main class="w-full min-w-0 md:col-start-2 md:row-start-2 md:justify-self-end {{ $memberColumn }}">
+        <div class="w-full min-w-0 md:col-start-2 md:row-start-2 md:justify-self-end {{ $memberColumn }}">
             @if($hasMemberHeading)
                 <hr class="member-divider">
             @endif
 
             @yield('member-content')
-        </main>
+        </div>
     </div>
 </div>
 <x-reported-case-modal />

@@ -36,7 +36,7 @@
     class="account-sidebar hidden md:block w-full md:w-[211px] md:ml-px md:relative bg-white overflow-y-auto {{ $sidebarOffsetClass }}"
 >
     <!-- Navigation Menu -->
-    <nav>
+    <nav aria-label="{{ __('a11y.account_navigation') }}">
         <ul class="nav-list">
             <li>
                 <a href="{{ route('account.dashboard') }}" 

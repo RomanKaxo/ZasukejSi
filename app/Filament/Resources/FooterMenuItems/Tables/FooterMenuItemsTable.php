@@ -29,7 +29,7 @@ class FooterMenuItemsTable
                     ->label('Cíl')
                     ->state(fn (FooterMenuItem $record) => $record->resolvedUrl() ?? '—')
                     ->description(fn (FooterMenuItem $record) => $record->page_id
-                        ? 'Stránka: '.($record->page?->title ?? 'smazaná')
+                        ? 'Stránka: '.($record->page->title ?? 'smazaná')
                         : 'Vlastní adresa')
                     // An item whose page vanished resolves to nothing and the
                     // footer leaves it out — say so here rather than in silence.
@@ -67,7 +67,7 @@ class FooterMenuItemsTable
             ->filters([
                 SelectFilter::make('column')
                     ->label('Sloupec')
-                    ->options(array_combine(FooterMenuItem::COLUMNS, FooterMenuItem::COLUMNS)),
+                    ->options(array_combine(FooterMenuItem::COLUMNS, array_map('strval', FooterMenuItem::COLUMNS))),
 
                 SelectFilter::make('audience')
                     ->label('Komu')

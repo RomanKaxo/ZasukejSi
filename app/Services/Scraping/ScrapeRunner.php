@@ -39,6 +39,8 @@ class ScrapeRunner
      */
     public function run(ScrapeSource $source, array $options = [], ?Closure $progress = null): ScrapeRun
     {
+        ScraperGate::assertOpen();
+
         $run = ScrapeRun::create([
             'scrape_source_id' => $source->id,
             'status' => ScrapeRun::STATUS_RUNNING,
@@ -746,6 +748,8 @@ class ScrapeRunner
      */
     public function ingestMany(ScrapeSource $source, iterable $pages, ?Closure $progress = null): ScrapeRun
     {
+        ScraperGate::assertOpen();
+
         $log = [];
 
         $notify = function (string $message, array $data = []) use ($progress, &$log): void {

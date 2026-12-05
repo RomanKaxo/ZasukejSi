@@ -259,12 +259,38 @@
             document.documentElement.classList.add('age-gate-open');
             document.body.classList.add('age-gate-open');
 
+            // The page behind the gate is out of reach for keyboard and screen reader.
+            var app = document.getElementById('app');
+            if (app) { app.inert = true; }
+
+            // A scrollable box must be reachable by keyboard (WCAG 2.1.1); only when it overflows.
+            var scroller = gate.querySelector('.age-gate__scroll');
+            if (scroller && scroller.scrollHeight > scroller.clientHeight) {
+                scroller.tabIndex = 0;
+                scroller.setAttribute('role', 'region');
+                scroller.setAttribute('aria-labelledby', 'age-gate-heading');
+            }
+
+            // Tab cycles inside the gate.
+            gate.addEventListener('keydown', function (e) {
+                if (e.key !== 'Tab') { return; }
+                var items = gate.querySelectorAll('a[href], button, [tabindex="0"]');
+                if (!items.length) { return; }
+                var first = items[0], last = items[items.length - 1];
+                if (e.shiftKey && (document.activeElement === first || document.activeElement === gate.querySelector('.age-gate__card'))) {
+                    e.preventDefault(); last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault(); first.focus();
+                }
+            });
+
             var enter = gate.querySelector('[data-age-gate-enter]');
             if (enter) {
                 enter.addEventListener('click', function () {
                     try { window.localStorage.setItem(KEY, version); } catch (e) {}
                     document.documentElement.classList.remove('age-gate-open');
                     document.body.classList.remove('age-gate-open');
+                    if (app) { app.inert = false; }
                     gate.parentNode.removeChild(gate);
                 });
                 var card = gate.querySelector('.age-gate__card');

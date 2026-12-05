@@ -5,6 +5,8 @@
     x-on:keydown.escape.window="if (show) { closing = true; show = false; $wire.hide() }">
     <!-- Reset Password Modal -->
     <div x-show="show"
+        x-trap.inert="show"
+        role="dialog" aria-modal="true" aria-labelledby="reset-modal-title"
         x-transition.opacity.duration.300ms
         x-cloak
         class="fixed inset-0 z-50 flex items-center justify-center p-1 sm:p-2 md:p-4 reset-modal-wrap">
@@ -36,7 +38,8 @@
         <!-- Modal Content -->
         <div class="modal-container">
             <!-- Close Button -->
-            <button @click="closing = true; show = false; $wire.hide()"
+            <button type="button" @click="closing = true; show = false; $wire.hide()"
+                aria-label="{{ __('auth.close') }}"
                 class="modal-close-btn" style="width:35px;height:35px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:absolute;right:35px;top:35px;background:#DD3888;border:none">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
@@ -46,22 +49,24 @@
             @if(!$emailSent)
             <!-- Header -->
             <div class="modal-header">
-                <h2 class="modal-title">{{ __('auth.reset.subtitle') }}</h2>
+                <h2 class="modal-title" id="reset-modal-title">{{ __('auth.reset.subtitle') }}</h2>
             </div>
 
             <!-- Form -->
             <form wire:submit="sendResetLink" class="form-container">
                 <!-- Reset Error -->
                 @error('reset')
-                <div class="form-alert">
+                <div class="form-alert" role="alert">
                     {{ $message }}
                 </div>
                 @enderror
 
                 <!-- Email Field -->
                 <div>
-                    <label class="form-label">{{ __('auth.reset.email_label') }}</label>
+                    <label for="reset-email" class="form-label">{{ __('auth.reset.email_label') }}</label>
                     <input wire:model="email"
+                        id="reset-email"
+                        autocomplete="email"
                         type="email"
                         required
                         class="form-field {{ $errors->has('email') ? 'form-field-error' : '' }}">
@@ -92,7 +97,7 @@
                 </div>
 
                 <!-- Success Message -->
-                <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-secondary mb-2 sm:mb-3 md:mb-4">{{ __('auth.reset.success_title') }}</h2>
+                <h2 id="reset-modal-title" class="text-xl sm:text-2xl md:text-3xl font-bold text-secondary mb-2 sm:mb-3 md:mb-4">{{ __('auth.reset.success_title') }}</h2>
                 <p class="text-gray-600 mb-4 sm:mb-6 md:mb-8 text-xs sm:text-sm md:text-base lg:text-lg leading-relaxed">{{ __('auth.reset.success_message') }}</p>
 
                 <!-- Action Buttons -->

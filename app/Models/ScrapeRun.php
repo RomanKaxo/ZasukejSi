@@ -47,11 +47,17 @@ class ScrapeRun extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<ScrapeSource, $this>
+     */
     public function source(): BelongsTo
     {
         return $this->belongsTo(ScrapeSource::class, 'scrape_source_id');
     }
 
+    /**
+     * @return HasMany<ScrapeItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(ScrapeItem::class);

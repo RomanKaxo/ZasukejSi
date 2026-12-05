@@ -113,7 +113,7 @@
     $showPhotoStatus = $isVerifiedProfile || $isVipProfile;
     // One line under the rating bar: the kraj, or the city when no kraj is
     // known. No invented fallback place.
-    $locationLabel = filled($profile->region) ? $profile->region : (filled($profile->city) ? $profile->city : null);
+    $locationLabel = filled($profile->region) ? \App\Support\RegionName::display($profile->region) : (filled($profile->city) ? $profile->city : null);
 
     if (!empty($availability['always_online'])) {
         $availabilityCaption = __('front.profiles.detail_page.availability_always_online');
@@ -3475,7 +3475,7 @@
             </div>
             @endif
 
-            <div class="vip-profile-links" aria-label="{{ __('front.a11y.profile_actions') }}">
+            <div class="vip-profile-links" role="group" aria-label="{{ __('front.a11y.profile_actions') }}">
                 {{-- Both used to be href="#". "Obnovit přístup" is password
                      recovery, "Dát hodnocení" opens the rating screen with
                      this profile preselected; a guest gets the login modal.
@@ -3611,7 +3611,7 @@
         </aside>
 
         <div class="vip-profile-main">
-            <div class="vip-profile-desktop-actions hidden lg:grid" aria-label="{{ __('front.a11y.profile_actions') }}">
+            <div class="vip-profile-desktop-actions hidden lg:grid" role="group" aria-label="{{ __('front.a11y.profile_actions') }}">
                 <div class="vip-profile-desktop-actions-inner">
                     @auth
                         <a href="{{ $rateUrl }}" class="vip-profile-desktop-action">
@@ -3976,7 +3976,9 @@
 </div>
 
 @if(true)
-    <div class="vip-lightbox" id="vip-lightbox">
+    <div class="vip-lightbox" id="vip-lightbox" role="dialog" aria-modal="true" aria-label="{{ $profile->display_name }}"
+         x-data="{ open: false }" x-trap.inert="open"
+         x-on:lightbox-opened.window="open = true" x-on:lightbox-closed.window="open = false">
         <div class="vip-lightbox-stage">
             <div class="vip-lightbox-main">
                 <button type="button" class="vip-lightbox-close" id="vip-lightbox-close" aria-label="{{ __('front.a11y.close') }}">
@@ -3998,7 +4000,7 @@
 
             <div class="vip-lightbox-thumbnails">
                 @foreach($gallerySlides as $index => $imageUrl)
-                    <button type="button" class="vip-lightbox-thumbnail {{ $index === 0 ? 'active' : '' }}" data-slide="{{ $index }}" aria-label="Slide {{ $index + 1 }}">
+                    <button type="button" class="vip-lightbox-thumbnail {{ $index === 0 ? 'active' : '' }}" data-slide="{{ $index }}" aria-label="{{ __('a11y.photo_number', ['number' => $index + 1]) }}">
                         <img src="{{ $imageUrl }}" alt="{{ $profile->display_name }}">
                     </button>
                 @endforeach
@@ -4122,6 +4124,8 @@
                         const index = Number(this.dataset.index || 0);
                         lightbox.classList.add('is-open');
                         document.body.style.overflow = 'hidden';
+                        // Focus moves into the dialog (x-trap) and returns here on close.
+                        window.dispatchEvent(new CustomEvent('lightbox-opened'));
                         lightboxSwiper.slideToLoop(index, 0);
                         // A jump with speed 0 while the box was hidden does
                         // not always fire slideChange: the first thumbnail
@@ -4136,6 +4140,7 @@
                 function hideLightbox() {
                     lightbox.classList.remove('is-open');
                     document.body.style.overflow = '';
+                    window.dispatchEvent(new CustomEvent('lightbox-closed'));
                 }
 
                 if (closeLightbox) {

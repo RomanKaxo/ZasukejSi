@@ -152,6 +152,7 @@ class ScrapeUnknownValuesTable
                         ->requiresConfirmation()
                         ->modalDescription('Založí se pod názvem tak, jak ho uvedl zdroj. Shodné názvy se nezaloží podruhé.')
                         ->action(function (Collection $records) {
+                            /** @var Collection<int, ScrapeUnknownValue> $records */
                             $added = 0;
 
                             foreach ($records->where('status', ScrapeUnknownValue::STATUS_PENDING) as $record) {
@@ -174,10 +175,13 @@ class ScrapeUnknownValuesTable
                         ->icon('heroicon-o-x-mark')
                         ->color('gray')
                         ->requiresConfirmation()
-                        ->action(fn (Collection $records) => $records
-                            ->where('status', ScrapeUnknownValue::STATUS_PENDING)
-                            ->each
-                            ->reject()),
+                        ->action(function (Collection $records) {
+                            /** @var Collection<int, ScrapeUnknownValue> $records */
+                            $records
+                                ->where('status', ScrapeUnknownValue::STATUS_PENDING)
+                                ->each
+                                ->reject();
+                        }),
 
                     DeleteBulkAction::make(),
                 ]),

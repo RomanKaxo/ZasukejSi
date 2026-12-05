@@ -27,6 +27,8 @@ use Filament\Support\Icons\Heroicon;
  * A method that is switched on but not filled in is worse than one that is
  * off — it offers the customer a way to pay that leads nowhere — so the page
  * says plainly which methods are actually usable.
+ *
+ * @property-read Schema $form
  */
 class ManagePaymentMethods extends Page
 {

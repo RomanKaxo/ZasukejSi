@@ -4,9 +4,11 @@ namespace App\Filament\Resources\Profiles\Pages;
 
 use App\Filament\Resources\Profiles\Concerns\SyncsServicePrices;
 use App\Filament\Resources\Profiles\ProfileResource;
+use App\Models\Profile;
 use App\Support\ProfileContentState;
 use Filament\Resources\Pages\CreateRecord;
 
+/** @extends CreateRecord<Profile> */
 class CreateProfile extends CreateRecord
 {
     use SyncsServicePrices;

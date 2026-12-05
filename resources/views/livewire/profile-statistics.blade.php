@@ -74,7 +74,7 @@
     {{-- pass 1: the scroll viewport reaches 30px into the gutter on the left
          so a wide three-digit y label ("250", "300") is not clipped; the
          y scale is 30px wider (Chart.js clips labels to it), so the bars stay put. --}}
-    <div class="absolute inset-x-0 top-0 bottom-[65px] md:bottom-[43px] overflow-x-auto" style="left:-30px;" data-chart-viewport tabindex="0" aria-label="{{ $variant === 'detail' ? __('front.account.statistics.detail_views_title') : __('front.account.statistics.profile_views_title') }}">
+    <div class="absolute inset-x-0 top-0 bottom-[65px] md:bottom-[43px] overflow-x-auto" style="left:-30px;" data-chart-viewport tabindex="0" role="region" aria-label="{{ $variant === 'detail' ? __('front.account.statistics.detail_views_title') : __('front.account.statistics.profile_views_title') }}">
         <div class="relative h-full" data-chart-content>
             <div class="absolute inset-0 z-10" wire:ignore>
                 <canvas id="{{ $chartId }}" class="w-full h-full block"></canvas>

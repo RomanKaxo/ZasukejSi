@@ -289,7 +289,7 @@ class DatabaseSeeder extends Seeder
 
         // Create some test ratings for profiles
         $profiles = Profile::where('is_public', true)->get();
-        if ($profiles->count() > 0 && $admin) {
+        if ($profiles->count() > 0) {
             // Add rating from admin to first profile
             $firstProfile = $profiles->first();
             Rating::firstOrCreate([

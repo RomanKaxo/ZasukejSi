@@ -469,25 +469,27 @@
                             </div>
                         </div>
                         <div class="w-[144px] md:w-[240px]">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('front.profiles.form.incall_price_full') }}</label>
+                            <label for="pf-local-price-30-incall" class="block text-sm font-medium text-gray-700 mb-2">{{ __('front.profiles.form.incall_price_full') }}</label>
                             <input
                                 type="number"
                                 inputmode="numeric"
                                 min="0"
                                 step="1"
                                 onkeydown="if(event.key === '-' || event.key === 'e' || event.key === '+') event.preventDefault()"
+                                id="pf-local-price-30-incall"
                                 wire:model="local_price_30_incall"
                                 class="input-control w-full h-[50px] rounded-[8px] @error('local_price_30_incall') border-red-500 @enderror">
                             @error('local_price_30_incall') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                         </div>
                         <div class="w-[144px] md:w-[240px]">
-                            <label class="block text-sm font-medium mb-2 {{ $outcall ? '' : 'pf-label-off' }}">{{ __('front.profiles.form.outcall_price') }}</label>
+                            <label for="pf-local-price-30-outcall" class="block text-sm font-medium mb-2 {{ $outcall ? '' : 'pf-label-off' }}">{{ __('front.profiles.form.outcall_price') }}</label>
                             <input
                                 type="number"
                                 inputmode="numeric"
                                 min="0"
                                 step="1"
                                 onkeydown="if(event.key === '-' || event.key === 'e' || event.key === '+') event.preventDefault()"
+                                id="pf-local-price-30-outcall"
                                 wire:model="local_price_30_outcall"
                                 class="input-control w-full h-[50px] rounded-[8px] @error('local_price_30_outcall') border-red-500 @enderror">
                             @error('local_price_30_outcall') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
@@ -501,25 +503,27 @@
                             </div>
                         </div>
                         <div class="w-[144px] md:w-[240px]">
-                            <label class="block text-sm font-medium text-gray-700 mb-2"><span class="md:hidden">{{ __('front.profiles.form.incall_price_full') }}</span><span class="hidden md:inline">{{ __('front.profiles.form.incall_price') }}</span></label>
+                            <label for="pf-local-price-60-incall" class="block text-sm font-medium text-gray-700 mb-2"><span class="md:hidden">{{ __('front.profiles.form.incall_price_full') }}</span><span class="hidden md:inline">{{ __('front.profiles.form.incall_price') }}</span></label>
                             <input
                                 type="number"
                                 inputmode="numeric"
                                 min="0"
                                 step="1"
                                 onkeydown="if(event.key === '-' || event.key === 'e' || event.key === '+') event.preventDefault()"
+                                id="pf-local-price-60-incall"
                                 wire:model="local_price_60_incall"
                                 class="input-control w-full h-[50px] rounded-[8px] @error('local_price_60_incall') border-red-500 @enderror">
                             @error('local_price_60_incall') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                         </div>
                         <div class="w-[144px] md:w-[240px]">
-                            <label class="block text-sm font-medium mb-2 {{ $outcall ? '' : 'pf-label-off' }}">{{ __('front.profiles.form.outcall_price') }}</label>
+                            <label for="pf-local-price-60-outcall" class="block text-sm font-medium mb-2 {{ $outcall ? '' : 'pf-label-off' }}">{{ __('front.profiles.form.outcall_price') }}</label>
                             <input
                                 type="number"
                                 inputmode="numeric"
                                 min="0"
                                 step="1"
                                 onkeydown="if(event.key === '-' || event.key === 'e' || event.key === '+') event.preventDefault()"
+                                id="pf-local-price-60-outcall"
                                 wire:model="local_price_60_outcall"
                                 class="input-control w-full h-[50px] rounded-[8px] @error('local_price_60_outcall') border-red-500 @enderror">
                             @error('local_price_60_outcall') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
@@ -651,25 +655,27 @@
                             </div>
                         </div>
                         <div class="w-[144px] md:w-[240px]">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('front.profiles.form.incall_price_full_intl') }}</label>
+                            <label for="pf-global-price-30-incall" class="block text-sm font-medium text-gray-700 mb-2">{{ __('front.profiles.form.incall_price_full_intl') }}</label>
                             <input
                                 type="number"
                                 inputmode="numeric"
                                 min="0"
                                 step="1"
                                 onkeydown="if(event.key === '-' || event.key === 'e' || event.key === '+') event.preventDefault()"
+                                id="pf-global-price-30-incall"
                                 wire:model="global_price_30_incall"
                                 class="input-control w-full h-[50px] rounded-[8px] @error('global_price_30_incall') border-red-500 @enderror">
                             @error('global_price_30_incall') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                         </div>
                         <div class="w-[144px] md:w-[240px]">
-                            <label class="block text-sm font-medium mb-2 {{ $outcall ? '' : 'pf-label-off' }}"><span class="md:hidden">{{ __('front.profiles.form.outcall_price') }}</span><span class="hidden md:inline">{{ __('front.profiles.form.outcall_price_intl') }}</span></label>
+                            <label for="pf-global-price-30-outcall" class="block text-sm font-medium mb-2 {{ $outcall ? '' : 'pf-label-off' }}"><span class="md:hidden">{{ __('front.profiles.form.outcall_price') }}</span><span class="hidden md:inline">{{ __('front.profiles.form.outcall_price_intl') }}</span></label>
                             <input
                                 type="number"
                                 inputmode="numeric"
                                 min="0"
                                 step="1"
                                 onkeydown="if(event.key === '-' || event.key === 'e' || event.key === '+') event.preventDefault()"
+                                id="pf-global-price-30-outcall"
                                 wire:model="global_price_30_outcall"
                                 class="input-control w-full h-[50px] rounded-[8px] @error('global_price_30_outcall') border-red-500 @enderror">
                             @error('global_price_30_outcall') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
@@ -683,25 +689,27 @@
                             </div>
                         </div>
                         <div class="w-[144px] md:w-[240px]">
-                            <label class="block text-sm font-medium text-gray-700 mb-2"><span class="md:hidden">{{ __('front.profiles.form.incall_price_full_intl') }}</span><span class="hidden md:inline">{{ __('front.profiles.form.incall_price') }}</span></label>
+                            <label for="pf-global-price-60-incall" class="block text-sm font-medium text-gray-700 mb-2"><span class="md:hidden">{{ __('front.profiles.form.incall_price_full_intl') }}</span><span class="hidden md:inline">{{ __('front.profiles.form.incall_price') }}</span></label>
                             <input
                                 type="number"
                                 inputmode="numeric"
                                 min="0"
                                 step="1"
                                 onkeydown="if(event.key === '-' || event.key === 'e' || event.key === '+') event.preventDefault()"
+                                id="pf-global-price-60-incall"
                                 wire:model="global_price_60_incall"
                                 class="input-control w-full h-[50px] rounded-[8px] @error('global_price_60_incall') border-red-500 @enderror">
                             @error('global_price_60_incall') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                         </div>
                         <div class="w-[144px] md:w-[240px]">
-                            <label class="block text-sm font-medium mb-2 {{ $outcall ? '' : 'pf-label-off' }}"><span class="md:hidden">{{ __('front.profiles.form.outcall_price') }}</span><span class="hidden md:inline">{{ __('front.profiles.form.outcall_price_intl') }}</span></label>
+                            <label for="pf-global-price-60-outcall" class="block text-sm font-medium mb-2 {{ $outcall ? '' : 'pf-label-off' }}"><span class="md:hidden">{{ __('front.profiles.form.outcall_price') }}</span><span class="hidden md:inline">{{ __('front.profiles.form.outcall_price_intl') }}</span></label>
                             <input
                                 type="number"
                                 inputmode="numeric"
                                 min="0"
                                 step="1"
                                 onkeydown="if(event.key === '-' || event.key === 'e' || event.key === '+') event.preventDefault()"
+                                id="pf-global-price-60-outcall"
                                 wire:model="global_price_60_outcall"
                                 class="input-control w-full h-[50px] rounded-[8px] @error('global_price_60_outcall') border-red-500 @enderror">
                             @error('global_price_60_outcall') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror

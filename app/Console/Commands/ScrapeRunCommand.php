@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\ScrapeSource;
+use App\Services\Scraping\ScraperGate;
 use App\Services\Scraping\ScrapeRunner;
 use Illuminate\Console\Command;
 
@@ -19,6 +20,12 @@ class ScrapeRunCommand extends Command
 
     public function handle(ScrapeRunner $runner): int
     {
+        if (! ScraperGate::open()) {
+            $this->error(ScraperGate::MESSAGE);
+
+            return self::FAILURE;
+        }
+
         $source = ScrapeSource::where('slug', $this->argument('source'))->first();
 
         if (! $source) {

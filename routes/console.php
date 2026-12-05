@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Scraping\ScraperGate;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -31,6 +32,7 @@ Schedule::command('subscriptions:lifecycle')
  */
 Schedule::command('scrape:due')
     ->hourly()
+    ->when(fn () => ScraperGate::open())
     ->withoutOverlapping(120)
     ->onOneServer();
 
@@ -55,6 +57,7 @@ Schedule::command('scrape:prune')
  */
 Schedule::command('scrape:verify')
     ->dailyAt('04:20')
+    ->when(fn () => ScraperGate::open())
     ->withoutOverlapping(180)
     ->onOneServer();
 

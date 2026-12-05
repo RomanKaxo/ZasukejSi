@@ -121,11 +121,11 @@
         {{-- Below 1180px the 211 + 79 + 843 row does not fit; the column
              shrinks and the 843px-wide parts inside fall back to the column
              width instead of being cut off on the right. --}}
-        <main class="w-full min-w-0 md:w-[843px] md:max-w-[calc(100%-290px)] min-[1180px]:max-w-none">
+        <div class="w-full min-w-0 md:w-[843px] md:max-w-[calc(100%-290px)] min-[1180px]:max-w-none">
 
                 @yield('account-content')
 
-        </main>
+        </div>
     </div>
 </div>
 @endsection

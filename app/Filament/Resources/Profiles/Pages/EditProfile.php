@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Profiles\Pages;
 
 use App\Filament\Resources\Profiles\Concerns\SyncsServicePrices;
 use App\Filament\Resources\Profiles\ProfileResource;
+use App\Models\Profile;
 use App\Support\Availability;
 use App\Support\ProfileContentState;
 use Filament\Actions\DeleteAction;
@@ -11,6 +12,7 @@ use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Resources\Pages\EditRecord;
 
+/** @property Profile $record */
 class EditProfile extends EditRecord
 {
     use SyncsServicePrices;

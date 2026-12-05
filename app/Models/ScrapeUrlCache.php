@@ -31,6 +31,9 @@ class ScrapeUrlCache extends Model
         return ['fetched_at' => 'datetime'];
     }
 
+    /**
+     * @return BelongsTo<ScrapeSource, $this>
+     */
     public function source(): BelongsTo
     {
         return $this->belongsTo(ScrapeSource::class, 'scrape_source_id');

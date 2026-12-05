@@ -74,14 +74,23 @@ class LoginModal extends Component
             // Hide modal immediately
             $this->showModal = false;
 
-            // Redirect to the referring page or profiles index
-            $this->redirect(request()->header('Referer') ?: route('profiles.index'));
+            // Zpět na stránku, odkud se klikalo na přihlášení; hlavička Referer
+            // je ale zadaná klientem, takže se bere jen adresa téhož webu.
+            $this->redirect($this->returnUrl());
 
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
             $this->addError('login', __('auth.login.error'));
         }
+    }
+
+    protected function returnUrl(): string
+    {
+        $referer = (string) request()->header('Referer');
+        $host = parse_url($referer, PHP_URL_HOST);
+
+        return $host !== null && $host === request()->getHost() ? $referer : route('profiles.index');
     }
 
     /**

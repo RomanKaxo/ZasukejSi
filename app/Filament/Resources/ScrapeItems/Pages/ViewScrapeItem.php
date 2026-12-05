@@ -9,6 +9,7 @@ use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 
+/** @property ScrapeItem $record */
 class ViewScrapeItem extends ViewRecord
 {
     protected static string $resource = ScrapeItemResource::class;

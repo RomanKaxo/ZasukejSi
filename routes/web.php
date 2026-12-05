@@ -190,6 +190,12 @@ Route::get('/admin-files/report-screenshots/{report}', function (ProfileReport $
     abort(404);
 })->middleware(['auth', 'admin'])->name('admin.report-screenshot');
 
+// Ověřovací fotografie poskytovatelky – jen pro administrátory, privátní disk.
+Route::get('/admin-files/verification-photos/{media}', [MediaController::class, 'verificationPhoto'])
+    ->whereNumber('media')
+    ->middleware(['auth', 'admin'])
+    ->name('admin.verification-photo');
+
 // Stripe webhook (excluded from CSRF verification in bootstrap/app.php)
 Route::post('/stripe/webhook', [SubscriptionCheckoutController::class, 'webhook'])->name('stripe.webhook');
 

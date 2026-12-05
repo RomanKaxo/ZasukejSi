@@ -174,6 +174,10 @@ class SiteProbe
         $groups = [];
 
         foreach ($nodes as $node) {
+            if (! $node instanceof \DOMElement) {
+                continue;
+            }
+
             $href = trim($node->getAttribute('href'));
 
             if ($href === '' || str_starts_with($href, '#') || str_starts_with($href, 'mailto:') || str_starts_with($href, 'tel:')) {

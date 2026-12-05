@@ -6,7 +6,23 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * `starts_at` and `ends_at` stay null until the subscription is activated
+ * (migration 2026_08_20_000004 made them nullable; the analyser does not read
+ * `->change()`, so the type is stated here).
+ *
+ * The payment columns come from migration 2026_08_20_000003, which adds them in
+ * a loop over two tables that the analyser cannot follow.
+ *
+ * @property Carbon|null $starts_at
+ * @property Carbon|null $ends_at
+ * @property string|null $payment_method
+ * @property string|null $payment_reference
+ * @property Carbon|null $paid_at
+ * @property int|null $payment_confirmed_by
+ */
 class Subscription extends Model
 {
     use HasFactory;
@@ -90,16 +106,25 @@ class Subscription extends Model
     }
 
     // Relationships
+    /**
+     * @return BelongsTo<Profile, $this>
+     */
     public function profile(): BelongsTo
     {
         return $this->belongsTo(Profile::class);
     }
 
+    /**
+     * @return BelongsTo<SubscriptionType, $this>
+     */
     public function subscriptionType(): BelongsTo
     {
         return $this->belongsTo(SubscriptionType::class);
     }
 
+    /**
+     * @return HasMany<SubscriptionLog, $this>
+     */
     public function logs(): HasMany
     {
         return $this->hasMany(SubscriptionLog::class)->latest();
@@ -108,12 +133,12 @@ class Subscription extends Model
     // Helpers
     public function isActive(): bool
     {
-        return $this->status === self::STATUS_ACTIVE && $this->ends_at->isFuture();
+        return $this->status === self::STATUS_ACTIVE && $this->ends_at !== null && $this->ends_at->isFuture();
     }
 
     public function isExpired(): bool
     {
-        return $this->status === self::STATUS_EXPIRED || $this->ends_at->isPast();
+        return $this->status === self::STATUS_EXPIRED || ($this->ends_at !== null && $this->ends_at->isPast());
     }
 
     public function isCancelled(): bool
@@ -123,7 +148,8 @@ class Subscription extends Model
 
     public function getDaysRemainingAttribute(): int
     {
-        if ($this->ends_at->isPast()) {
+        // Objednávka čekající na platbu převodem datum konce ještě nemá.
+        if ($this->ends_at === null || $this->ends_at->isPast()) {
             return 0;
         }
 
@@ -150,7 +176,7 @@ class Subscription extends Model
     public function renew(?int $days = null): self
     {
         $days = $days ?? $this->subscriptionType->duration_days;
-        $baseDate = $this->ends_at->isFuture() ? $this->ends_at : now();
+        $baseDate = $this->ends_at !== null && $this->ends_at->isFuture() ? $this->ends_at : now();
 
         $this->update([
             'ends_at' => $baseDate->addDays($days),
@@ -233,7 +259,7 @@ class Subscription extends Model
             $newStatus = $subscription->status;
 
             // Auto-expire if end date has passed
-            if ($subscription->status === self::STATUS_ACTIVE && $subscription->ends_at->isPast()) {
+            if ($subscription->status === self::STATUS_ACTIVE && $subscription->ends_at !== null && $subscription->ends_at->isPast()) {
                 $subscription->status = self::STATUS_EXPIRED;
                 $newStatus = self::STATUS_EXPIRED;
             }
@@ -262,7 +288,7 @@ class Subscription extends Model
                         $userId,
                         __('notifications.subscription.renewed_title'),
                         __('notifications.subscription.renewed_message', [
-                            'ends_at' => $subscription->ends_at->format('d.m.Y'),
+                            'ends_at' => $subscription->ends_at?->format('d.m.Y') ?? '—',
                         ]),
                         'success'
                     );

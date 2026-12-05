@@ -153,6 +153,7 @@ class TranslationsTable
                         ->icon('heroicon-o-arrow-uturn-left')
                         ->requiresConfirmation()
                         ->action(function (Collection $records) {
+                            /** @var Collection<int, Translation> $records */
                             $records->each(fn (Translation $record) => $record->update([
                                 'value' => $record->default_value,
                             ]));

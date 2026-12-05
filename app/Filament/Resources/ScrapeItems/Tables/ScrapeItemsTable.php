@@ -486,6 +486,7 @@ class ScrapeItemsTable
                         ->requiresConfirmation()
                         ->modalDescription('Vzniknou nepublikované profily ve stavu ke schválení. Zpracují se jen schválené položky.')
                         ->action(function (Collection $records, array $data) {
+                            /** @var Collection<int, ScrapeItem> $records */
                             $importer = app(ScrapeItemImporter::class);
                             $created = 0;
                             $failed = 0;
@@ -524,6 +525,7 @@ class ScrapeItemsTable
                         ->icon('heroicon-o-magnifying-glass')
                         ->color('gray')
                         ->action(function (Collection $records) {
+                            /** @var Collection<int, ScrapeItem> $records */
                             $finder = app(DuplicateFinder::class);
                             $found = 0;
 

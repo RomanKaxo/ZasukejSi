@@ -852,6 +852,15 @@ return [
             'video_tip_1' => 'Udržujte video krátké (15-60 sekund)',
             'video_tip_2' => 'Dobré osvětlení a čistý zvuk',
             'video_tip_3' => 'Ukažte svou osobnost',
+            // Main photo slot and verification photo (client request 5. 12. 2026)
+            'add_main_line1' => 'Přidat',
+            'add_main_line2' => 'hlavní foto',
+            'verify_photo_add_line1' => 'Přidat',
+            'verify_photo_add_line2' => 'ověřovací foto',
+            'verify_photo_selected_line1' => 'Foto',
+            'verify_photo_selected_line2' => 'vybráno',
+            'verify_photo_required' => 'Přidejte prosím ověřovací fotografii.',
+            'verify_photo_invalid' => 'Nahrajte prosím obrázek JPG, PNG nebo WebP do 20 MB.',
         ],
         'rating' => [
             'no_ratings' => 'Zatím žádné hodnocení',

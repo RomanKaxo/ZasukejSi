@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\ScrapeSource;
+use App\Services\Scraping\ScraperGate;
 use App\Services\Scraping\ScrapeRunner;
 use Illuminate\Console\Command;
 use Throwable;
@@ -24,6 +25,12 @@ class ScrapeDueCommand extends Command
 
     public function handle(ScrapeRunner $runner): int
     {
+        if (! ScraperGate::open()) {
+            $this->error(ScraperGate::MESSAGE);
+
+            return self::FAILURE;
+        }
+
         $query = $this->option('force')
             ? ScrapeSource::query()->where('is_enabled', true)
             : ScrapeSource::query()->due();

@@ -234,7 +234,7 @@ class AuditTranslations extends Command
 
             preg_match_all('/>([^<>]+)</u', $sanitized, $matches, PREG_OFFSET_CAPTURE);
 
-            foreach ($matches[1] ?? [] as [$rawText, $offset]) {
+            foreach ($matches[1] as [$rawText, $offset]) {
                 $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode($rawText, ENT_QUOTES | ENT_HTML5)));
 
                 if ($text === '' || mb_strlen($text) < 2) {
@@ -258,7 +258,7 @@ class AuditTranslations extends Command
             }
 
             preg_match_all('/(?:title|placeholder|aria-label|alt)\s*=\s*"([^"{}@]+)"/u', $contents, $attributeMatches, PREG_OFFSET_CAPTURE);
-            foreach ($attributeMatches[1] ?? [] as [$rawText, $offset]) {
+            foreach ($attributeMatches[1] as [$rawText, $offset]) {
                 $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode($rawText, ENT_QUOTES | ENT_HTML5)));
 
                 if ($text === '' || ! preg_match('/\p{L}/u', $text)) {

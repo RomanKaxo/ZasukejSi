@@ -22,7 +22,7 @@ trait SyncsServicePrices
         return $profile->services()
             ->get()
             ->map(function ($service) {
-                $prices = $service->pivot->prices;
+                $prices = $service->pivot?->prices;
 
                 if (is_string($prices)) {
                     $prices = json_decode($prices, true);
@@ -31,7 +31,7 @@ trait SyncsServicePrices
                 return [
                     'service_id' => $service->id,
                     'prices' => is_array($prices) ? $prices : [],
-                    'note' => $service->pivot->note,
+                    'note' => $service->pivot?->note,
                 ];
             })
             ->values()

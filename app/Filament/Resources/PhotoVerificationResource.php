@@ -63,8 +63,29 @@ class PhotoVerificationResource extends Resource
         return parent::getEloquentQuery()
             ->where('collection_name', 'profile-images')
             ->whereRaw("JSON_EXTRACT(custom_properties, '$.verification_status') IS NOT NULL")
-            ->with(['model.user'])
+            ->with(['model.user', 'model.media'])
             ->orderBy('created_at', 'desc');
+    }
+
+    /**
+     * The proof photo that came with the request (null for requests made
+     * before the photo was required).
+     */
+    public static function verificationPhoto(Media $record): ?Media
+    {
+        $profile = $record->model;
+
+        return $profile instanceof Profile ? $profile->getVerificationPhoto() : null;
+    }
+
+    /**
+     * Admin-only URL of the proof photo (private disk, see MediaController).
+     */
+    public static function verificationPhotoUrl(Media $record): ?string
+    {
+        $photo = static::verificationPhoto($record);
+
+        return $photo ? route('admin.verification-photo', $photo->getKey()) : null;
     }
 
     public static function table(Table $table): Table
@@ -74,6 +95,12 @@ class PhotoVerificationResource extends Resource
                 ImageColumn::make('url')
                     ->label(__('filament.pages.photo_verifications.photo'))
                     ->getStateUsing(fn (Media $record): string => $record->getUrl())
+                    ->height(120)
+                    ->width(90),
+
+                ImageColumn::make('verification_photo')
+                    ->label(__('filament.pages.photo_verifications.verification_photo'))
+                    ->getStateUsing(fn (Media $record): ?string => static::verificationPhotoUrl($record))
                     ->height(120)
                     ->width(90),
 

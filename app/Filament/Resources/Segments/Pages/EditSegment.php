@@ -3,9 +3,11 @@
 namespace App\Filament\Resources\Segments\Pages;
 
 use App\Filament\Resources\Segments\SegmentResource;
+use App\Models\Segment;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
+/** @property Segment $record */
 class EditSegment extends EditRecord
 {
     protected static string $resource = SegmentResource::class;

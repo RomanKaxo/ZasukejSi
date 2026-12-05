@@ -60,7 +60,7 @@ class ScrapeItemForm
                             ->columnSpanFull()
                             ->content(fn (?ScrapeItem $record) => new HtmlString(
                                 view('filament.scraping.image-strip', [
-                                    'urls' => array_values(array_filter((array) ($record?->images ?? []))),
+                                    'urls' => array_values(array_filter((array) ($record->images ?? []))),
                                 ])->render()
                             )),
                     ]),
@@ -131,7 +131,7 @@ class ScrapeItemForm
                     ->components([
                         Placeholder::make('source_name')
                             ->label('Zdroj')
-                            ->content(fn (?ScrapeItem $record) => $record?->source?->name ?? '—'),
+                            ->content(fn (?ScrapeItem $record) => $record?->source->name ?? '—'),
 
                         Placeholder::make('run_link')
                             ->label('Běh')
@@ -151,7 +151,7 @@ class ScrapeItemForm
 
                         Placeholder::make('external_id_value')
                             ->label('ID u zdroje')
-                            ->content(fn (?ScrapeItem $record) => $record?->external_id ?? '—'),
+                            ->content(fn (?ScrapeItem $record) => $record->external_id ?? '—'),
 
                         Placeholder::make('imported_profile_link')
                             ->label('Vytvořený profil')
@@ -165,7 +165,7 @@ class ScrapeItemForm
                         Placeholder::make('error_value')
                             ->label('Poslední chyba')
                             ->columnSpanFull()
-                            ->content(fn (?ScrapeItem $record) => $record?->error ?? '—'),
+                            ->content(fn (?ScrapeItem $record) => $record->error ?? '—'),
                     ]),
             ]);
     }
@@ -184,7 +184,7 @@ class ScrapeItemForm
 
         $values = [];
 
-        foreach ((array) ($record?->normalized ?? []) as $key => $value) {
+        foreach ((array) ($record->normalized ?? []) as $key => $value) {
             if (in_array($key, $known, true)) {
                 continue;
             }

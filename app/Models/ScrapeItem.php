@@ -196,12 +196,17 @@ class ScrapeItem extends Model
      *
      * A snapshot from when the check last ran — the queue carries an action to
      * take it again.
+     *
+     * @return BelongsTo<Profile, $this>
      */
     public function duplicateProfile(): BelongsTo
     {
         return $this->belongsTo(Profile::class, 'duplicate_profile_id');
     }
 
+    /**
+     * @return BelongsTo<ScrapeItem, $this>
+     */
     public function duplicateItem(): BelongsTo
     {
         return $this->belongsTo(self::class, 'duplicate_item_id');
@@ -243,7 +248,11 @@ class ScrapeItem extends Model
         ];
     }
 
-    /** Co se na zdroji mezi běhy změnilo, od nejnovějšího. */
+    /**
+     * Co se na zdroji mezi běhy změnilo, od nejnovějšího.
+     *
+     * @return HasMany<ScrapeItemRevision, $this>
+     */
     public function revisions(): HasMany
     {
         return $this->hasMany(ScrapeItemRevision::class)->latest();
@@ -278,16 +287,25 @@ class ScrapeItem extends Model
             ));
     }
 
+    /**
+     * @return BelongsTo<ScrapeSource, $this>
+     */
     public function source(): BelongsTo
     {
         return $this->belongsTo(ScrapeSource::class, 'scrape_source_id');
     }
 
+    /**
+     * @return BelongsTo<ScrapeRun, $this>
+     */
     public function run(): BelongsTo
     {
         return $this->belongsTo(ScrapeRun::class, 'scrape_run_id');
     }
 
+    /**
+     * @return BelongsTo<Profile, $this>
+     */
     public function profile(): BelongsTo
     {
         return $this->belongsTo(Profile::class, 'imported_profile_id');
