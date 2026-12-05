@@ -65,7 +65,7 @@ class ScrapeAgeGuardTest extends TestCase
                 ['Content-Type' => 'text/html'],
             ),
             'https://example.test/p/1' => Http::response(
-                '<h1>Kristýna</h1><div class="vek">' . $age . '</div>',
+                '<h1>Kristýna</h1><div class="vek">'.$age.'</div>',
                 200,
                 ['Content-Type' => 'text/html'],
             ),
@@ -149,7 +149,7 @@ class ScrapeAgeGuardTest extends TestCase
         app(ScrapeRunner::class)->run($this->source(['minimum_age' => 15]), ['pages' => 1]);
 
         $this->assertSame(ScrapeItem::STATUS_REJECTED, ScrapeItem::first()->status);
-        $this->assertSame(18, (new AgeGuard())->minimumFor(15));
+        $this->assertSame(18, (new AgeGuard)->minimumFor(15));
     }
 
     /**
@@ -204,7 +204,7 @@ class ScrapeAgeGuardTest extends TestCase
     /** Nesmyslná hodnota v poli není věk — a nesmí projít jako „v pořádku". */
     public function test_an_unreadable_age_is_treated_as_not_stated(): void
     {
-        $guard = new AgeGuard();
+        $guard = new AgeGuard;
 
         $this->assertNull($guard->age(['age' => 'neuvedeno']));
         $this->assertNull($guard->age(['age' => '999']));

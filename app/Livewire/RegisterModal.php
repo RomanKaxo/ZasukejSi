@@ -13,9 +13,13 @@ class RegisterModal extends Component
 {
     // Modal state
     public bool $showModal = false;
+
     public int $currentStep = 1;
+
     public int $totalSteps = 3;
+
     public bool $registrationSuccess = false;
+
     public string $registeredEmail = '';
 
     // Step 1: Gender selection
@@ -57,7 +61,7 @@ class RegisterModal extends Component
     {
         // Immediately hide modal without server round trip
         $this->showModal = false;
-        
+
         // Reset form data without triggering loading states
         $this->currentStep = 1;
         $this->registrationSuccess = false;
@@ -68,7 +72,7 @@ class RegisterModal extends Component
         $this->phone = '';
         $this->password = '';
         $this->password_confirmation = '';
-        
+
         $this->resetErrorBag();
         $this->dispatch('modal-closed', 'register');
     }
@@ -111,7 +115,7 @@ class RegisterModal extends Component
      */
     public function register()
     {
-        $throttleKey = 'register|' . request()->ip();
+        $throttleKey = 'register|'.request()->ip();
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
@@ -147,7 +151,7 @@ class RegisterModal extends Component
             $user = $this->registerUserAction()->execute([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
-                'phone' => !empty($validated['phone']) ? $validated['phone'] : null,
+                'phone' => ! empty($validated['phone']) ? $validated['phone'] : null,
                 'gender' => $validated['gender'],
                 'password' => $validated['password'],
             ]);
@@ -159,7 +163,7 @@ class RegisterModal extends Component
             $this->registeredEmail = $validated['email'];
             $this->registrationSuccess = true;
             $this->currentStep = 3;
-            
+
         } catch (\Exception $e) {
             $this->addError('registration', __('auth.register.error'));
         }
@@ -192,9 +196,9 @@ class RegisterModal extends Component
 
         // Show first 3 characters, mask the rest
         $visibleLength = min(3, strlen($username));
-        $maskedUsername = substr($username, 0, $visibleLength) . str_repeat('*', max(0, strlen($username) - $visibleLength));
+        $maskedUsername = substr($username, 0, $visibleLength).str_repeat('*', max(0, strlen($username) - $visibleLength));
 
-        return $maskedUsername . '@' . $domain;
+        return $maskedUsername.'@'.$domain;
     }
 
     public function render()

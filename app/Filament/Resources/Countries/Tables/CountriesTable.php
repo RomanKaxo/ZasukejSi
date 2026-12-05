@@ -36,7 +36,7 @@ class CountriesTable
                         return app(CountryStatsService::class)
                             ->countries()
                             ->firstWhere('code', $record->code)
-                            ?->profiles_count ?? 0;
+                            ->profiles_count ?? 0;
                     }),
 
                 TextColumn::make('sort_order')

@@ -2,7 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\PaymentMethod;
 use App\Models\Setting;
+use App\Services\Payments\PaymentMethods;
 use App\Services\Payments\StripeGateway;
 
 /**
@@ -20,8 +22,13 @@ use App\Services\Payments\StripeGateway;
  *   · every subscription it creates is marked `manual`, so an operator can
  *     always tell which ones were never paid for.
  *
- * The admin switch exists to turn it off on a deployment that has no keys yet
- * and must not hand out memberships in the meantime.
+ * Audit 1. 12. 2026 (K2): it used to be ON by default, so a production
+ * deployment that lost or never got its Stripe keys gave every paid plan away.
+ * It now fails closed:
+ *
+ *   · OFF unless an admin switches it on (for a test environment),
+ *   · never in the `production` environment, whatever the switch says,
+ *   · the admin is told plainly when payments cannot be taken (adminProblem).
  */
 class OfflineCheckout
 {
@@ -32,13 +39,38 @@ class OfflineCheckout
 
     public static function isEnabled(): bool
     {
-        return Setting::getBool(self::KEY, true);
+        return Setting::getBool(self::KEY, false);
     }
 
     /** Whether this order should be completed without taking money. */
     public static function shouldHandle(): bool
     {
-        return ! StripeGateway::isConfigured() && self::isEnabled();
+        return ! StripeGateway::isConfigured()
+            && self::isEnabled()
+            && ! app()->environment('production');
+    }
+
+    /**
+     * What stops customers from paying, in words for the administrator –
+     * or null when card payments are ready.
+     */
+    public static function adminProblem(): ?string
+    {
+        if (! StripeGateway::isConfigured()) {
+            return 'Chybí tajný klíč Stripe: placené tarify nejde koupit kartou'
+                .(self::shouldHandle() ? ' (testovací režim je vydává bez platby).' : '. Zákazník uvidí „Platby nejsou dostupné".');
+        }
+
+        if (! StripeGateway::canVerifyWebhooks()) {
+            return 'Chybí podpis webhooku Stripe: zaplacené objednávky se neaktivují, web oznámení o platbě odmítne.';
+        }
+
+        $stripe = PaymentMethods::find(PaymentMethod::CODE_STRIPE);
+        if ($stripe && ! $stripe->is_enabled) {
+            return 'Platba kartou je v administraci vypnutá.';
+        }
+
+        return null;
     }
 
     /**

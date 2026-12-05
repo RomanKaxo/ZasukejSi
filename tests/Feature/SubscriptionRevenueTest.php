@@ -11,6 +11,7 @@ use App\Support\OfflineCheckout;
 use App\Support\SubscriptionRevenue;
 use Database\Seeders\CurrencySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
@@ -28,6 +29,10 @@ class SubscriptionRevenueTest extends TestCase
     {
         parent::setUp();
 
+        // Uprostřed měsíce: testy počítají „před dvěma dny je tento měsíc“,
+        // což první dny v měsíci neplatilo (audit 1. 12. 2026, M1).
+        $this->travelTo(Carbon::parse('2026-06-17 12:00:00'));
+
         $this->seed(CurrencySeeder::class);
     }
 
@@ -35,7 +40,7 @@ class SubscriptionRevenueTest extends TestCase
     {
         return SubscriptionType::create([
             'name' => ['cs' => 'Plán', 'en' => 'Plan'],
-            'slug' => 'plan-' . uniqid(),
+            'slug' => 'plan-'.uniqid(),
             'audience' => $audience,
             'price' => $price,
             'price_czk' => $price,

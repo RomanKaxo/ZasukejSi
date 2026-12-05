@@ -23,6 +23,8 @@ use Filament\Support\Icons\Heroicon;
  * It is a legal notice, so the operator has to be able to change the wording
  * without a deploy — and to switch the whole thing off, which is why the flag
  * lives next to the text rather than in a config file.
+ *
+ * @property-read Schema $form
  */
 class ManageAgeGate extends Page
 {
@@ -75,7 +77,7 @@ class ManageAgeGate extends Page
         foreach (Locales::codes() as $locale) {
             foreach (array_keys(self::FIELDS) as $key) {
                 // The effective value: whatever the gate would print today.
-                $values[$locale][$key] = (string) __('front.age_gate.' . $key, [], $locale);
+                $values[$locale][$key] = (string) __('front.age_gate.'.$key, [], $locale);
             }
         }
 
@@ -149,7 +151,7 @@ class ManageAgeGate extends Page
                 // Written as an override row; the lang file stays the shipped
                 // default, so it is always clear what the text used to be.
                 Translation::updateOrCreate(
-                    ['locale' => $locale, 'group' => 'front', 'key' => 'age_gate.' . $key],
+                    ['locale' => $locale, 'group' => 'front', 'key' => 'age_gate.'.$key],
                     ['value' => $value],
                 );
             }

@@ -22,7 +22,7 @@ class Page extends Model implements HasMedia
     /**
      * The attributes that are mass assignable.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $fillable = [
         'title',
@@ -40,7 +40,7 @@ class Page extends Model implements HasMedia
     /**
      * The attributes that should be cast.
      *
-     * @var array<string, string>
+     * @return array<string, string>
      */
     protected function casts(): array
     {
@@ -64,10 +64,10 @@ class Page extends Model implements HasMedia
         static::creating(function ($page) {
             if (empty($page->slug)) {
                 // Get title in current locale or first available
-                $title = is_array($page->title) 
-                    ? ($page->title[app()->getLocale()] ?? array_values($page->title)[0] ?? '') 
+                $title = is_array($page->title)
+                    ? ($page->title[app()->getLocale()] ?? array_values($page->title)[0] ?? '')
                     : $page->title;
-                    
+
                 $page->slug = Str::slug($title);
             }
         });
@@ -161,7 +161,7 @@ class Page extends Model implements HasMedia
      */
     public function aproximateReadingTime(): int
     {
-        if (!$this->content || !is_array($this->content)) {
+        if (! $this->content) {
             return 0;
         }
 
@@ -170,7 +170,7 @@ class Page extends Model implements HasMedia
         // Recursively extract text from all blocks
         $extractText = function ($blocks) use (&$extractText, &$totalChars) {
             foreach ($blocks as $block) {
-                if (!is_array($block)) {
+                if (! is_array($block)) {
                     continue;
                 }
 

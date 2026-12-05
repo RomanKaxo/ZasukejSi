@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Services\Scraping\HttpFetcher;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * What a URL last gave us, so the next run can ask conditionally.
  *
- * Written by {@see \App\Services\Scraping\HttpFetcher}; nothing else should
+ * Written by {@see HttpFetcher}; nothing else should
  * touch it. Losing a row costs one full download, never correctness.
  */
 class ScrapeUrlCache extends Model
@@ -30,6 +31,9 @@ class ScrapeUrlCache extends Model
         return ['fetched_at' => 'datetime'];
     }
 
+    /**
+     * @return BelongsTo<ScrapeSource, $this>
+     */
     public function source(): BelongsTo
     {
         return $this->belongsTo(ScrapeSource::class, 'scrape_source_id');

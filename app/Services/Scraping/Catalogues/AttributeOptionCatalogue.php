@@ -12,9 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class AttributeOptionCatalogue implements FieldCatalogue
 {
-    public function __construct(private readonly string $attribute)
-    {
-    }
+    public function __construct(private readonly string $attribute) {}
 
     public function label(): string
     {

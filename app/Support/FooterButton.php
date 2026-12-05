@@ -19,8 +19,11 @@ use App\Models\Setting;
 class FooterButton
 {
     public const KEY_GUEST_PAGE = 'footer.button.guest_page_id';
+
     public const KEY_GUEST_LABEL = 'footer.button.guest_label';
+
     public const KEY_AUTH_PAGE = 'footer.button.auth_page_id';
+
     public const KEY_AUTH_LABEL = 'footer.button.auth_label';
 
     /** The page a signed-in visitor is offered when nothing is configured. */
@@ -113,6 +116,6 @@ class FooterButton
 
     private static function url(Page $page): string
     {
-        return url('/' . ltrim((string) $page->slug, '/'));
+        return url('/'.ltrim((string) $page->slug, '/'));
     }
 }

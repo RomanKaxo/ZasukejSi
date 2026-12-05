@@ -3,12 +3,14 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;
+use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Auth\Events\Verified;
 
+/** @property User $record */
 class EditUser extends EditRecord
 {
     protected static string $resource = UserResource::class;
@@ -20,26 +22,23 @@ class EditUser extends EditRecord
                 ->label('Verify Email')
                 ->icon('heroicon-o-check-badge')
                 ->color('success')
-                ->visible(fn () => !$this->record->hasVerifiedEmail())
+                ->visible(fn () => ! $this->record->hasVerifiedEmail())
                 ->requiresConfirmation()
                 ->modalHeading('Verify Email Address')
                 ->modalDescription('Are you sure you want to manually verify this user\'s email address?')
                 ->modalSubmitActionLabel('Verify Email')
                 ->action(function () {
                     $user = $this->record;
-                    
+
                     if ($user->markEmailAsVerified()) {
-                        // Cast to ensure type compatibility for the Verified event
-                        if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail) {
-                            event(new Verified($user));
-                        }
-                        
+                        event(new Verified($user));
+
                         Notification::make()
                             ->title('Email Verified')
                             ->body('The user\'s email address has been successfully verified.')
                             ->success()
                             ->send();
-                            
+
                         // Refresh the page to update the button visibility
                         $this->redirect($this->getResource()::getUrl('edit', ['record' => $user]));
                     } else {

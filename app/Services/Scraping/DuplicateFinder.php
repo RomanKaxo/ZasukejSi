@@ -22,8 +22,11 @@ class DuplicateFinder
 {
     /** Ordered strongest first; the first hit wins. */
     public const REASON_PHONE = 'phone';
+
     public const REASON_URL = 'url';
+
     public const REASON_NAME_CITY = 'name_city';
+
     public const REASON_NAME = 'name';
 
     /**
@@ -201,16 +204,10 @@ class DuplicateFinder
 
     private static function displayNameOf(Profile $profile): string
     {
-        $name = $profile->display_name;
-
-        if (is_array($name)) {
-            return (string) (reset($name) ?: '');
-        }
-
-        return (string) $name;
+        return (string) $profile->display_name;
     }
 
-    /** @return Collection<int, string> */
+    /** @return Collection<string, string> */
     public static function reasonLabels(): Collection
     {
         return collect([

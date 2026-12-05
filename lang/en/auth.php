@@ -37,7 +37,7 @@ return [
             'email_invalid' => 'Invalid email format',
             'email_taken' => 'Email already registered',
             'phone_taken' => 'Phone already registered',
-            'password_too_short' => 'At least 8 characters',
+            'password_too_short' => 'At least 8 characters, letters and numbers',
             'password_mismatch' => 'Passwords do not match',
         ],
         'register_button' => 'Register for FREE',
@@ -62,7 +62,7 @@ return [
         'success_title' => 'Email Sent!',
         'success_message' => 'We\'ve sent you a password reset link. Please check your email inbox and follow the instructions.',
         'close' => 'Close',
-        'loading' => 'Loading...'
+        'loading' => 'Loading...',
     ],
     // Common
     'close' => 'Close',

@@ -6,7 +6,7 @@
     class="hidden md:block w-full md:w-[210px] md:relative bg-white"
 >
     <!-- Navigation Menu -->
-    <nav class="p-6 md:p-0">
+    <nav class="p-6 md:p-0" aria-label="{{ __('a11y.member_navigation') }}">
         {{-- Figma: 210×50 buttons on a 60 px pitch (10 px gap). --}}
         <ul class="space-y-[10px]">
             {{-- Ratings Section --}}
@@ -94,6 +94,14 @@
                    class="nav-button !w-[210px] !h-[50px] !p-0 !px-4 !rounded-[8px] !border !border-[#E6E6E6] {{ request()->routeIs('notifications.*') ? 'active' : '' }}">
                     <img src="{{ asset('images/icons/bell.svg') }}" class="w-5 h-5 mr-3" alt="">
                     {{ __('front.nav.notifications') }}
+                </a>
+            </li>
+            {{-- Audit 1. 12. 2026 (Z6): smazání účtu (GDPR) z menu člena. --}}
+            <li>
+                <a href="{{ route('account.edit') }}" data-account-settings-link
+                   class="nav-button !w-[210px] !h-[50px] !p-0 !px-4 !rounded-[8px] !border !border-[#E6E6E6] {{ request()->routeIs('account.edit') ? 'active' : '' }}">
+                    <x-icons name="User" class="w-5 h-5 mr-3" />
+                    {{ __('front.account.member.account_settings') }}
                 </a>
             </li>
         </ul>

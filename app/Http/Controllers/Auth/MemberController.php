@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Models\Profile;
+use App\Models\ProfileReport;
+use App\Models\Report;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Http\Request;
@@ -9,8 +12,6 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
-use App\Models\Report;
-use App\Models\ProfileReport;
 
 /**
  * Controller for male user (member) account features.
@@ -27,7 +28,7 @@ class MemberController extends Controller
     {
         $user = Auth::user();
         $user->load(['roles', 'permissions']);
-        
+
         return view('member.dashboard', compact('user'));
     }
 
@@ -76,14 +77,14 @@ class MemberController extends Controller
             ->with(['media'])
             ->latest('profile_favorites.created_at')
             ->paginate(12);
-        
+
         return view('member.favorites', compact('user', 'favorites'))->with('wideContent', true)->with('sidebarOffset', 3);
     }
 
     /**
      * Remove a profile from favorites.
      */
-    public function removeFavorite(Request $request, \App\Models\Profile $profile)
+    public function removeFavorite(Request $request, Profile $profile)
     {
         $user = Auth::user();
         $user->favoriteProfiles()->detach($profile->id);
@@ -113,7 +114,7 @@ class MemberController extends Controller
             ->where('created_at', '>=', $monthStart)
             ->where('created_at', '<', $nextMonth);
 
-        $profiles = \App\Models\Profile::approved()
+        $profiles = Profile::approved()
             ->public()
             ->with(['media', 'segments'])
             ->whereHas('ratings', $ratedThisMonth)
@@ -154,7 +155,7 @@ class MemberController extends Controller
         $ageRange = $request->string('age_range')->toString();
         $ageBounds = self::AGE_RANGES[$ageRange] ?? null;
 
-        $profiles = \App\Models\Profile::archived()
+        $profiles = Profile::archived()
             ->public()
             ->with(['media'])
             ->when($ageBounds, fn ($query) => $query->whereBetween('age', $ageBounds))
@@ -204,12 +205,12 @@ class MemberController extends Controller
 
         $rules = [
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:20', 'unique:users,phone,' . $user->id],
+            'phone' => ['nullable', 'string', 'max:20', 'unique:users,phone,'.$user->id],
         ];
 
         $emailChanged = $request->filled('new_email') && $user->email !== $request->new_email;
         if ($emailChanged) {
-            $rules['new_email'] = ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id];
+            $rules['new_email'] = ['required', 'string', 'email', 'max:255', 'unique:users,email,'.$user->id];
             $rules['email_change_password'] = ['required', 'current_password'];
         }
 

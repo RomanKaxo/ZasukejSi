@@ -54,10 +54,10 @@ class PageEncoding
         $declared = $this->declaredCharset($body, $contentType);
         $charset = $declared ?? $this->guess($body);
 
-        if ($charset === null || $charset === 'UTF-8') {
-            // Already UTF-8, or nothing sensible to convert from. Rewriting a
-            // declaration we did not act on would be a lie.
-            return $charset === 'UTF-8' ? $this->restate($body, $declared) : $body;
+        if ($charset === 'UTF-8') {
+            // Already UTF-8. Rewriting a declaration we did not act on would
+            // be a lie, so restate() only touches one that was actually made.
+            return $this->restate($body, $declared);
         }
 
         $converted = $this->convert($body, $charset);
@@ -169,7 +169,7 @@ class PageEncoding
      * scraper works in that neighbourhood. A site that means something else
      * only has to say so — a declared charset always wins over this.
      */
-    private function guess(string $body): ?string
+    private function guess(string $body): string
     {
         return mb_check_encoding($body, 'UTF-8') ? 'UTF-8' : 'Windows-1250';
     }
@@ -196,6 +196,6 @@ class PageEncoding
             $head,
         ) ?? $head;
 
-        return $head . $rest;
+        return $head.$rest;
     }
 }

@@ -170,4 +170,13 @@ return [
         'expired_this_month' => 'Vypršelo tento měsíc',
         'expired_description' => 'Vypršelo tento měsíc',
     ],
+
+    'fields' => [
+        'audience' => 'Pro koho',
+        'audience_helper' => 'Tarif pro poskytovatelky (VIP) nebo pro členy (Premium).',
+        'status' => 'Stav',
+        'starts_at' => 'Začátek',
+        'ends_at' => 'Konec',
+        'auto_renew' => 'Automatické prodloužení',
+    ],
 ];

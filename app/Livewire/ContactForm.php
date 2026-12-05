@@ -53,7 +53,7 @@ class ContactForm extends Component
 
     public function submit(): void
     {
-        $throttleKey = 'contact-form|' . request()->ip();
+        $throttleKey = 'contact-form|'.request()->ip();
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);

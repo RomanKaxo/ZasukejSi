@@ -3,9 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\Profile;
+use App\Models\ScrapeItem;
+use App\Models\ScrapeItemRevision;
+use App\Models\ScrapeSource;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -81,7 +85,7 @@ class AdminPagesRenderTest extends TestCase
 
         // Written straight to the column: the point is a value the resource
         // has never heard of.
-        \Illuminate\Support\Facades\DB::table('profiles')
+        DB::table('profiles')
             ->where('id', $profile->id)
             ->update(['status' => 'blocked']);
 
@@ -96,7 +100,7 @@ class AdminPagesRenderTest extends TestCase
             'user_id' => User::factory()->create(['gender' => 'female'])->id,
         ]);
 
-        \Illuminate\Support\Facades\DB::table('profiles')
+        DB::table('profiles')
             ->where('id', $profile->id)
             ->update(['status' => '']);
 
@@ -113,7 +117,7 @@ class AdminPagesRenderTest extends TestCase
     {
         $admin = $this->admin();
 
-        $source = \App\Models\ScrapeSource::create([
+        $source = ScrapeSource::create([
             'name' => 'Příklad',
             'slug' => 'priklad',
             'base_url' => 'https://example.test',
@@ -121,15 +125,15 @@ class AdminPagesRenderTest extends TestCase
             'is_enabled' => true,
         ]);
 
-        $item = \App\Models\ScrapeItem::create([
+        $item = ScrapeItem::create([
             'scrape_source_id' => $source->id,
             'source_url' => 'https://example.test/p/1',
             'external_id' => '1',
-            'status' => \App\Models\ScrapeItem::STATUS_PENDING,
+            'status' => ScrapeItem::STATUS_PENDING,
             'normalized' => ['display_name' => 'Kristýna'],
         ]);
 
-        \App\Models\ScrapeItemRevision::create([
+        ScrapeItemRevision::create([
             'scrape_item_id' => $item->id,
             'changes' => ['price_hour' => ['from' => '3000', 'to' => '6000']],
             'images_added' => ['https://example.test/2.jpg'],
@@ -150,7 +154,7 @@ class AdminPagesRenderTest extends TestCase
     {
         $admin = $this->admin();
 
-        $source = \App\Models\ScrapeSource::create([
+        $source = ScrapeSource::create([
             'name' => 'Příklad',
             'slug' => 'priklad',
             'base_url' => 'https://example.test',

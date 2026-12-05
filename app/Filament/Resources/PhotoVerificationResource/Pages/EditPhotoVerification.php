@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\PhotoVerificationResource\Pages;
 
 use App\Filament\Resources\PhotoVerificationResource;
+use App\Models\Profile;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Infolists\Components\ImageEntry;
@@ -31,12 +32,12 @@ class EditPhotoVerification extends EditRecord
                     ->schema([
                         TextEntry::make('profile_name')
                             ->label(__('filament.pages.photo_verifications.profile_name'))
-                            ->getStateUsing(fn (Media $record): ?string => $record->model?->display_name)
+                            ->getStateUsing(fn (Media $record): ?string => $record->model instanceof Profile ? $record->model->display_name : null)
                             ->inlineLabel(),
 
                         TextEntry::make('email')
                             ->label(__('filament.attributes.email'))
-                            ->getStateUsing(fn (Media $record): ?string => $record->model?->user?->email)
+                            ->getStateUsing(fn (Media $record): ?string => $record->model instanceof Profile ? $record->model->user?->email : null)
                             ->inlineLabel(),
 
                         TextEntry::make('is_main')
@@ -61,14 +62,23 @@ class EditPhotoVerification extends EditRecord
                 Section::make(__('filament.pages.photo_verifications.photo'))
                     ->schema([
                         ImageEntry::make('photo_url')
-                            ->label('')
+                            ->label(__('filament.pages.photo_verifications.main_photo'))
                             ->getStateUsing(fn (Media $record): string => $record->getUrl())
                             ->extraImgAttributes([
                                 'class' => 'max-h-[50vh] w-auto mx-auto rounded-lg shadow-lg',
                                 'style' => 'object-fit: contain;',
-                            ])
-                            ->columnSpanFull(),
-                    ]),
+                            ]),
+
+                        ImageEntry::make('verification_photo_url')
+                            ->label(__('filament.pages.photo_verifications.verification_photo'))
+                            ->getStateUsing(fn (Media $record): ?string => PhotoVerificationResource::verificationPhotoUrl($record))
+                            ->placeholder(__('filament.pages.photo_verifications.no_verification_photo'))
+                            ->extraImgAttributes([
+                                'class' => 'max-h-[50vh] w-auto mx-auto rounded-lg shadow-lg',
+                                'style' => 'object-fit: contain;',
+                            ]),
+                    ])
+                    ->columns(2),
 
                 Section::make(__('filament.pages.photo_verifications.change_status'))
                     ->schema([

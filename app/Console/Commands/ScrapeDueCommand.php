@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\ScrapeSource;
+use App\Services\Scraping\ScraperGate;
 use App\Services\Scraping\ScrapeRunner;
 use Illuminate\Console\Command;
 use Throwable;
@@ -24,6 +25,12 @@ class ScrapeDueCommand extends Command
 
     public function handle(ScrapeRunner $runner): int
     {
+        if (! ScraperGate::open()) {
+            $this->error(ScraperGate::MESSAGE);
+
+            return self::FAILURE;
+        }
+
         $query = $this->option('force')
             ? ScrapeSource::query()->where('is_enabled', true)
             : ScrapeSource::query()->due();
@@ -46,7 +53,7 @@ class ScrapeDueCommand extends Command
                 $this->line(sprintf(
                     'Zdroj %s čeká na své okno%s.',
                     $source->slug,
-                    $opens ? ' — otevře se ' . $opens->format('j. n. H:i') : '',
+                    $opens ? ' — otevře se '.$opens->format('j. n. H:i') : '',
                 ));
             }
 
@@ -80,13 +87,13 @@ class ScrapeDueCommand extends Command
                 ));
 
                 if ($run->error) {
-                    $this->warn('  ' . $run->error);
+                    $this->warn('  '.$run->error);
                     $failed++;
                 }
             } catch (Throwable $e) {
                 // One broken source must not stop the others, and it must not
                 // stay due forever either — the slot moves regardless.
-                $this->error('  ' . $e->getMessage());
+                $this->error('  '.$e->getMessage());
                 $failed++;
             }
 
@@ -94,13 +101,13 @@ class ScrapeDueCommand extends Command
             // as well as stored, because cron mails the output and that is
             // where somebody will actually see it.
             if ($source->fresh()?->isPaused()) {
-                $this->error('  ZDROJ POZASTAVEN — ' . ($source->fresh()->paused_reason ?: 'bez uvedeného důvodu'));
+                $this->error('  ZDROJ POZASTAVEN — '.($source->fresh()->paused_reason ?: 'bez uvedeného důvodu'));
                 $this->line('  Automatické běhy se zastavily. Zrušte pauzu v administraci, až bude chyba vyřešená.');
             }
 
             $source->refresh()->scheduleNextRun();
 
-            $this->line('  další běh: ' . ($source->next_run_at?->format('d.m.Y H:i') ?? '—'));
+            $this->line('  další běh: '.($source->next_run_at?->format('d.m.Y H:i') ?? '—'));
         }
 
         return $failed > 0 ? self::FAILURE : self::SUCCESS;

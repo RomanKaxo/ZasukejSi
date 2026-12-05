@@ -54,7 +54,7 @@ class ScrapeAttributeQueueTest extends TestCase
     {
         return ScrapeItem::create([
             'scrape_source_id' => $this->source()->id,
-            'source_url' => 'https://example.test/' . uniqid(),
+            'source_url' => 'https://example.test/'.uniqid(),
             'external_id' => uniqid(),
             'content_hash' => uniqid(),
             'normalized' => array_merge(['display_name' => 'Jana', 'city' => 'Brno'], $values),

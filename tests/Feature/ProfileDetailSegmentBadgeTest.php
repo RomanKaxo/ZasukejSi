@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\City;
 use App\Models\Profile;
 use App\Models\Segment;
 use App\Models\User;
@@ -19,7 +20,7 @@ class ProfileDetailSegmentBadgeTest extends TestCase
         // in this repo's .env, used by the test suite). See ProfileCardSegmentBadgeTest.
         app()->setLocale('cs');
 
-        \App\Models\City::create([
+        City::create([
             'name' => 'Praha', 'name_ascii' => 'Praha', 'country_code' => 'CZ', 'population' => 1300000,
         ]);
         $segment = Segment::factory()->create(['name' => ['cs' => 'Ověřená', 'en' => 'Verified segment']]);

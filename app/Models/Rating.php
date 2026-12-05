@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Support\RatingScale;
+use Database\Factories\RatingFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Rating extends Model
 {
-    /** @use HasFactory<\Database\Factories\RatingFactory> */
+    /** @use HasFactory<RatingFactory> */
     use HasFactory;
 
     protected $table = 'profile_ratings';
@@ -65,6 +66,8 @@ class Rating extends Model
 
     /**
      * Get the profile that owns the rating.
+     *
+     * @return BelongsTo<Profile, $this>
      */
     public function profile(): BelongsTo
     {
@@ -73,6 +76,8 @@ class Rating extends Model
 
     /**
      * Get the user that created the rating.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {

@@ -170,4 +170,13 @@ return [
         'expired_this_month' => 'Expired This Month',
         'expired_description' => 'Expired this month',
     ],
+
+    'fields' => [
+        'audience' => 'Audience',
+        'audience_helper' => 'A plan for providers (VIP) or for members (Premium).',
+        'status' => 'Status',
+        'starts_at' => 'Starts',
+        'ends_at' => 'Ends',
+        'auto_renew' => 'Auto-renew',
+    ],
 ];

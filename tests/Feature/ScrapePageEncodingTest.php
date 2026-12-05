@@ -32,9 +32,9 @@ class ScrapePageEncodingTest extends TestCase
     public function test_a_declared_windows_1250_page_becomes_utf8(): void
     {
         $body = '<html><head><meta charset="windows-1250"></head><body><h1>'
-            . 'Kristýna Nováková, Plzeň</h1></body></html>';
+            .'Kristýna Nováková, Plzeň</h1></body></html>';
 
-        $converted = (new PageEncoding())->toUtf8($this->windows1250($body));
+        $converted = (new PageEncoding)->toUtf8($this->windows1250($body));
 
         $this->assertTrue(mb_check_encoding($converted, 'UTF-8'));
         $this->assertStringContainsString('Kristýna Nováková, Plzeň', $converted);
@@ -45,7 +45,7 @@ class ScrapePageEncodingTest extends TestCase
     {
         $body = $this->windows1250('<html><body><p>Příliš žluťoučký kůň</p></body></html>');
 
-        $converted = (new PageEncoding())->toUtf8($body, 'text/html; charset=windows-1250');
+        $converted = (new PageEncoding)->toUtf8($body, 'text/html; charset=windows-1250');
 
         $this->assertStringContainsString('Příliš žluťoučký kůň', $converted);
     }
@@ -55,7 +55,7 @@ class ScrapePageEncodingTest extends TestCase
     {
         $body = $this->windows1250('<html><head><meta charset="windows-1250"></head><body>Žofie</body></html>');
 
-        $converted = (new PageEncoding())->toUtf8($body);
+        $converted = (new PageEncoding)->toUtf8($body);
 
         $this->assertStringNotContainsStringIgnoringCase('charset="windows-1250"', $converted);
         $this->assertStringContainsStringIgnoringCase('charset="utf-8"', $converted);
@@ -66,7 +66,7 @@ class ScrapePageEncodingTest extends TestCase
     {
         $body = '<html><head><meta charset="utf-8"></head><body><p>Příliš žluťoučký kůň</p></body></html>';
 
-        $this->assertSame($body, (new PageEncoding())->toUtf8($body));
+        $this->assertSame($body, (new PageEncoding)->toUtf8($body));
     }
 
     /** Nikdo nic neřekl a bajty nejsou platné UTF-8 — hádá se, ale ne naslepo. */
@@ -74,7 +74,7 @@ class ScrapePageEncodingTest extends TestCase
     {
         $body = $this->windows1250('<html><body><p>Šárka Dvořáková</p></body></html>');
 
-        $converted = (new PageEncoding())->toUtf8($body);
+        $converted = (new PageEncoding)->toUtf8($body);
 
         $this->assertTrue(mb_check_encoding($converted, 'UTF-8'));
         $this->assertStringContainsString('Šárka Dvořáková', $converted);

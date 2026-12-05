@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Profiles\RelationManagers;
 
 use App\Models\Subscription;
 use App\Models\SubscriptionType;
+use App\Services\Payments\BankTransfer;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -15,15 +16,16 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
+use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
-use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 class SubscriptionsRelationManager extends RelationManager
@@ -32,7 +34,7 @@ class SubscriptionsRelationManager extends RelationManager
 
     protected static ?string $recordTitleAttribute = 'id';
 
-    public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('subscriptions.navigation.subscriptions');
     }
@@ -44,7 +46,10 @@ class SubscriptionsRelationManager extends RelationManager
             ->components([
                 Select::make('subscription_type_id')
                     ->label(__('subscriptions.form.subscription_type'))
-                    ->relationship('subscriptionType', 'name', fn (Builder $query) => $query->active()->ordered())
+                    ->relationship('subscriptionType', 'name', function (Builder $query) {
+                        /** @var Builder<SubscriptionType> $query */
+                        return $query->active()->ordered();
+                    })
                     ->getOptionLabelFromRecordUsing(fn (SubscriptionType $record) => "{$record->name} - {$record->formatted_price}/{$record->duration_label}")
                     ->preload()
                     ->required()
@@ -91,6 +96,7 @@ class SubscriptionsRelationManager extends RelationManager
                                 return now()->addDays($type->duration_days);
                             }
                         }
+
                         return now();
                     }),
 
@@ -119,7 +125,7 @@ class SubscriptionsRelationManager extends RelationManager
                 TextColumn::make('subscriptionType.name')
                     ->label(__('subscriptions.table.type'))
                     ->badge()
-                    ->color(fn (Subscription $record) => $record->subscriptionType?->color ?? 'gray'),
+                    ->color(fn (Subscription $record) => $record->subscriptionType->color ?? 'gray'),
 
                 TextColumn::make('ends_at')
                     ->label(__('subscriptions.table.ends'))
@@ -153,12 +159,13 @@ class SubscriptionsRelationManager extends RelationManager
             ->headerActions([
                 CreateAction::make()
                     ->mutateFormDataUsing(function (array $data): array {
-                        if (isset($data['starts_at']) && !$data['starts_at'] instanceof \DateTime) {
+                        if (isset($data['starts_at']) && ! $data['starts_at'] instanceof \DateTime) {
                             $data['starts_at'] = Carbon::parse($data['starts_at']);
                         }
-                        if (isset($data['ends_at']) && !$data['ends_at'] instanceof \DateTime) {
+                        if (isset($data['ends_at']) && ! $data['ends_at'] instanceof \DateTime) {
                             $data['ends_at'] = Carbon::parse($data['ends_at']);
                         }
+
                         return $data;
                     }),
             ])
@@ -173,14 +180,14 @@ class SubscriptionsRelationManager extends RelationManager
                     ->color('success')
                     ->requiresConfirmation()
                     ->modalHeading('Peníze dorazily?')
-                    ->modalDescription(fn ($record) => 'Variabilní symbol: ' . ($record->payment_reference ?: 'neuveden')
-                        . '. Předplatné se aktivuje teď a poběží od tohoto okamžiku.')
+                    ->modalDescription(fn ($record) => 'Variabilní symbol: '.($record->payment_reference ?: 'neuveden')
+                        .'. Předplatné se aktivuje teď a poběží od tohoto okamžiku.')
                     ->modalSubmitActionLabel('Potvrdit')
-                    ->visible(fn ($record) => app(\App\Services\Payments\BankTransfer::class)->isAwaitingPayment($record))
+                    ->visible(fn ($record) => app(BankTransfer::class)->isAwaitingPayment($record))
                     ->action(function ($record) {
-                        app(\App\Services\Payments\BankTransfer::class)->confirm($record, auth()->id());
+                        app(BankTransfer::class)->confirm($record, auth()->id());
 
-                        \Filament\Notifications\Notification::make()
+                        Notification::make()
                             ->title('Platba potvrzena, předplatné běží')
                             ->success()
                             ->send();

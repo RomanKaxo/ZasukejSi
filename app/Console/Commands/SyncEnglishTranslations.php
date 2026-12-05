@@ -229,6 +229,7 @@ class SyncEnglishTranslations extends Command
 
             if (! is_string($sourceValue)) {
                 $merged[$key] = $targetHasKey ? $targetValue : $sourceValue;
+
                 continue;
             }
 
@@ -372,6 +373,7 @@ class SyncEnglishTranslations extends Command
 
         if ($plan['type'] === 'php') {
             File::put($plan['path'], "<?php\n\nreturn ".$this->exportPhpValue($plan['merged']).";\n");
+
             return;
         }
 

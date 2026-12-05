@@ -21,8 +21,8 @@
 
                 <!-- Gender Selection -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-3">{{ __('front.auth.register.choose_gender') }}</label>
-                    <div class="grid grid-cols-2 gap-4">
+                    <div id="register-gender-label" class="block text-sm font-medium text-gray-700 mb-3">{{ __('front.auth.register.choose_gender') }}</div>
+                    <div class="grid grid-cols-2 gap-4" role="radiogroup" aria-labelledby="register-gender-label">
                         <label class="relative cursor-pointer">
                             <input type="radio" name="gender" value="female" class="peer sr-only" {{ old('gender') == 'female' ? 'checked' : '' }} required>
                             <div class="flex flex-col items-center justify-center p-6 border-2 border-gray-200 rounded-xl transition-all peer-checked:border-primary-500 peer-checked:bg-primary-50 hover:border-primary-300">

@@ -30,8 +30,14 @@ return [
         'unpublished' => 'Not published',
         'membership' => 'Membership',
         'membership_active' => 'Active',
+        'men' => 'Men',
+        'women' => 'Women',
+        'premium' => 'premium',
+        'premium_until' => 'Premium until',
+        'country' => 'Country',
+        'city' => 'City',
     ],
-    
+
     'values' => [
         'gender' => [
             'woman' => 'Woman',
@@ -45,7 +51,7 @@ return [
         'yes' => 'Yes',
         'no' => 'No',
     ],
-    
+
     'dashboard' => [
         'pending_profiles' => 'Profiles awaiting approval',
         'pending_profiles_hint' => 'Waiting for review',
@@ -76,7 +82,7 @@ return [
         'permissions' => 'Permissions',
         'photo_verifications' => 'Photo Verifications',
     ],
-    
+
     'actions' => [
         'create' => 'Create',
         'edit' => 'Edit',
@@ -86,7 +92,7 @@ return [
         'view' => 'View',
         'export' => 'Export',
     ],
-    
+
     'pages' => [
         'create' => 'Create :resource',
         'edit' => 'Edit :resource',
@@ -124,6 +130,8 @@ return [
             'edit_verification' => 'Edit Photo Verification',
             'change_status' => 'Change Status',
             'status_updated' => 'Verification status has been updated',
+            'verification_photo' => 'Verification photo',
+            'no_verification_photo' => 'No verification photo (older request)',
             'status' => [
                 'pending' => 'Pending',
                 'verified' => 'Verified',

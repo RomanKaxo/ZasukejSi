@@ -2,6 +2,7 @@
 
 namespace App\Services\Scraping;
 
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Throwable;
@@ -16,8 +17,8 @@ use Throwable;
 class RobotsTxt
 {
     /**
-     * @param array<int, string> $disallow
-     * @param array<int, string> $allow
+     * @param  array<int, string>  $disallow
+     * @param  array<int, string>  $allow
      */
     public function __construct(
         public readonly array $disallow = [],
@@ -26,19 +27,18 @@ class RobotsTxt
         public readonly bool $fetched = false,
         /** @var array<int, string> */
         public readonly array $sitemaps = [],
-    ) {
-    }
+    ) {}
 
     public static function fetch(string $baseUrl, string $userAgent, int $timeout = 15): self
     {
-        $url = rtrim($baseUrl, '/') . '/robots.txt';
+        $url = rtrim($baseUrl, '/').'/robots.txt';
 
         try {
             $response = self::request($userAgent, $timeout)->get($url);
         } catch (Throwable) {
             // A robots.txt we cannot reach is not permission to ignore it, but
             // it is also not a reason to fail the run; treat it as empty.
-            return new self();
+            return new self;
         }
 
         if (! $response->successful()) {
@@ -57,21 +57,23 @@ class RobotsTxt
      * proxy is the only reason anything works at all, and would have failed
      * silently: an unreachable robots.txt reads as „no rules".
      *
-     * @var null|\Closure(string, int): \Illuminate\Http\Client\PendingRequest
+     * @var null|\Closure(string, int): PendingRequest
      */
     private static ?\Closure $requestFactory = null;
 
-    /** @param \Closure(string, int): \Illuminate\Http\Client\PendingRequest $factory */
+    /** @param \Closure(string, int): PendingRequest $factory */
     public static function using(\Closure $factory): void
     {
         self::$requestFactory = $factory;
     }
 
-    private static function request(string $userAgent, int $timeout): \Illuminate\Http\Client\PendingRequest
+    private static function request(string $userAgent, int $timeout): PendingRequest
     {
         if (self::$requestFactory !== null) {
             return (self::$requestFactory)($userAgent, $timeout);
         }
+
+        ScraperGate::assertOpen();
 
         return Http::withHeaders(['User-Agent' => $userAgent])->timeout($timeout);
     }
@@ -162,7 +164,7 @@ class RobotsTxt
     /** Whether a path may be fetched. Longest matching rule wins, Allow ties. */
     public function allows(string $path): bool
     {
-        $path = '/' . ltrim($path, '/');
+        $path = '/'.ltrim($path, '/');
 
         $longestDisallow = 0;
         foreach ($this->disallow as $rule) {
@@ -194,7 +196,7 @@ class RobotsTxt
         $pattern = preg_quote($rule, '#');
         $pattern = str_replace(['\*', '\$'], ['.*', '$'], $pattern);
 
-        return (bool) preg_match('#^' . $pattern . '#', $path);
+        return (bool) preg_match('#^'.$pattern.'#', $path);
     }
 
     /**

@@ -53,11 +53,17 @@ class ScrapeItemRevision extends Model
         'age',
     ];
 
+    /**
+     * @return BelongsTo<ScrapeItem, $this>
+     */
     public function item(): BelongsTo
     {
         return $this->belongsTo(ScrapeItem::class, 'scrape_item_id');
     }
 
+    /**
+     * @return BelongsTo<ScrapeRun, $this>
+     */
     public function run(): BelongsTo
     {
         return $this->belongsTo(ScrapeRun::class, 'scrape_run_id');
@@ -68,11 +74,13 @@ class ScrapeItemRevision extends Model
     {
         $parts = [];
 
-        $fields = array_keys($this->changes ?? []);
+        // getAttribute(): inside the model `$this->changes` is Eloquent's own
+        // protected list of attributes changed by the last save, not the column.
+        $fields = array_keys($this->getAttribute('changes') ?? []);
 
         if ($fields !== []) {
             $shown = array_slice($fields, 0, 3);
-            $parts[] = implode(', ', $shown) . (count($fields) > 3 ? ' a další' : '');
+            $parts[] = implode(', ', $shown).(count($fields) > 3 ? ' a další' : '');
         }
 
         $added = count($this->images_added ?? []);
@@ -106,11 +114,11 @@ class ScrapeItemRevision extends Model
                 array_slice($value, 0, 6),
             );
 
-            return implode(' · ', $flat) . (count($value) > 6 ? ' …' : '');
+            return implode(' · ', $flat).(count($value) > 6 ? ' …' : '');
         }
 
         $text = (string) $value;
 
-        return mb_strlen($text) > 200 ? mb_substr($text, 0, 200) . '…' : $text;
+        return mb_strlen($text) > 200 ? mb_substr($text, 0, 200).'…' : $text;
     }
 }

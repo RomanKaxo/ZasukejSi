@@ -11,6 +11,7 @@ use Database\Seeders\CurrencySeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
@@ -50,7 +51,7 @@ class PaymentMethodsWithoutMigrationTest extends TestCase
         $admin = User::factory()->create(['gender' => 'male', 'email_verified_at' => now()]);
         $admin->syncRoles(['super_admin', 'admin']);
 
-        \Livewire\Livewire::actingAs($admin->fresh())
+        Livewire::actingAs($admin->fresh())
             ->test(ManagePaymentMethods::class)
             ->call('save')
             ->assertHasNoErrors();

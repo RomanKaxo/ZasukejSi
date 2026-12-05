@@ -14,10 +14,10 @@
     @endforeach
 
     @if($gallerySlides->count() > 1)
-        <button type="button" class="absolute top-1/2 -translate-y-1/2 z-[5] w-[45px] h-[45px] border-0 rounded-[8px] bg-primary-500 text-white inline-flex items-center justify-center -left-[14px]" id="vip-gallery-desktop-prev" aria-label="Previous slide">
+        <button type="button" class="absolute top-1/2 -translate-y-1/2 z-[5] w-[45px] h-[45px] border-0 rounded-[8px] bg-primary-500 text-white inline-flex items-center justify-center -left-[14px]" id="vip-gallery-desktop-prev" aria-label="{{ __('front.a11y.previous_slide') }}">
             <svg class="w-4 h-4 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <button type="button" class="absolute top-1/2 -translate-y-1/2 z-[5] w-[45px] h-[45px] border-0 rounded-[8px] bg-primary-500 text-white inline-flex items-center justify-center -right-[14px]" id="vip-gallery-desktop-next" aria-label="Next slide">
+        <button type="button" class="absolute top-1/2 -translate-y-1/2 z-[5] w-[45px] h-[45px] border-0 rounded-[8px] bg-primary-500 text-white inline-flex items-center justify-center -right-[14px]" id="vip-gallery-desktop-next" aria-label="{{ __('front.a11y.next_slide') }}">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
         </button>
     @endif

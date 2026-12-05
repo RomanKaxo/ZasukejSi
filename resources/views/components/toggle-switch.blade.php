@@ -18,7 +18,7 @@
 <div class="flex items-center">
     @if($wireModelAttr)
         <!-- Livewire Version -->
-        <div class="relative inline-flex items-center cursor-pointer {{ $disabled ? 'opacity-50 cursor-not-allowed' : '' }}">
+        <div class="relative inline-flex items-center rounded-full cursor-pointer {{ $disabled ? 'opacity-50 cursor-not-allowed' : '' }}">
             <input 
                 type="checkbox" 
                 id="{{ $switchId }}"
@@ -30,7 +30,7 @@
         </div>
     @else
         <!-- Regular Version -->
-        <div class="relative inline-flex items-center cursor-pointer {{ $disabled ? 'opacity-50 cursor-not-allowed' : '' }}">
+        <div class="relative inline-flex items-center rounded-full cursor-pointer {{ $disabled ? 'opacity-50 cursor-not-allowed' : '' }}">
             <input
                 type="checkbox"
                 id="{{ $switchId }}"

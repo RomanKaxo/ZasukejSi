@@ -40,7 +40,9 @@ class ScrapeFieldMap extends Model
 
     /** What to take from the matched node. */
     public const EXTRACT_TEXT = 'text';
+
     public const EXTRACT_HTML = 'html';
+
     public const EXTRACT_COUNT = 'count';
 
     public static function extractOptions(): array
@@ -58,6 +60,9 @@ class ScrapeFieldMap extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<ScrapeSource, $this>
+     */
     public function source(): BelongsTo
     {
         return $this->belongsTo(ScrapeSource::class, 'scrape_source_id');

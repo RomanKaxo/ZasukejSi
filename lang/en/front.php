@@ -137,9 +137,9 @@ return [
         'profiles_found' => 'profiles found',
         'profiles' => 'profiles',
         'browse_by' => 'Browse by',
-        'countries_text' => 'Countries'
+        'countries_text' => 'Countries',
     ],
-    'title' => 'Find Your Perfect Massage Therapist',
+    'title' => 'Escorts and companions by country',
     'account' => [
         'profile_required' => 'You must create your profile first. Fill in the basic information and save your profile.',
         'profile_required_short' => 'Create your profile first',
@@ -157,6 +157,7 @@ return [
             'subscription' => 'Subscription',
             'statistics' => 'Statistics',
             'reviews' => 'Reviews',
+            'password' => 'Change password',
             'vip_title' => 'Earn More',
             'vip_description' => 'Upgrade to VIP and get more visibility and features.',
             'vip_button' => 'Activate VIP',
@@ -169,6 +170,7 @@ return [
             'profile' => 'My Profile',
             'messages' => 'My Messages',
             'settings' => 'Basic Settings',
+            'account_settings' => 'Account settings',
             'settings_description' => 'Manage your account settings and preferences.',
             'settings_saved' => 'Settings saved successfully!',
             'ratings' => 'Ratings',
@@ -214,7 +216,7 @@ return [
             'basic_info' => 'Basic Information',
             'online' => 'You are online',
             'offline' => 'You are offline',
-            'settings' => 'settings'
+            'settings' => 'settings',
         ],
         'photos' => [
             'title' => 'Photos',
@@ -292,6 +294,7 @@ return [
             'no_profile' => 'Statistics will appear once you have created a profile.',
             'profile_views_title' => 'Number of Profile Views on the Homepage',
             'detail_views_title' => 'Number of Profile Detail Views',
+            'views' => 'Views',
             'listing_views_title' => 'Listing Impressions',
             'profile_clicks' => 'Profile Clicks',
             'listing_impressions' => 'Listing Impressions',
@@ -335,7 +338,7 @@ return [
             'current' => 'Current Password',
             'new' => 'New Password',
             'confirm' => 'Confirm New Password',
-            'requirements' => 'Your password must be at least 8 characters long and contain a mix of letters, numbers, and symbols.',
+            'requirements' => 'Your password must be at least 8 characters long and contain both letters and numbers.',
             'cancel' => 'Cancel',
             'save' => 'Update Password',
             'saving' => 'Updating...',
@@ -345,9 +348,9 @@ return [
                 'mix' => 'Use a mix of uppercase and lowercase letters, numbers, and symbols',
                 'length' => 'Make your password at least 12 characters long',
                 'manager' => 'Consider using a password manager to generate and store strong passwords',
-                'share' => 'Never share your password with anyone'
-            ]
-        ]
+                'share' => 'Never share your password with anyone',
+            ],
+        ],
     ],
     'subscription' => [
         'page_title' => 'Subscription',
@@ -375,10 +378,10 @@ return [
         'email_verification_required' => 'Email Verification Required',
         'email_verification_text' => 'Before proceeding, please check your email for a verification link. If you didn\'t receive the email, you can request another one below.',
         'resend_verification' => 'Resend Verification Email',
-            'search_country_placeholder' => 'Search country...',
-            'clear_mobile_search' => 'Clear search',
-            'close_mobile_search' => 'Close country search',
-            'no_mobile_countries_found' => 'No countries found.',
+        'search_country_placeholder' => 'Search country...',
+        'clear_mobile_search' => 'Clear search',
+        'close_mobile_search' => 'Close country search',
+        'no_mobile_countries_found' => 'No countries found.',
         'want_different_account' => 'Want to use a different account?',
         'log_out' => 'Log out',
         'back_to_login' => 'Back to login',
@@ -438,8 +441,8 @@ return [
             'createbutton' => 'Create account',
             'creating' => 'Creating account...',
             'haveaccount' => 'Already have an account?',
-            'signinhere' => 'Sign in here'
-        ]
+            'signinhere' => 'Sign in here',
+        ],
     ],
     'reset_modal' => [
         'forgot_password' => 'Forgot password',
@@ -461,6 +464,13 @@ return [
         'type_message' => 'Type your message...',
         'message_sent' => 'Message sent',
         'cannot_message_self' => 'You cannot send a message to yourself.',
+        'cannot_message_user' => 'You cannot write to this account. Messages connect members with the girls.',
+        'cannot_message_blocked' => 'You cannot write to this account.',
+        'you_blocked' => 'You have blocked this account. Unblock it to write again.',
+        'block' => 'Block',
+        'unblock' => 'Unblock',
+        'blocked' => 'The account is blocked and can no longer write to you.',
+        'unblocked' => 'The account is unblocked.',
         'back_to_messages' => 'Back to messages',
         'you_prefix' => 'You:',
         'unread_one' => 'unread message',
@@ -573,7 +583,7 @@ return [
             'maxage' => 'Max Age',
             'selectage' => 'Select age range',
             'search' => 'Search',
-            'searching' => 'Searching...'
+            'searching' => 'Searching...',
         ],
         'list' => [
             'topresults' => 'Girls in Europe',
@@ -747,7 +757,7 @@ return [
             'local_currency' => 'Currency for local prices',
             'global_currency' => 'Currency for international prices',
             'add_local_price' => '+ Add another',
-            'add_price' => 'Add another'
+            'add_price' => 'Add another',
         ],
         'photos' => [
             'upload' => 'Upload New Photos',
@@ -830,11 +840,20 @@ return [
             'video_tip_1' => 'Keep it short (15-60 seconds)',
             'video_tip_2' => 'Good lighting and clear audio',
             'video_tip_3' => 'Show your personality',
+            // Main photo slot and verification photo (client request 5. 12. 2026)
+            'add_main_line1' => 'Add',
+            'add_main_line2' => 'main photo',
+            'verify_photo_add_line1' => 'Add',
+            'verify_photo_add_line2' => 'verification photo',
+            'verify_photo_selected_line1' => 'Photo',
+            'verify_photo_selected_line2' => 'selected',
+            'verify_photo_required' => 'Please add a verification photo.',
+            'verify_photo_invalid' => 'Please upload a JPG, PNG or WebP image up to 20 MB.',
         ],
         'rating' => [
             'no_ratings' => 'No ratings yet',
             'your_rating' => 'Your rating:',
-            
+
             'you_rated' => 'You rated: :rating stars',
             'login_to_rate' => 'Login to rate this profile',
             'click_to_rate' => 'Click to rate',
@@ -843,8 +862,8 @@ return [
             'members_only' => 'Only members can rate profiles.',
             'own_profile' => 'You cannot rate your own profile.',
             'success' => 'Thank you for rating!',
-            'error' => 'An error occurred while saving your rating'
-        ]
+            'error' => 'An error occurred while saving your rating',
+        ],
     ],
 
     'favorites' => [
@@ -936,4 +955,30 @@ return [
         'password_text' => 'Change your password regularly and do not reuse one from elsewhere.',
     ],
 
+    // Odkazy pod souhlasy (config/legal.php, audit 1. 12. 2026, K3).
+    'legal' => [
+        'terms' => 'Terms of service',
+        'privacy' => 'Privacy policy',
+    ],
+
+    // SEO (audit 1. 12. 2026, Z4) – texty jdou upravit i v administraci (Překlady).
+    'seo' => [
+        'brand' => 'Escort-Online.com',
+        'description' => 'A directory of escorts and companions. Search by country, city and services.',
+    ],
+
+    // Popisky pro čtečky obrazovky (audit 1. 12. 2026, V3).
+    'a11y' => [
+        'previous' => 'Previous',
+        'next' => 'Next',
+        'profile_actions' => 'Profile actions',
+        'previous_slide' => 'Previous slide',
+        'next_slide' => 'Next slide',
+        'previous_image' => 'Previous image',
+        'next_image' => 'Next image',
+        'close' => 'Close',
+        'play_video' => 'Play video',
+        'advertisement' => 'Advertisement',
+        'full_size_image' => 'Full size image',
+    ],
 ];

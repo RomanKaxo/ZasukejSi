@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Profiles\Pages\EditProfile;
 use App\Models\Profile;
 use App\Models\Segment;
 use App\Models\User;
@@ -47,7 +48,7 @@ class ProfileResourceSegmentsTest extends TestCase
         $segment = Segment::factory()->create(['slug' => 'nova']);
 
         Livewire::actingAs($admin)
-            ->test(\App\Filament\Resources\Profiles\Pages\EditProfile::class, ['record' => $profile->getRouteKey()])
+            ->test(EditProfile::class, ['record' => $profile->getRouteKey()])
             ->fillForm(['segments' => [$segment->id]])
             ->call('save')
             ->assertHasNoFormErrors();

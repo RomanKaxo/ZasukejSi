@@ -39,7 +39,7 @@ class Transformers
     }
 
     /**
-     * @param  array<int, string|array{0: string, 1: mixed}>  $transforms
+     * @param  array<int, string|array{0?: string, 1?: mixed}>  $transforms
      */
     public function apply(mixed $value, array $transforms, array $context = []): mixed
     {
@@ -125,8 +125,8 @@ class Transformers
             'boolean' => $this->toBoolean($value),
             'regex' => $this->regex((string) $value, (string) $argument),
             'replace' => $this->replace((string) $value, $argument),
-            'prefix' => $argument . $value,
-            'suffix' => $value . $argument,
+            'prefix' => $argument.$value,
+            'suffix' => $value.$argument,
             'absolute_url' => $this->absoluteUrl((string) $value, $context['base_url'] ?? ''),
             'map' => is_array($argument) ? ($argument[(string) $value] ?? $value) : $value,
             default => $value,
@@ -193,9 +193,9 @@ class Transformers
         if (Str::startsWith($value, '//')) {
             $scheme = parse_url($baseUrl, PHP_URL_SCHEME) ?: 'https';
 
-            return $scheme . ':' . $value;
+            return $scheme.':'.$value;
         }
 
-        return rtrim($baseUrl, '/') . '/' . ltrim($value, '/');
+        return rtrim($baseUrl, '/').'/'.ltrim($value, '/');
     }
 }

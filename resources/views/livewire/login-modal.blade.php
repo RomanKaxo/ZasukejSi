@@ -5,6 +5,8 @@
     x-on:keydown.escape.window="if (show) { closing = true; show = false; $wire.hide() }">
     <!-- Login Modal -->
     <div x-show="show"
+        x-trap.inert="show"
+        role="dialog" aria-modal="true" aria-labelledby="login-modal-title"
         x-transition.opacity.duration.300ms
         x-cloak
         class="login-modal-scope fixed inset-0 z-50 flex items-center justify-center p-1 sm:p-2 md:p-4">
@@ -118,7 +120,8 @@
         <!-- Modal Content -->
         <div class="modal-container">
             <!-- Close Button -->
-            <button @click="closing = true; show = false; $wire.hide()"
+            <button type="button" @click="closing = true; show = false; $wire.hide()"
+                aria-label="{{ __('auth.close') }}"
                 class="modal-close-btn" style="width:35px;height:35px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:absolute;right:35px;top:35px;background:#DD3888;border:none">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
@@ -129,7 +132,7 @@
             <div style="padding-top:85px;">
             <!-- Header -->
             <div class="modal-header" style="margin-top:-30px;">
-                <h2 class="modal-title">{{ __('auth.login.title') }}</h2>
+                <h2 class="modal-title" id="login-modal-title">{{ __('auth.login.title') }}</h2>
                 <h2 class="modal-subtitle">{{ __('auth.login.subtitle') }}</h2>
             </div>
 
@@ -148,9 +151,11 @@
                 @enderror
                 <!-- Username Field -->
                 <div>
-                    <label class="form-label" style="font-family:'Poppins',sans-serif;font-weight:400;font-size:13px;color:#505050">{{ __('auth.login.username_label') }}</label>
+                    <label for="login-email" class="form-label" style="font-family:'Poppins',sans-serif;font-weight:400;font-size:13px;color:#505050">{{ __('auth.login.username_label') }}</label>
                     <input wire:model="email"
+                        id="login-email"
                         type="email"
+                        autocomplete="username"
                         required
                         class="form-field {{ $errors->has('email') || $errors->has('login') ? 'form-field-error' : '' }}"
                         style="background:#FFFFFF;border-radius:8px;border:2px solid #E6E6E6;padding:12px 14px;box-sizing:border-box;">
@@ -161,9 +166,11 @@
 
                 <!-- Password Field -->
                 <div>
-                    <label class="form-label" style="font-family:'Poppins',sans-serif;font-weight:400;font-size:13px;color:#505050">{{ __('auth.login.password_label') }}</label>
+                    <label for="login-password" class="form-label" style="font-family:'Poppins',sans-serif;font-weight:400;font-size:13px;color:#505050">{{ __('auth.login.password_label') }}</label>
                     <input wire:model="password"
+                        id="login-password"
                         type="password"
+                        autocomplete="current-password"
                         required
                         class="form-field {{ $errors->has('password') || $errors->has('login') ? 'form-field-error' : '' }}"
                         style="background:#FFFFFF;border-radius:8px;border:2px solid #E6E6E6;padding:12px 14px;box-sizing:border-box;">

@@ -17,7 +17,7 @@ class Locales
      */
     public static function codes(): array
     {
-        return array_keys(config('locales.supported', []));
+        return array_keys(self::all());
     }
 
     /**
@@ -25,7 +25,47 @@ class Locales
      */
     public static function all(): array
     {
+        // Jazyk vypnutý přes `enabled => false` se nenabízí ani nepřijímá,
+        // jeho soubory ale zůstávají (audit 1. 12. 2026, Z5).
+        return array_filter(
+            config('locales.supported', []),
+            fn (array $meta) => (bool) ($meta['enabled'] ?? true)
+        );
+    }
+
+    /**
+     * Every configured locale, including those switched off.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function configured(): array
+    {
         return config('locales.supported', []);
+    }
+
+    /**
+     * Default locale for a host name, from config `locales.domains`.
+     */
+    public static function forHost(?string $host): ?string
+    {
+        if (! $host) {
+            return null;
+        }
+
+        $host = strtolower(preg_replace('/^www\./i', '', $host));
+        $locale = config('locales.domains', [])[$host] ?? null;
+
+        return self::isSupported($locale) ? $locale : null;
+    }
+
+    /**
+     * Host serving a locale by default, if a domain is configured for it.
+     */
+    public static function hostFor(string $locale): ?string
+    {
+        $host = array_search($locale, config('locales.domains', []), true);
+
+        return is_string($host) ? $host : null;
     }
 
     public static function isSupported(?string $locale): bool
@@ -97,7 +137,7 @@ class Locales
      */
     public static function flag(string $locale): string
     {
-        return self::all()[$locale]['flag'] ?? 'flags/' . $locale . '.png';
+        return self::all()[$locale]['flag'] ?? 'flags/'.$locale.'.png';
     }
 
     /**

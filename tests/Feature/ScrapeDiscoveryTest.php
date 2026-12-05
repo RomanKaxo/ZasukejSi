@@ -42,7 +42,7 @@ class ScrapeDiscoveryTest extends TestCase
     private function sitemap(string $body): string
     {
         return '<?xml version="1.0" encoding="UTF-8"?>'
-            . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . $body . '</urlset>';
+            .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$body.'</urlset>';
     }
 
     public function test_a_sitemap_supplies_the_detail_addresses(): void
@@ -50,8 +50,8 @@ class ScrapeDiscoveryTest extends TestCase
         Http::fake([
             'https://example.test/sitemap.xml' => Http::response($this->sitemap(
                 '<url><loc>https://example.test/p/1</loc></url>'
-                . '<url><loc>https://example.test/p/2</loc></url>'
-                . '<url><loc>https://example.test/o-nas</loc></url>'
+                .'<url><loc>https://example.test/p/2</loc></url>'
+                .'<url><loc>https://example.test/o-nas</loc></url>'
             ), 200, ['Content-Type' => 'application/xml']),
             'https://example.test/p/*' => Http::response('<h1>Profil</h1>', 200, ['Content-Type' => 'text/html']),
         ]);
@@ -72,9 +72,9 @@ class ScrapeDiscoveryTest extends TestCase
         Http::fake([
             'https://example.test/sitemap.xml' => Http::response(
                 '<?xml version="1.0" encoding="UTF-8"?>'
-                . '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-                . '<sitemap><loc>https://example.test/sitemap-profily.xml</loc></sitemap>'
-                . '</sitemapindex>',
+                .'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                .'<sitemap><loc>https://example.test/sitemap-profily.xml</loc></sitemap>'
+                .'</sitemapindex>',
                 200,
                 ['Content-Type' => 'application/xml'],
             ),
@@ -106,8 +106,8 @@ class ScrapeDiscoveryTest extends TestCase
 
         Http::fake([
             'https://example.test/sitemap.xml' => Http::response($this->sitemap(
-                '<url><loc>https://example.test/p/1</loc><lastmod>' . now()->subDays(30)->toDateString() . '</lastmod></url>'
-                . '<url><loc>https://example.test/p/2</loc><lastmod>' . now()->subDay()->toDateString() . '</lastmod></url>'
+                '<url><loc>https://example.test/p/1</loc><lastmod>'.now()->subDays(30)->toDateString().'</lastmod></url>'
+                .'<url><loc>https://example.test/p/2</loc><lastmod>'.now()->subDay()->toDateString().'</lastmod></url>'
             ), 200, ['Content-Type' => 'application/xml']),
             'https://example.test/p/2' => Http::response('<h1>Profil</h1>', 200, ['Content-Type' => 'text/html']),
         ]);
@@ -123,7 +123,7 @@ class ScrapeDiscoveryTest extends TestCase
         Http::fake([
             'https://example.test/list/' => Http::response(
                 '<a class="profile" href="https://example.test/p/1">A</a>'
-                . '<a rel="next" href="https://example.test/list/?cursor=abc">Další</a>',
+                .'<a rel="next" href="https://example.test/list/?cursor=abc">Další</a>',
                 200,
                 ['Content-Type' => 'text/html'],
             ),
@@ -152,7 +152,7 @@ class ScrapeDiscoveryTest extends TestCase
         Http::fake([
             'https://example.test/list/' => Http::response(
                 '<a class="profile" href="https://example.test/p/1">A</a>'
-                . '<a rel="next" href="https://example.test/list/">Další</a>',
+                .'<a rel="next" href="https://example.test/list/">Další</a>',
                 200,
                 ['Content-Type' => 'text/html'],
             ),

@@ -4,10 +4,11 @@ namespace App\Filament\Pages;
 
 use App\Models\PaymentMethod;
 use App\Services\Payments\PaymentMethods;
+use App\Support\OfflineCheckout;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -26,6 +27,8 @@ use Filament\Support\Icons\Heroicon;
  * A method that is switched on but not filled in is worse than one that is
  * off — it offers the customer a way to pay that leads nowhere — so the page
  * says plainly which methods are actually usable.
+ *
+ * @property-read Schema $form
  */
 class ManagePaymentMethods extends Page
 {
@@ -76,6 +79,17 @@ class ManagePaymentMethods extends Page
             $this->form->fill();
 
             return;
+        }
+
+        // Audit 1. 12. 2026 (K2): bez klíčů se už nic nerozdává zdarma –
+        // proto to musí být v administraci vidět hned.
+        if ($problem = OfflineCheckout::adminProblem()) {
+            Notification::make()
+                ->title('Platby kartou nejsou připravené')
+                ->body($problem)
+                ->danger()
+                ->persistent()
+                ->send();
         }
 
         $stripe = PaymentMethods::find(PaymentMethod::CODE_STRIPE);
@@ -219,7 +233,7 @@ class ManagePaymentMethods extends Page
             Notification::make()
                 ->title('Uloženo, ale některé metody nejdou použít')
                 ->body($unusable
-                    ->map(fn (PaymentMethod $method) => PaymentMethods::label($method->code) . ': ' . $method->unusableReason())
+                    ->map(fn (PaymentMethod $method) => PaymentMethods::label($method->code).': '.$method->unusableReason())
                     ->implode(' '))
                 ->warning()
                 ->persistent()

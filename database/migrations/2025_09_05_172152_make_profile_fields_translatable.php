@@ -22,12 +22,12 @@ return new class extends Migration
         DB::table('profiles')->get()->each(function ($profile) {
             $displayNameJson = [
                 'en' => $profile->display_name,
-                'cs' => $profile->display_name // Default to same value
+                'cs' => $profile->display_name, // Default to same value
             ];
-            
+
             $aboutJson = [
                 'en' => $profile->about,
-                'cs' => $profile->about // Default to same value  
+                'cs' => $profile->about, // Default to same value
             ];
 
             DB::table('profiles')

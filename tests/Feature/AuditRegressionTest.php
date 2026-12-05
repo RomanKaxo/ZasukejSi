@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\ServicesManager;
 use App\Models\Notification;
 use App\Models\Profile;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 /**
@@ -105,7 +109,7 @@ class AuditRegressionTest extends TestCase
             'availability_hours' => ['Monday' => '10:00-18:00'],
         ]);
 
-        $response = $this->get('/profiles/' . $provider->profile->id);
+        $response = $this->get('/profiles/'.$provider->profile->id);
 
         $response->assertOk();
         $loaded = $response->viewData('profile');
@@ -143,7 +147,7 @@ class AuditRegressionTest extends TestCase
     {
         $provider = $this->providerWithProfile();
 
-        $component = new \App\Livewire\ServicesManager();
+        $component = new ServicesManager;
         $this->actingAs($provider);
         $component->mount();
         $component->toggleService(999999);
@@ -157,7 +161,7 @@ class AuditRegressionTest extends TestCase
         $provider = $this->providerWithProfile();
         $service = Service::create(['name' => 'Test service', 'is_active' => true]);
 
-        $component = new \App\Livewire\ServicesManager();
+        $component = new ServicesManager;
         $this->actingAs($provider);
         $component->mount();
         $component->toggleService($service->id);
@@ -182,7 +186,7 @@ class AuditRegressionTest extends TestCase
         // Conversions run through the queue; faking it keeps them from
         // executing, since generating them needs the GD/Imagick extension and
         // they play no part in what this test asserts.
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
 
         $profile->addMedia($source)
             ->preservingOriginal()
@@ -191,8 +195,8 @@ class AuditRegressionTest extends TestCase
 
         $media = $profile->fresh()->getFirstMedia('profile-images');
 
-        $this->get('/media/' . $media->id . '/photo.png')->assertOk();
-        $this->get('/media/' . $media->id . '/anything-else.png')->assertNotFound();
+        $this->get('/media/'.$media->id.'/photo.png')->assertOk();
+        $this->get('/media/'.$media->id.'/anything-else.png')->assertNotFound();
     }
 
     /**
@@ -205,14 +209,14 @@ class AuditRegressionTest extends TestCase
         $provider = $this->providerWithProfile();
 
         // Force the middleware to perform its write on the next request.
-        \Illuminate\Support\Facades\DB::table('users')
+        DB::table('users')
             ->where('id', $provider->id)
             ->update(['last_activity' => time() - 3600]);
 
         $this->actingAs($provider)->get('/account/profile')->assertOk();
 
         $this->assertInstanceOf(
-            \Illuminate\Support\Carbon::class,
+            Carbon::class,
             User::find($provider->id)->updated_at
         );
     }

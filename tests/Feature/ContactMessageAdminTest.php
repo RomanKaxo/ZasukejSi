@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\ContactMessages\ContactMessageResource;
 use App\Models\ContactMessage;
 use App\Models\Profile;
 use App\Models\User;
 use Database\Seeders\CurrencySeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -103,7 +105,7 @@ class ContactMessageAdminTest extends TestCase
 
         $this->assertSame(
             '1',
-            \App\Filament\Resources\ContactMessages\ContactMessageResource::getNavigationBadge()
+            ContactMessageResource::getNavigationBadge()
         );
     }
 
@@ -113,7 +115,7 @@ class ContactMessageAdminTest extends TestCase
         $message = $this->message();
 
         // Status is a plain column, so the set can grow without a deploy.
-        \Illuminate\Support\Facades\DB::table('contact_messages')
+        DB::table('contact_messages')
             ->where('id', $message->id)
             ->update(['status' => 'eskalovano']);
 

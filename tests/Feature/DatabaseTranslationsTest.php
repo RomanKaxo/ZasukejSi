@@ -160,6 +160,9 @@ class DatabaseTranslationsTest extends TestCase
 
     public function test_russian_is_a_supported_locale_and_partial_translations_fall_back(): void
     {
+        // Ruština je od auditu 1. 12. 2026 vypnutá; po zapnutí platí totéž.
+        config(['locales.supported.ru.enabled' => true]);
+
         $this->assertContains('ru', Locales::codes());
         $this->assertContains('ru', Locales::withTranslations());
 

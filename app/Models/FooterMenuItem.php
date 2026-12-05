@@ -34,8 +34,11 @@ class FooterMenuItem extends Model
      * signed-in visitor is offered the one that applies to her or him.
      */
     public const AUDIENCE_ALL = 'all';
+
     public const AUDIENCE_GUESTS = 'guests';
+
     public const AUDIENCE_WOMEN = 'women';
+
     public const AUDIENCE_MEN = 'men';
 
     protected $fillable = [
@@ -61,6 +64,9 @@ class FooterMenuItem extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Page, $this>
+     */
     public function page(): BelongsTo
     {
         return $this->belongsTo(Page::class);
@@ -120,7 +126,7 @@ class FooterMenuItem extends Model
                 return null;
             }
 
-            return url('/' . ltrim((string) $page->slug, '/'));
+            return url('/'.ltrim((string) $page->slug, '/'));
         }
 
         $url = trim((string) $this->url);
@@ -132,7 +138,7 @@ class FooterMenuItem extends Model
      * The footer's three columns, or an empty collection before the table
      * exists — the site still has to boot during a migration run.
      *
-     * @return \Illuminate\Support\Collection<int, Collection<int, self>>
+     * @return \Illuminate\Support\Collection<int, Collection<int, static>>
      */
     public static function columns(): \Illuminate\Support\Collection
     {

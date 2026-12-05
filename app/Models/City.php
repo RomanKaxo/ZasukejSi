@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 class City extends Model
 {
@@ -36,14 +37,14 @@ class City extends Model
      */
     public function scopeSearch(Builder $query, string $term): Builder
     {
-        return $query->where('name_ascii', 'like', $term . '%')
-            ->orWhere('name', 'like', $term . '%');
+        return $query->where('name_ascii', 'like', $term.'%')
+            ->orWhere('name', 'like', $term.'%');
     }
 
     /**
      * Get cities for autocomplete based on country
      */
-    public static function autocomplete(string $countryCode, string $term, int $limit = 10): \Illuminate\Support\Collection
+    public static function autocomplete(string $countryCode, string $term, int $limit = 10): Collection
     {
         return static::forCountry($countryCode)
             ->search($term)

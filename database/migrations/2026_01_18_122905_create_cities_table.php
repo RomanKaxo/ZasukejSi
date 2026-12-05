@@ -20,7 +20,7 @@ return new class extends Migration
             $table->decimal('lng', 10, 6)->nullable();
             $table->unsignedBigInteger('population')->nullable();
             $table->timestamps();
-            
+
             // Composite index for autocomplete queries
             $table->index(['country_code', 'name_ascii']);
         });

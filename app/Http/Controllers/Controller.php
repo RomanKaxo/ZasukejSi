@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Profile;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Illuminate\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use Illuminate\View\View;
 
 abstract class Controller
 {
@@ -17,7 +18,7 @@ abstract class Controller
     {
         $profiles = $this->getPublicProfiles($request);
         $cities = $this->getAvailableCities();
-        
+
         return view('profiles.index', compact('profiles', 'cities'));
     }
 
@@ -27,7 +28,7 @@ abstract class Controller
     public function getProfiles(Request $request): JsonResponse
     {
         $profiles = $this->getPublicProfiles($request, true);
-        
+
         return response()->json([
             'data' => $profiles->items(),
             'pagination' => [
@@ -40,7 +41,7 @@ abstract class Controller
             'filters' => [
                 'cities' => $this->getAvailableCities(),
                 'current' => $request->only(['city', 'age_min', 'age_max', 'verified']),
-            ]
+            ],
         ]);
     }
 
@@ -50,7 +51,7 @@ abstract class Controller
     private function getPublicProfiles(Request $request, bool $forApi = false): LengthAwarePaginator
     {
         $query = Profile::query()
-            ->with(['user:id,name,last_activity']) // Only load necessary user data
+            ->with(['user:id,name,last_activity,gender']) // Only load necessary user data
             ->public() // Only public profiles
             ->approved() // Only approved profiles
             ->select($this->getPublicProfileColumns()) // Limited columns for public view
@@ -58,7 +59,7 @@ abstract class Controller
 
         // Apply filters
         if ($request->filled('city')) {
-            $query->where('city', 'like', '%' . $request->city . '%');
+            $query->where('city', 'like', '%'.$request->city.'%');
         }
 
         if ($request->filled('age_min')) {
@@ -90,7 +91,7 @@ abstract class Controller
     /**
      * Get available cities for filtering
      */
-    private function getAvailableCities(): \Illuminate\Support\Collection
+    private function getAvailableCities(): Collection
     {
         return Profile::public()
             ->approved()
@@ -110,14 +111,13 @@ abstract class Controller
             'id',
             'user_id',
             'display_name',
-            'gender',
             'age',
             'city',
             'about',
             'verified_at',
             'status',
             'created_at',
-            'updated_at'
+            'updated_at',
             // Exclude sensitive data like address, availability_hours, etc.
         ];
     }
@@ -128,16 +128,16 @@ abstract class Controller
     private function transformProfileForApi(Profile $profile): array
     {
         $currentLocale = app()->getLocale();
-        
+
         return [
             'id' => $profile->id,
-            'display_name' => $profile->getTranslation('display_name', $currentLocale) 
+            'display_name' => $profile->getTranslation('display_name', $currentLocale)
                 ?: $profile->getTranslation('display_name', 'en')
                 ?: __('Anonymous Therapist'),
-            'gender' => $profile->gender,
+            'gender' => $profile->user?->gender,
             'age' => $profile->age,
             'city' => $profile->city,
-            'about' => $profile->getTranslation('about', $currentLocale) 
+            'about' => $profile->getTranslation('about', $currentLocale)
                 ?: $profile->getTranslation('about', 'en'),
             'is_verified' => $profile->isVerified(),
             'created_at' => $profile->created_at->format('Y-m-d'),

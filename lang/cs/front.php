@@ -148,9 +148,9 @@ return [
         'profiles_found' => 'profilů nalezeno',
         'profiles' => 'profilů',
         'browse_by' => 'Procházet podle',
-        'countries_text' => 'Zemí'
+        'countries_text' => 'Zemí',
     ],
-    'title' => 'Najděte si dokonalou masérku',
+    'title' => 'Společnice a escort z celé České republiky',
     'account' => [
         'profile_required' => 'Nejprve musíte vytvořit svůj profil. Vyplňte základní údaje a uložte profil.',
         'profile_required_short' => 'Nejprve vytvořte profil',
@@ -182,6 +182,7 @@ return [
             'profile' => 'Můj profil',
             'messages' => 'Moje zprávy',
             'settings' => 'Základní nastavení',
+            'account_settings' => 'Nastavení účtu',
             'settings_description' => 'Spravujte nastavení a preference svého účtu.',
             'settings_saved' => 'Nastavení bylo úspěšně uloženo!',
             'ratings' => 'Hodnocení',
@@ -228,7 +229,7 @@ return [
             'basic_info' => 'Základní údaje',
             'online' => 'Nyní jsi online',
             'offline' => 'Nyní jsi offline',
-            'settings' => 'nastavení'
+            'settings' => 'nastavení',
         ],
         'photos' => [
             'title' => 'Fotografie',
@@ -349,7 +350,7 @@ return [
             'current' => 'Aktuální heslo',
             'new' => 'Nové heslo',
             'confirm' => 'Potvrďte nové heslo',
-            'requirements' => 'Vaše heslo musí mít alespoň 8 znaků a obsahovat kombinaci písmen, číslic a symbolů.',
+            'requirements' => 'Heslo musí mít alespoň 8 znaků a obsahovat písmena i číslice.',
             'cancel' => 'Zrušit',
             'save' => 'Aktualizovat heslo',
             'saving' => 'Aktualizuji...',
@@ -360,9 +361,9 @@ return [
                 'mix' => 'Použijte kombinaci velkých a malých písmen, číslic a symbolů',
                 'length' => 'Heslo by mělo být alespoň 12 znaků dlouhé',
                 'manager' => 'Zvažte použití správce hesel pro generování a ukládání silných hesel',
-                'share' => 'Nikdy nesdílejte své heslo s nikým'
-            ]
-        ]
+                'share' => 'Nikdy nesdílejte své heslo s nikým',
+            ],
+        ],
     ],
     'subscription' => [
         'page_title' => 'Předplatné',
@@ -390,6 +391,10 @@ return [
         'email_verification_required' => 'Vyžadováno ověření e-mailu',
         'email_verification_text' => 'Před pokračováním prosím zkontrolujte svůj e-mail pro ověřovací odkaz. Pokud jste e-mail neobdrželi, můžete požádat o nový níže.',
         'resend_verification' => 'Znovu odeslat ověřovací e-mail',
+        'search_country_placeholder' => 'Hledat zemi...',
+        'clear_mobile_search' => 'Vymazat hledání',
+        'close_mobile_search' => 'Zavřít hledání země',
+        'no_mobile_countries_found' => 'Žádná země nenalezena.',
         'want_different_account' => 'Chcete použít jiný účet?',
         'log_out' => 'Odhlásit se',
         'back_to_login' => 'Zpět na přihlášení',
@@ -449,8 +454,8 @@ return [
             'createbutton' => 'Vytvořit účet',
             'creating' => 'Vytváření účtu...',
             'haveaccount' => 'Již máte účet?',
-            'signinhere' => 'Přihlaste se zde'
-        ]
+            'signinhere' => 'Přihlaste se zde',
+        ],
     ],
     'reset_modal' => [
         'forgot_password' => 'Zapomenuté heslo',
@@ -472,6 +477,13 @@ return [
         'type_message' => 'Napište svou zprávu...',
         'message_sent' => 'Zpráva odeslána',
         'cannot_message_self' => 'Nemůžete poslat zprávu sami sobě.',
+        'cannot_message_user' => 'Tomuto účtu nelze napsat. Zprávy slouží ke kontaktu členů s dívkami.',
+        'cannot_message_blocked' => 'Tomuto účtu nelze napsat.',
+        'you_blocked' => 'Tento účet máte zablokovaný. Po odblokování si můžete znovu psát.',
+        'block' => 'Zablokovat',
+        'unblock' => 'Odblokovat',
+        'blocked' => 'Účet je zablokovaný, už vám nenapíše.',
+        'unblocked' => 'Účet je odblokovaný.',
         'back_to_messages' => 'Zpět na zprávy',
         'you_prefix' => 'Vy:',
         'unread_one' => 'nepřečtená zpráva',
@@ -583,7 +595,7 @@ return [
             'maxage' => 'Maximální věk',
             'selectage' => 'Vyberte věkovou skupinu',
             'search' => 'Hledat',
-            'searching' => 'Vyhledávání...'
+            'searching' => 'Vyhledávání...',
         ],
         'list' => [
             'topresults' => 'Nejlepší výsledky',
@@ -757,7 +769,7 @@ return [
             'local_currency' => 'Měna pro ČR',
             'global_currency' => 'Měna pro zahraničí',
             'add_local_price' => '+ Přidat další',
-            'add_price' => 'Přidat další'
+            'add_price' => 'Přidat další',
         ],
         'photos' => [
             'upload' => 'Nahrát nové fotografie',
@@ -840,6 +852,15 @@ return [
             'video_tip_1' => 'Udržujte video krátké (15-60 sekund)',
             'video_tip_2' => 'Dobré osvětlení a čistý zvuk',
             'video_tip_3' => 'Ukažte svou osobnost',
+            // Main photo slot and verification photo (client request 5. 12. 2026)
+            'add_main_line1' => 'Přidat',
+            'add_main_line2' => 'hlavní foto',
+            'verify_photo_add_line1' => 'Přidat',
+            'verify_photo_add_line2' => 'ověřovací foto',
+            'verify_photo_selected_line1' => 'Foto',
+            'verify_photo_selected_line2' => 'vybráno',
+            'verify_photo_required' => 'Přidejte prosím ověřovací fotografii.',
+            'verify_photo_invalid' => 'Nahrajte prosím obrázek JPG, PNG nebo WebP do 20 MB.',
         ],
         'rating' => [
             'no_ratings' => 'Zatím žádné hodnocení',
@@ -852,8 +873,8 @@ return [
             'members_only' => 'Hodnotit profily mohou pouze členové.',
             'own_profile' => 'Vlastní profil nemůžete hodnotit.',
             'success' => 'Děkujeme za hodnocení!',
-            'error' => 'Při ukládání hodnocení došlo k chybě'
-        ]
+            'error' => 'Při ukládání hodnocení došlo k chybě',
+        ],
     ],
 
     'favorites' => [
@@ -950,4 +971,30 @@ return [
         'password_text' => 'Heslo měňte pravidelně a nepoužívejte stejné jako jinde.',
     ],
 
+    // Odkazy pod souhlasy (config/legal.php, audit 1. 12. 2026, K3).
+    'legal' => [
+        'terms' => 'Obchodní podmínky',
+        'privacy' => 'Ochrana osobních údajů',
+    ],
+
+    // SEO (audit 1. 12. 2026, Z4) – texty jdou upravit i v administraci (Překlady).
+    'seo' => [
+        'brand' => 'ZašukejSi.cz',
+        'description' => 'Katalog společnic a escort služeb z celé České republiky. Hledejte podle kraje, města a služeb.',
+    ],
+
+    // Popisky pro čtečky obrazovky (audit 1. 12. 2026, V3).
+    'a11y' => [
+        'previous' => 'Předchozí',
+        'next' => 'Další',
+        'profile_actions' => 'Akce s profilem',
+        'previous_slide' => 'Předchozí snímek',
+        'next_slide' => 'Další snímek',
+        'previous_image' => 'Předchozí fotka',
+        'next_image' => 'Další fotka',
+        'close' => 'Zavřít',
+        'play_video' => 'Přehrát video',
+        'advertisement' => 'Reklama',
+        'full_size_image' => 'Fotka v plné velikosti',
+    ],
 ];

@@ -143,7 +143,7 @@ class AccountSettingsPageTest extends TestCase
             ->assertRedirect('/account/profile')->assertSessionHasErrors('password');
 
         $this->get('/account/profile')->assertOk()
-            ->assertSee("open: true", false);
+            ->assertSee('open: true', false);
         $this->assertDatabaseHas('users', ['id' => $user->id]);
     }
 

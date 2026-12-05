@@ -31,16 +31,18 @@ class BankTransfer
      * part — readable backwards: the operator can find the order from the
      * statement without opening anything.
      */
+    /** @param  Subscription|MemberSubscription  $subscription */
     public function reference(Model $subscription): string
     {
         $prefix = $subscription instanceof MemberSubscription ? '2' : '1';
 
-        return $prefix . str_pad((string) $subscription->id, 8, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $subscription->id, 8, '0', STR_PAD_LEFT);
     }
 
     /**
      * Everything the customer needs in order to pay.
      *
+     * @param  Subscription|MemberSubscription  $subscription
      * @return array<string, string|null>
      */
     public function instructions(Model $subscription, float $amount, string $currency): array
@@ -54,7 +56,7 @@ class BankTransfer
             'holder' => $method?->setting('account_holder'),
             'bank' => $method?->setting('bank_name'),
             'reference' => $subscription->payment_reference ?: $this->reference($subscription),
-            'amount' => number_format($amount, 2, ',', ' ') . ' ' . strtoupper($currency),
+            'amount' => number_format($amount, 2, ',', ' ').' '.strtoupper($currency),
             'note' => $method?->getTranslation('instructions', app()->getLocale(), false) ?: null,
         ];
     }
@@ -65,10 +67,12 @@ class BankTransfer
      * Deliberately dated from the confirmation, not from the order: a customer
      * who paid three days late should get their full month, not a month that
      * started while they were still deciding.
+     *
+     * @param  Subscription|MemberSubscription  $subscription
      */
     public function confirm(Model $subscription, ?int $confirmedBy = null): Model
     {
-        $days = (int) ($subscription->type->duration_days ?? 30);
+        $days = (int) ($subscription->subscriptionType->duration_days ?? 30);
 
         $subscription->forceFill([
             'status' => $subscription instanceof Subscription
@@ -83,7 +87,11 @@ class BankTransfer
         return $subscription->refresh();
     }
 
-    /** Whether this order is still waiting for the money. */
+    /**
+     * Whether this order is still waiting for the money.
+     *
+     * @param  Subscription|MemberSubscription  $subscription
+     */
     public function isAwaitingPayment(Model $subscription): bool
     {
         return $subscription->payment_method === PaymentMethod::CODE_BANK_TRANSFER

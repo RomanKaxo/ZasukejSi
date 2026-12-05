@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Profiles\Pages\EditProfile;
 use App\Models\Profile;
 use App\Models\User;
+use Database\Seeders\ProfileAttributeOptionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
@@ -34,7 +36,7 @@ class ProfileAdminContentIntegrityTest extends TestCase
 
         // Bust size and the other attribute lists come from the catalogue now,
         // and an empty catalogue means an unfillable select.
-        $this->seed(\Database\Seeders\ProfileAttributeOptionSeeder::class);
+        $this->seed(ProfileAttributeOptionSeeder::class);
     }
 
     private function admin(): User
@@ -71,7 +73,7 @@ class ProfileAdminContentIntegrityTest extends TestCase
         ]);
 
         Livewire::actingAs($admin)
-            ->test(\App\Filament\Resources\Profiles\Pages\EditProfile::class, ['record' => $profile->getRouteKey()])
+            ->test(EditProfile::class, ['record' => $profile->getRouteKey()])
             ->fillForm(['age' => 29])
             ->call('save')
             ->assertHasNoFormErrors();
@@ -103,7 +105,7 @@ class ProfileAdminContentIntegrityTest extends TestCase
         ]);
 
         Livewire::actingAs($admin)
-            ->test(\App\Filament\Resources\Profiles\Pages\EditProfile::class, ['record' => $profile->getRouteKey()])
+            ->test(EditProfile::class, ['record' => $profile->getRouteKey()])
             ->fillForm(['age' => 29, 'phone' => '+420777000606'])
             ->call('save')
             ->assertHasNoFormErrors();

@@ -24,7 +24,7 @@ return new class extends Migration
     {
         // Rows without an owner would break the NOT NULL constraint, so they
         // are removed before it comes back.
-        \DB::table('profiles')->whereNull('user_id')->delete();
+        DB::table('profiles')->whereNull('user_id')->delete();
 
         Schema::table('profiles', function (Blueprint $table) {
             $table->foreignId('user_id')->nullable(false)->change();

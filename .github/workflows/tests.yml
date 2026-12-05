@@ -1,0 +1,36 @@
+# Automatické testy (audit 1. 12. 2026, M1/M8).
+# Spouští se jen u pull requestu a ručně – ne při každém push, aby
+# nespotřebovávaly minuty GitHub Actions.
+name: tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          # Zámek závislostí (composer.lock) vyžaduje PHP >= 8.4.1; s 8.3 padá už composer install.
+          php-version: '8.4'
+          extensions: intl, gd, pdo_sqlite, sqlite3, zip, exif, bcmath, mbstring, iconv, curl
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: npm ci && npm run build
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pint --test
+      - run: composer analyse
+      - run: php -d memory_limit=2G vendor/bin/phpunit
+      - run: composer audit
+      - run: npm audit --audit-level=high

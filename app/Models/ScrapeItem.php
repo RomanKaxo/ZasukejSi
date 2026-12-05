@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Services\Scraping\DuplicateFinder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * One scraped entity, staged for review.
@@ -18,9 +20,13 @@ class ScrapeItem extends Model
     use HasFactory;
 
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_APPROVED = 'approved';
+
     public const STATUS_REJECTED = 'rejected';
+
     public const STATUS_IMPORTED = 'imported';
+
     public const STATUS_FAILED = 'failed';
 
     protected $fillable = [
@@ -83,7 +89,7 @@ class ScrapeItem extends Model
     public const RETRY_BACKOFF = [1 => 15, 2 => 60, 3 => 360, 4 => 1440];
 
     /** When the next attempt is due, or null once we have stopped trying. */
-    public static function nextRetryAt(int $attempts): ?\Illuminate\Support\Carbon
+    public static function nextRetryAt(int $attempts): ?Carbon
     {
         $minutes = self::RETRY_BACKOFF[$attempts] ?? null;
 
@@ -92,6 +98,7 @@ class ScrapeItem extends Model
 
     /** What the operator decided about a profile that vanished from its source. */
     public const MISSING_KEPT = 'kept';
+
     public const MISSING_REMOVED = 'removed';
 
     /**
@@ -189,12 +196,17 @@ class ScrapeItem extends Model
      *
      * A snapshot from when the check last ran — the queue carries an action to
      * take it again.
+     *
+     * @return BelongsTo<Profile, $this>
      */
     public function duplicateProfile(): BelongsTo
     {
         return $this->belongsTo(Profile::class, 'duplicate_profile_id');
     }
 
+    /**
+     * @return BelongsTo<ScrapeItem, $this>
+     */
     public function duplicateItem(): BelongsTo
     {
         return $this->belongsTo(self::class, 'duplicate_item_id');
@@ -211,11 +223,11 @@ class ScrapeItem extends Model
             return null;
         }
 
-        $reason = \App\Services\Scraping\DuplicateFinder::reasonLabels()[$this->duplicate_reason] ?? $this->duplicate_reason;
+        $reason = DuplicateFinder::reasonLabels()[$this->duplicate_reason] ?? $this->duplicate_reason;
 
         return $this->duplicate_profile_id
-            ? 'profil #' . $this->duplicate_profile_id . ' — ' . $reason
-            : 'položka #' . $this->duplicate_item_id . ' — ' . $reason;
+            ? 'profil #'.$this->duplicate_profile_id.' — '.$reason
+            : 'položka #'.$this->duplicate_item_id.' — '.$reason;
     }
 
     public function scopePossibleDuplicates($query)
@@ -236,7 +248,11 @@ class ScrapeItem extends Model
         ];
     }
 
-    /** Co se na zdroji mezi běhy změnilo, od nejnovějšího. */
+    /**
+     * Co se na zdroji mezi běhy změnilo, od nejnovějšího.
+     *
+     * @return HasMany<ScrapeItemRevision, $this>
+     */
     public function revisions(): HasMany
     {
         return $this->hasMany(ScrapeItemRevision::class)->latest();
@@ -271,16 +287,25 @@ class ScrapeItem extends Model
             ));
     }
 
+    /**
+     * @return BelongsTo<ScrapeSource, $this>
+     */
     public function source(): BelongsTo
     {
         return $this->belongsTo(ScrapeSource::class, 'scrape_source_id');
     }
 
+    /**
+     * @return BelongsTo<ScrapeRun, $this>
+     */
     public function run(): BelongsTo
     {
         return $this->belongsTo(ScrapeRun::class, 'scrape_run_id');
     }
 
+    /**
+     * @return BelongsTo<Profile, $this>
+     */
     public function profile(): BelongsTo
     {
         return $this->belongsTo(Profile::class, 'imported_profile_id');

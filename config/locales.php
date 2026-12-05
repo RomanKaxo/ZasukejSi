@@ -38,6 +38,10 @@ return [
             // falls back. Flip to true once it is complete, and
             // `translations:audit` will start enforcing it.
             'audit' => false,
+            // Audit 1. 12. 2026 (Z5): přeloženo jen ~12 %. Na pokyn zadavatele
+            // (vzhled beze změny) zůstává zapnutá jako dosud; vypnutí bez
+            // zásahu do kódu: LOCALE_RU_ENABLED=false v .env (a config:cache).
+            'enabled' => (bool) env('LOCALE_RU_ENABLED', true),
         ],
     ],
 
@@ -46,5 +50,16 @@ return [
      * generated from it by `php artisan translations:sync --locale=…`.
      */
     'source' => 'cs',
+
+    /**
+     * Výchozí jazyk podle domény (audit 1. 12. 2026, M10). Platí, když si
+     * návštěvník jazyk sám nevybral. Formát v .env:
+     * LOCALE_DOMAINS="zasukejsi.cz:cs,escort-online.com:en" (www. se ignoruje).
+     */
+    'domains' => collect(explode(',', (string) env('LOCALE_DOMAINS', 'zasukejsi.cz:cs,escort-online.com:en')))
+        ->map(fn ($pair) => array_map('trim', explode(':', $pair, 2)))
+        ->filter(fn ($pair) => count($pair) === 2 && $pair[0] !== '' && $pair[1] !== '')
+        ->mapWithKeys(fn ($pair) => [strtolower($pair[0]) => $pair[1]])
+        ->all(),
 
 ];

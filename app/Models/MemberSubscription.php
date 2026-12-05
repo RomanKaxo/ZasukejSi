@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * A paid membership held by a member (male user).
@@ -13,6 +14,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * scope names, same renew/cancel/expire verbs — so the two read identically
  * even though they are keyed differently (`user_id` here, `profile_id` there).
  * See migration 2026_08_14_000005 for why they are separate tables.
+ *
+ * `starts_at` and `ends_at` stay null until the membership is activated
+ * (migration 2026_08_20_000004 made them nullable; the analyser does not read
+ * `->change()`, so the type is stated here).
+ *
+ * The payment columns come from migration 2026_08_20_000003, which adds them in
+ * a loop over two tables that the analyser cannot follow.
+ *
+ * @property Carbon|null $starts_at
+ * @property Carbon|null $ends_at
+ * @property string|null $payment_method
+ * @property string|null $payment_reference
+ * @property Carbon|null $paid_at
+ * @property int|null $payment_confirmed_by
  */
 class MemberSubscription extends Model
 {
@@ -49,8 +64,11 @@ class MemberSubscription extends Model
     }
 
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_EXPIRED = 'expired';
+
     public const STATUS_CANCELLED = 'cancelled';
+
     public const STATUS_PENDING = 'pending';
 
     /**
@@ -83,11 +101,17 @@ class MemberSubscription extends Model
         return $query->where('user_id', $userId);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<SubscriptionType, $this>
+     */
     public function subscriptionType(): BelongsTo
     {
         return $this->belongsTo(SubscriptionType::class);
@@ -95,12 +119,12 @@ class MemberSubscription extends Model
 
     public function isActive(): bool
     {
-        return $this->status === self::STATUS_ACTIVE && $this->ends_at->isFuture();
+        return $this->status === self::STATUS_ACTIVE && $this->ends_at !== null && $this->ends_at->isFuture();
     }
 
     public function isExpired(): bool
     {
-        return $this->status === self::STATUS_EXPIRED || $this->ends_at->isPast();
+        return $this->status === self::STATUS_EXPIRED || ($this->ends_at !== null && $this->ends_at->isPast());
     }
 
     public function isCancelled(): bool
@@ -110,7 +134,8 @@ class MemberSubscription extends Model
 
     public function getDaysRemainingAttribute(): int
     {
-        return $this->ends_at->isPast() ? 0 : (int) now()->diffInDays($this->ends_at, false);
+        // Objednávka čekající na platbu převodem datum konce ještě nemá.
+        return $this->ends_at === null || $this->ends_at->isPast() ? 0 : (int) now()->diffInDays($this->ends_at, false);
     }
 
     public function getIsExpiringAttribute(): bool
@@ -136,7 +161,7 @@ class MemberSubscription extends Model
     public function renew(?int $days = null): self
     {
         $days = $days ?? $this->subscriptionType->duration_days;
-        $baseDate = $this->ends_at->isFuture() ? $this->ends_at : now();
+        $baseDate = $this->ends_at !== null && $this->ends_at->isFuture() ? $this->ends_at : now();
 
         $this->update([
             'ends_at' => $baseDate->copy()->addDays($days),
@@ -180,7 +205,7 @@ class MemberSubscription extends Model
                 $subscription->user_id,
                 __('notifications.membership.created_title'),
                 __('notifications.membership.created_message', [
-                    'type' => $subscription->subscriptionType?->name ?? '',
+                    'type' => $subscription->subscriptionType->name ?? '',
                     'ends_at' => $subscription->ends_at->format('d.m.Y'),
                 ]),
                 'success'
@@ -192,7 +217,7 @@ class MemberSubscription extends Model
             $newStatus = $subscription->status;
 
             // Auto-expire once the end date has passed, matching Subscription.
-            if ($newStatus === self::STATUS_ACTIVE && $subscription->ends_at->isPast()) {
+            if ($newStatus === self::STATUS_ACTIVE && $subscription->ends_at !== null && $subscription->ends_at->isPast()) {
                 $subscription->status = self::STATUS_EXPIRED;
                 $newStatus = self::STATUS_EXPIRED;
             }
@@ -220,7 +245,7 @@ class MemberSubscription extends Model
                     $subscription->user_id,
                     __('notifications.membership.renewed_title'),
                     __('notifications.membership.renewed_message', [
-                        'ends_at' => $subscription->ends_at->format('d.m.Y'),
+                        'ends_at' => $subscription->ends_at?->format('d.m.Y') ?? '—',
                     ]),
                     'success'
                 );

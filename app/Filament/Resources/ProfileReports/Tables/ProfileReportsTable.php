@@ -10,7 +10,6 @@ use Filament\Notifications\Notification;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Support\Facades\Storage;
 
 class ProfileReportsTable
 {
@@ -39,11 +38,11 @@ class ProfileReportsTable
                 ImageColumn::make('screenshot_path')
                     ->label('Screenshot')
                     ->getStateUsing(fn ($record) => $record->screenshot_path
-                        ? Storage::disk('public')->url($record->screenshot_path)
+                        ? route('admin.report-screenshot', $record)
                         : null)
                     ->square()
                     ->url(fn ($record) => $record->screenshot_path
-                        ? Storage::disk('public')->url($record->screenshot_path)
+                        ? route('admin.report-screenshot', $record)
                         : null)
                     ->openUrlInNewTab(),
 

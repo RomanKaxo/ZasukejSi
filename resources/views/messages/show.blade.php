@@ -259,6 +259,11 @@
         @endforelse
     </div>
 
+    {{-- Pravidla zpráv (audit 1. 12. 2026, M6): když psát nejde, formulář se
+         skryje a stávající hláška řekne proč. Vzhled beze změny (pokyn zadavatele). --}}
+    @if($refusal)
+        <div class="msg-flash" role="status">{{ __($refusal) }}</div>
+    @else
     <div class="msg-compose">
         <form action="{{ route('messages.store', $user) }}" method="POST" id="msg-form">
             @csrf
@@ -279,6 +284,7 @@
             </div>
         </form>
     </div>
+    @endif
 </div>
 
 <script>

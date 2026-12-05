@@ -14,15 +14,20 @@ use App\Models\Setting;
 class RatingScale
 {
     public const KEY_HIGH = 'ratings.option_high';
+
     public const KEY_MID = 'ratings.option_mid';
+
     public const KEY_LOW = 'ratings.option_low';
 
     public const DEFAULT_HIGH = 100;
+
     public const DEFAULT_MID = 70;
+
     public const DEFAULT_LOW = 30;
 
     /** Bar colour thresholds, shared by the member history and the admin table. */
     public const THRESHOLD_GOOD = 80;
+
     public const THRESHOLD_FAIR = 40;
 
     /**

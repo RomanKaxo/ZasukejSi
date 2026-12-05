@@ -9,24 +9,24 @@ class PageSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     * 
+     *
      * Creates sample pages:
      * - Blog posts with lorem ipsum content
      * - FAQ page with common questions
      * - Standard pages
-     * 
+     *
      * Usage: php artisan db:seed --class=PageSeeder
      */
     public function run(): void
     {
         $this->command->info('🌱 Seeding pages...');
-        
+
         // Create blog posts
         $this->createBlogPosts();
-        
+
         // Create FAQ page
         $this->createFaqPage();
-        
+
         // Create standard pages
         $this->createStandardPages();
 
@@ -36,7 +36,7 @@ class PageSeeder extends Seeder
 
         $this->command->info('✅ Pages seeded successfully!');
     }
-    
+
     /**
      * Put the CMS pages in the order the design shows.
      *
@@ -144,7 +144,7 @@ class PageSeeder extends Seeder
                 ],
             ],
         ];
-        
+
         foreach ($blogPosts as $post) {
             // Keyed on the slug so a second run updates the page instead of
             // failing on the pages_slug_unique constraint.
@@ -169,15 +169,15 @@ class PageSeeder extends Seeder
 
             // Add header image from picsum
             try {
-                $randomSeed = 'blog-' . $post['slug'] . '-' . uniqid();
+                $randomSeed = 'blog-'.$post['slug'].'-'.uniqid();
                 $imageUrl = "https://picsum.photos/seed/{$randomSeed}/1200/400";
-                
+
                 // Try to download with retry logic
                 $maxRetries = 3;
                 $retry = 0;
                 $success = false;
-                
-                while ($retry < $maxRetries && !$success) {
+
+                while ($retry < $maxRetries && ! $success) {
                     try {
                         $page->addMediaFromUrl($imageUrl)
                             ->toMediaCollection('header-image');
@@ -189,18 +189,18 @@ class PageSeeder extends Seeder
                         }
                     }
                 }
-                
-                if (!$success) {
+
+                if (! $success) {
                     $this->command->warn("  ⚠️  Could not download header image for: {$post['slug']}");
                 }
             } catch (\Exception $e) {
                 $this->command->warn("  ⚠️  Failed to add header image: {$e->getMessage()}");
             }
         }
-        
-        $this->command->info('  ✓ Synced ' . count($blogPosts) . ' blog posts');
+
+        $this->command->info('  ✓ Synced '.count($blogPosts).' blog posts');
     }
-    
+
     /**
      * Create FAQ page
      */
@@ -227,10 +227,10 @@ class PageSeeder extends Seeder
                 'is_published' => true,
             ]
         );
-        
+
         $this->command->info('  ✓ Synced FAQ page');
     }
-    
+
     /**
      * Create standard pages
      */
@@ -303,7 +303,7 @@ class PageSeeder extends Seeder
                 'display_in_footer' => true,
             ],
         ];
-        
+
         foreach ($pages as $pageData) {
             Page::updateOrCreate(
                 ['slug' => $pageData['slug']],
@@ -318,10 +318,10 @@ class PageSeeder extends Seeder
                 ]
             );
         }
-        
-        $this->command->info('  ✓ Synced ' . count($pages) . ' standard pages');
+
+        $this->command->info('  ✓ Synced '.count($pages).' standard pages');
     }
-    
+
     /**
      * Generate FAQ content with blocks
      */
@@ -394,7 +394,7 @@ class PageSeeder extends Seeder
                 'answer' => 'If you encounter inappropriate behavior, use the "Report" button on the user\'s profile or contact us directly. We carefully review every report.',
             ],
         ];
-        
+
         return [
             [
                 'type' => 'SkyRaptor\\FilamentBlocksBuilder\\Blocks\\Typography\\Heading',
@@ -406,7 +406,7 @@ class PageSeeder extends Seeder
             [
                 'type' => 'SkyRaptor\\FilamentBlocksBuilder\\Blocks\\Typography\\Paragraph',
                 'data' => [
-                    'content' => $locale === 'cs' 
+                    'content' => $locale === 'cs'
                         ? 'Zde najdete odpovědi na nejčastější otázky o naší platformě. Pokud nenajdete, co hledáte, neváhejte nás kontaktovat.'
                         : 'Here you will find answers to the most common questions about our platform. If you can\'t find what you\'re looking for, don\'t hesitate to contact us.',
                 ],
@@ -427,7 +427,7 @@ class PageSeeder extends Seeder
             ],
         ];
     }
-    
+
     /**
      * Generate blog content
      */
@@ -474,7 +474,7 @@ class PageSeeder extends Seeder
             ],
         ];
     }
-    
+
     /**
      * Generate profile guide content
      */
@@ -528,7 +528,7 @@ class PageSeeder extends Seeder
             ],
         ];
     }
-    
+
     /**
      * Generate safety content
      */
@@ -567,7 +567,7 @@ class PageSeeder extends Seeder
             ],
         ];
     }
-    
+
     /**
      * Generate features content
      */
@@ -635,7 +635,7 @@ class PageSeeder extends Seeder
             ],
         ];
     }
-    
+
     /**
      * Generate verification content
      */
@@ -674,7 +674,7 @@ class PageSeeder extends Seeder
             ],
         ];
     }
-    
+
     /**
      * Generate about page content
      */
@@ -713,7 +713,7 @@ class PageSeeder extends Seeder
             ],
         ];
     }
-    
+
     /**
      * Generate terms content
      */
@@ -763,7 +763,7 @@ class PageSeeder extends Seeder
             ],
         ];
     }
-    
+
     /**
      * Generate privacy content
      */
@@ -802,7 +802,7 @@ class PageSeeder extends Seeder
             ],
         ];
     }
-    
+
     /**
      * Generate contact page content
      */

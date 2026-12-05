@@ -6,11 +6,11 @@ use App\Models\ScrapeSource;
 use App\Services\Scraping\AdapterRegistry;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\KeyValue;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
@@ -208,16 +208,16 @@ class ScrapeSourceForm
                             $lines = [];
 
                             $lines[] = $record->last_success_at
-                                ? 'Naposledy úspěšně: ' . $record->last_success_at->format('j. n. Y H:i')
+                                ? 'Naposledy úspěšně: '.$record->last_success_at->format('j. n. Y H:i')
                                 : 'Zatím ani jeden úspěšný běh.';
 
                             if ($record->consecutive_failures > 0) {
-                                $lines[] = 'Selhání v řadě: ' . $record->consecutive_failures;
+                                $lines[] = 'Selhání v řadě: '.$record->consecutive_failures;
                             }
 
                             if ($record->isPaused()) {
-                                $lines[] = 'POZASTAVENO ' . $record->paused_at->format('j. n. Y H:i')
-                                    . ' — ' . ($record->paused_reason ?: 'bez uvedeného důvodu');
+                                $lines[] = 'POZASTAVENO '.$record->paused_at->format('j. n. Y H:i')
+                                    .' — '.($record->paused_reason ?: 'bez uvedeného důvodu');
                             }
 
                             return implode(' · ', $lines);
@@ -249,9 +249,9 @@ class ScrapeSourceForm
                         ->columnSpanFull()
                         ->helperText(
                             'Jedno pravidlo na řádek, „pole operátor hodnota". Položka, která pravidlu vyhoví, se rovnou zamítne. '
-                            . 'Operátory: ~ (odpovídá výrazu), !~ (neodpovídá), = , != , empty, not_empty. '
-                            . 'Například: about_me ~ /whatsapp\s*\+\d{6,}/i — nebo city != Brno — nebo phone empty. '
-                            . 'Řádek začínající # je poznámka. Nesrozumitelný řádek se přeskočí a řekne se to při uložení.'
+                            .'Operátory: ~ (odpovídá výrazu), !~ (neodpovídá), = , != , empty, not_empty. '
+                            .'Například: about_me ~ /whatsapp\s*\+\d{6,}/i — nebo city != Brno — nebo phone empty. '
+                            .'Řádek začínající # je poznámka. Nesrozumitelný řádek se přeskočí a řekne se to při uložení.'
                         )
                         ->rules([
                             fn () => function (string $attribute, $value, \Closure $fail) {
@@ -263,13 +263,13 @@ class ScrapeSourceForm
                                     }
 
                                     if (! preg_match('/^([a-z_][a-z0-9_]*)\s+(!~|~|!=|=|empty|not_empty)\s*(.*)$/i', $line, $m)) {
-                                        $fail('Řádek ' . ($number + 1) . ' nedává smysl: „' . $line . '".');
+                                        $fail('Řádek '.($number + 1).' nedává smysl: „'.$line.'".');
 
                                         continue;
                                     }
 
                                     if (in_array($m[2], ['~', '!~'], true) && @preg_match(trim($m[3]), '') === false) {
-                                        $fail('Řádek ' . ($number + 1) . ': „' . trim($m[3]) . '" není platný regulární výraz.');
+                                        $fail('Řádek '.($number + 1).': „'.trim($m[3]).'" není platný regulární výraz.');
                                     }
                                 }
                             },
@@ -311,11 +311,11 @@ class ScrapeSourceForm
                         ->addActionLabel('Přidat položku')
                         ->helperText(
                             'crawl_delay (s), timeout (s), max_pages, listing_path, pagination_param, '
-                            . 'detail_link_selector, detail_url_pattern, external_id_pattern, '
-                            . 'image_selector, image_attribute, image_prefer_pattern, image_limit, respect_robots, '
-                            . 'user_agent, headers. — Když web začne vracet 403, mění se user_agent nebo se přidá '
-                            . 'headers jako JSON, třeba {"Referer":"https://www.example.com/"}. Klíče, které mají '
-                            . 'vlastní pole v sekcích výše, se tu nezobrazují — nastavují se tam.'
+                            .'detail_link_selector, detail_url_pattern, external_id_pattern, '
+                            .'image_selector, image_attribute, image_prefer_pattern, image_limit, respect_robots, '
+                            .'user_agent, headers. — Když web začne vracet 403, mění se user_agent nebo se přidá '
+                            .'headers jako JSON, třeba {"Referer":"https://www.example.com/"}. Klíče, které mají '
+                            .'vlastní pole v sekcích výše, se tu nezobrazují — nastavují se tam.'
                         )
                         ->columnSpanFull(),
                 ]),

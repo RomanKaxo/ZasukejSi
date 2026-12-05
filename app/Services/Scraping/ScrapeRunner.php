@@ -31,8 +31,7 @@ class ScrapeRunner
         private readonly PageSnapshots $snapshots,
         private readonly AgeGuard $ageGuard,
         private readonly ContentRules $rules,
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array{limit?: int, pages?: int, url?: string, dry_run?: bool}  $options
@@ -40,6 +39,8 @@ class ScrapeRunner
      */
     public function run(ScrapeSource $source, array $options = [], ?Closure $progress = null): ScrapeRun
     {
+        ScraperGate::assertOpen();
+
         $run = ScrapeRun::create([
             'scrape_source_id' => $source->id,
             'status' => ScrapeRun::STATUS_RUNNING,
@@ -64,7 +65,7 @@ class ScrapeRunner
             $line = $message;
 
             if ($data !== []) {
-                $line .= ' — ' . self::describe($data);
+                $line .= ' — '.self::describe($data);
             }
 
             // Bounded so a large harvest cannot turn one row into megabytes.
@@ -98,7 +99,7 @@ class ScrapeRunner
         // zdroje zdvojnásobí zátěž cizího webu — přesně to, čemu se prodleva
         // mezi dotazy snaží zabránit, protože prodleva se počítá zvlášť v
         // každém procesu.
-        $lock = Cache::lock('scrape:source:' . $source->id, self::LOCK_SECONDS);
+        $lock = Cache::lock('scrape:source:'.$source->id, self::LOCK_SECONDS);
 
         if (! $lock->get()) {
             $run->forceFill([
@@ -134,7 +135,7 @@ class ScrapeRunner
             }
 
             $run->items_found = count($urls);
-            $notify('Nalezeno profilů: ' . count($urls));
+            $notify('Nalezeno profilů: '.count($urls));
 
             $this->emptyExtractions = 0;
             $this->detailsProcessed = 0;
@@ -170,7 +171,7 @@ class ScrapeRunner
                 'exception' => $e,
             ]);
 
-            $notify('CHYBA: ' . $e->getMessage());
+            $notify('CHYBA: '.$e->getMessage());
         }
 
         // A trial run is somebody trying something out; it must not pause a
@@ -246,8 +247,8 @@ class ScrapeRunner
 
         throw new RuntimeException(sprintf(
             'Vypadá to, že se web předělal: %d z %d stránek nevrátilo povinná pole. '
-            . 'Běh se zastavil, aby nepřepsal zbytek profilů prázdnem. '
-            . 'Zkontrolujte selektory v Dílně — data zůstala, jak byla.',
+            .'Běh se zastavil, aby nepřepsal zbytek profilů prázdnem. '
+            .'Zkontrolujte selektory v Dílně — data zůstala, jak byla.',
             $this->emptyExtractions,
             $this->detailsProcessed,
         ));
@@ -277,7 +278,7 @@ class ScrapeRunner
             return [];
         }
 
-        $notify('Znovu se zkusí dřív neúspěšných adres: ' . $items->count());
+        $notify('Znovu se zkusí dřív neúspěšných adres: '.$items->count());
 
         return $items->pluck('source_url')->all();
     }
@@ -319,7 +320,7 @@ class ScrapeRunner
 
         $notify($retryAt === null
             ? "Detail {$url} selhal už {$attempts}×, automaticky se zkoušet nebude. Zbývá ruční pokus."
-            : "Detail {$url} selhal ({$attempts}. pokus), znovu " . $retryAt->format('j. n. H:i') . '.');
+            : "Detail {$url} selhal ({$attempts}. pokus), znovu ".$retryAt->format('j. n. H:i').'.');
     }
 
     /**
@@ -345,9 +346,9 @@ class ScrapeRunner
 
         if ($run->status === ScrapeRun::STATUS_FAILED) {
             Notification::forAdmins(
-                'Scraper selhal: ' . $source->name,
+                'Scraper selhal: '.$source->name,
                 ($run->error ?: 'Bez bližšího důvodu.')
-                    . ' Podrobnosti jsou v běhu #' . $run->id . '.',
+                    .' Podrobnosti jsou v běhu #'.$run->id.'.',
                 'error',
             );
 
@@ -361,7 +362,7 @@ class ScrapeRunner
         }
 
         Notification::forAdmins(
-            'Scraper: ' . $source->name,
+            'Scraper: '.$source->name,
             sprintf(
                 'Nalezeno %d, nových %d, změněných %d, chyb %d.%s',
                 $run->items_found,
@@ -400,8 +401,8 @@ class ScrapeRunner
             $notify($message);
 
             Notification::forAdmins(
-                'Scraper pozastavil zdroj: ' . $source->name,
-                $message . ' Poslední chyba: ' . ($run->error ?: 'neuvedena'),
+                'Scraper pozastavil zdroj: '.$source->name,
+                $message.' Poslední chyba: '.($run->error ?: 'neuvedena'),
                 'error',
             );
         }
@@ -419,13 +420,13 @@ class ScrapeRunner
         try {
             $this->duplicates->check($item);
         } catch (Throwable $e) {
-            $notify('kontrola duplicity selhala: ' . $e->getMessage());
+            $notify('kontrola duplicity selhala: '.$e->getMessage());
 
             return;
         }
 
         if ($item->hasDuplicate()) {
-            $notify('možný duplikát: ' . $item->duplicateLabel());
+            $notify('možný duplikát: '.$item->duplicateLabel());
         }
     }
 
@@ -440,7 +441,7 @@ class ScrapeRunner
         try {
             $noted = $this->unknownValues->collect($item);
         } catch (Throwable $e) {
-            $notify('sběr neznámých hodnot selhal: ' . $e->getMessage());
+            $notify('sběr neznámých hodnot selhal: '.$e->getMessage());
 
             return;
         }
@@ -492,13 +493,13 @@ class ScrapeRunner
         foreach ($data as $key => $value) {
             if ($key === 'values' && is_array($value)) {
                 foreach ($value as $field => $fieldValue) {
-                    $parts[] = $field . '=' . self::stringify($fieldValue);
+                    $parts[] = $field.'='.self::stringify($fieldValue);
                 }
 
                 continue;
             }
 
-            $parts[] = $key . '=' . self::stringify($value);
+            $parts[] = $key.'='.self::stringify($value);
         }
 
         return implode(', ', $parts);
@@ -507,10 +508,10 @@ class ScrapeRunner
     private static function stringify(mixed $value): string
     {
         if (is_array($value)) {
-            return '[' . implode('|', array_map(
+            return '['.implode('|', array_map(
                 fn ($item) => is_scalar($item) ? (string) $item : gettype($item),
                 $value
-            )) . ']';
+            )).']';
         }
 
         if (is_bool($value)) {
@@ -542,7 +543,7 @@ class ScrapeRunner
         $notify(sprintf(
             'robots.txt: %d zákazů, crawl-delay %s → použije se %.1f s',
             count($robots->disallow),
-            $robots->crawlDelay === null ? 'neuveden' : $robots->crawlDelay . ' s',
+            $robots->crawlDelay === null ? 'neuveden' : $robots->crawlDelay.' s',
             $source->effectiveCrawlDelay(),
         ));
     }
@@ -576,7 +577,7 @@ class ScrapeRunner
                 $this->requests++;
                 $html = $this->fetcher->get($source, $listingUrl);
             } catch (Throwable $e) {
-                $notify("Výpis {$listingUrl} selhal: " . $e->getMessage());
+                $notify("Výpis {$listingUrl} selhal: ".$e->getMessage());
 
                 // Nothing was reachable at all. That is a failed run, not a
                 // source with nothing on it — reporting success here is how a
@@ -592,8 +593,8 @@ class ScrapeRunner
                 // has one page" — which is how a harvest of Brno stopped at 23
                 // profiles out of a hundred.
                 if ($page > 1 && $run->error === null) {
-                    $run->error = "Stránkování se zastavilo na {$listingUrl}: " . $e->getMessage()
-                        . ' Zkontrolujte pagination_pattern a pagination_param.';
+                    $run->error = "Stránkování se zastavilo na {$listingUrl}: ".$e->getMessage()
+                        .' Zkontrolujte pagination_pattern a pagination_param.';
                 }
 
                 break;
@@ -604,7 +605,7 @@ class ScrapeRunner
             $found = $adapter->detailUrls($source, $html);
             $fresh = array_diff($found, $urls);
 
-            $notify("Stránka {$page}: " . count($found) . ' odkazů, z toho nových ' . count($fresh));
+            $notify("Stránka {$page}: ".count($found).' odkazů, z toho nových '.count($fresh));
 
             // An empty page means the end of the listing, not an error.
             if ($found === []) {
@@ -654,13 +655,13 @@ class ScrapeRunner
 
         if ($source->setting('sitemap_changed_only', true) && $source->last_success_at) {
             $since = $source->last_success_at;
-            $notify('Ze sitemapy beru jen to, co se změnilo od ' . $since->format('j. n. Y H:i'));
+            $notify('Ze sitemapy beru jen to, co se změnilo od '.$since->format('j. n. Y H:i'));
         }
 
         $urls = $this->sitemap->detailUrls($source, $since);
 
         $run->increment('pages_fetched');
-        $notify('Sitemapa nabídla adres: ' . count($urls));
+        $notify('Sitemapa nabídla adres: '.count($urls));
 
         if ($urls === [] && $since !== null) {
             $notify('Od posledního úspěšného běhu se nezměnilo nic.');
@@ -698,7 +699,7 @@ class ScrapeRunner
             $run->increment('items_failed');
 
             if ($dryRun) {
-                $notify("Detail {$url} selhal: " . $e->getMessage());
+                $notify("Detail {$url} selhal: ".$e->getMessage());
             } else {
                 $this->recordFailedDetail($source, $run, $url, $externalId, $e->getMessage(), $notify);
             }
@@ -747,11 +748,13 @@ class ScrapeRunner
      */
     public function ingestMany(ScrapeSource $source, iterable $pages, ?Closure $progress = null): ScrapeRun
     {
+        ScraperGate::assertOpen();
+
         $log = [];
 
         $notify = function (string $message, array $data = []) use ($progress, &$log): void {
             if (count($log) < self::LOG_LINE_LIMIT) {
-                $log[] = $data === [] ? $message : $message . ' — ' . self::describe($data);
+                $log[] = $data === [] ? $message : $message.' — '.self::describe($data);
             }
 
             if ($progress !== null) {
@@ -773,7 +776,7 @@ class ScrapeRunner
             'items_failed' => 0,
         ]);
 
-        $encoding = new PageEncoding();
+        $encoding = new PageEncoding;
         $found = 0;
         $addresses = [];
 
@@ -794,7 +797,7 @@ class ScrapeRunner
                 $addresses[] = $url;
             }
 
-            $notify('Zpracovává se vložená stránka: ' . $url);
+            $notify('Zpracovává se vložená stránka: '.$url);
 
             try {
                 // Vložené HTML může být uložené z prohlížeče v jiném kódování,
@@ -803,7 +806,7 @@ class ScrapeRunner
             } catch (Throwable $e) {
                 // Jedna rozbitá stránka nesmí shodit celou dávku.
                 $run->increment('items_failed');
-                $notify('CHYBA u ' . $url . ': ' . $e->getMessage());
+                $notify('CHYBA u '.$url.': '.$e->getMessage());
             }
         }
 
@@ -850,7 +853,7 @@ class ScrapeRunner
         $hash = hash('sha256', json_encode([$normalized, $images], JSON_THROW_ON_ERROR));
 
         if ($dryRun) {
-            $notify('DRY-RUN ' . $url, ['values' => $normalized, 'images' => count($images), 'missing' => $result['missing']]);
+            $notify('DRY-RUN '.$url, ['values' => $normalized, 'images' => count($images), 'missing' => $result['missing']]);
 
             return;
         }
@@ -875,7 +878,7 @@ class ScrapeRunner
 
             if ($violated !== null) {
                 $blocked = true;
-                $blockReason = 'Odmítnuto pravidlem zdroje: ' . $violated;
+                $blockReason = 'Odmítnuto pravidlem zdroje: '.$violated;
             }
         }
 
@@ -888,7 +891,7 @@ class ScrapeRunner
             'raw' => ['missing' => $result['missing']],
             'normalized' => $normalized,
             'images' => $images,
-            'error' => $result['missing'] === [] ? null : 'Chybí povinná pole: ' . implode(', ', $result['missing']),
+            'error' => $result['missing'] === [] ? null : 'Chybí povinná pole: '.implode(', ', $result['missing']),
             // The page answered, so whatever went wrong before is over.
             'attempts' => 0,
             'last_attempt_at' => now(),
@@ -927,7 +930,7 @@ class ScrapeRunner
                 // předtím byla.
                 $attributes['status'] = ScrapeItem::STATUS_REJECTED;
                 $attributes['error'] = $blockReason;
-                $notify('ZABLOKOVÁNO: ' . $url . ' — ' . $blockReason);
+                $notify('ZABLOKOVÁNO: '.$url.' — '.$blockReason);
             } elseif (! in_array($existing->status, [ScrapeItem::STATUS_REJECTED, ScrapeItem::STATUS_IMPORTED], true)) {
                 $attributes['status'] = $result['missing'] === []
                     ? ScrapeItem::STATUS_PENDING
@@ -941,7 +944,7 @@ class ScrapeRunner
             $this->flagDuplicate($existing, $notify);
             $this->collectUnknownValues($existing, $notify);
             $run->increment('items_updated');
-            $notify("aktualizováno: {$url}" . ($revision ? ' — ' . $revision->summary() : ''));
+            $notify("aktualizováno: {$url}".($revision ? ' — '.$revision->summary() : ''));
 
             return;
         }
@@ -949,7 +952,7 @@ class ScrapeRunner
         if ($blocked) {
             $attributes['status'] = ScrapeItem::STATUS_REJECTED;
             $attributes['error'] = $blockReason;
-            $notify('ZABLOKOVÁNO: ' . $url . ' — ' . $blockReason);
+            $notify('ZABLOKOVÁNO: '.$url.' — '.$blockReason);
         } else {
             $attributes['status'] = $result['missing'] === []
                 ? ScrapeItem::STATUS_PENDING

@@ -11,14 +11,14 @@ class CheckUserGender
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      * @param  string  $requiredGender  'male' or 'female'
      */
     public function handle(Request $request, Closure $next, string $requiredGender): Response
     {
         $user = $request->user();
 
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login');
         }
 

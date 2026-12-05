@@ -105,8 +105,8 @@
             {{-- Driven by config/locales.php — the design shows three languages
                  and this used to be hardcoded to two. --}}
             @foreach(\App\Support\Locales::all() as $code => $meta)
-                <a href="{{ url()->current() }}?locale={{ $code }}" class="footer-lang-card {{ app()->getLocale() === $code ? 'is-active' : '' }}">
-                    <img src="{{ asset($meta['flag']) }}" alt="{{ $meta['native'] }}" class="footer-lang-flag">
+                <a href="{{ url()->current() }}?locale={{ $code }}" lang="{{ $code }}" @if(app()->getLocale() === $code) aria-current="true" @endif class="footer-lang-card {{ app()->getLocale() === $code ? 'is-active' : '' }}">
+                    <img src="{{ asset($meta['flag']) }}" alt="" class="footer-lang-flag">
                     <span class="footer-lang-label">{{ $meta['native'] }}</span>
                 </a>
             @endforeach

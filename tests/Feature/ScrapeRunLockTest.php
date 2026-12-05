@@ -55,7 +55,7 @@ class ScrapeRunLockTest extends TestCase
         $links = '';
 
         for ($i = 1; $i <= $profiles; $i++) {
-            $links .= '<a class="profile" href="https://example.test/p/' . $i . '">P</a>';
+            $links .= '<a class="profile" href="https://example.test/p/'.$i.'">P</a>';
         }
 
         Http::fake([
@@ -71,7 +71,7 @@ class ScrapeRunLockTest extends TestCase
         $source = $this->source();
 
         // Zámek drží jiný proces.
-        $lock = Cache::lock('scrape:source:' . $source->id, 60);
+        $lock = Cache::lock('scrape:source:'.$source->id, 60);
         $this->assertTrue($lock->get());
 
         $run = app(ScrapeRunner::class)->run($source, ['pages' => 1]);

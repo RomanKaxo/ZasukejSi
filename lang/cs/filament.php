@@ -30,8 +30,14 @@ return [
         'unpublished' => 'Nezveřejněný',
         'membership' => 'Členství',
         'membership_active' => 'Aktivní',
+        'men' => 'Muži',
+        'women' => 'Ženy',
+        'premium' => 'premium',
+        'premium_until' => 'Premium do',
+        'country' => 'Země',
+        'city' => 'Město',
     ],
-    
+
     'values' => [
         'gender' => [
             'woman' => 'Žena',
@@ -45,7 +51,7 @@ return [
         'yes' => 'Ano',
         'no' => 'Ne',
     ],
-    
+
     'dashboard' => [
         'pending_profiles' => 'Profily ke schválení',
         'pending_profiles_hint' => 'Čekají na kontrolu',
@@ -76,7 +82,7 @@ return [
         'permissions' => 'Oprávnění',
         'photo_verifications' => 'Ověření fotografií',
     ],
-    
+
     'actions' => [
         'create' => 'Vytvořit',
         'edit' => 'Upravit',
@@ -86,7 +92,7 @@ return [
         'view' => 'Zobrazit',
         'export' => 'Exportovat',
     ],
-    
+
     'pages' => [
         'create' => 'Vytvořit :resource',
         'edit' => 'Upravit :resource',
@@ -124,6 +130,8 @@ return [
             'edit_verification' => 'Upravit ověření fotografie',
             'change_status' => 'Změnit stav',
             'status_updated' => 'Stav ověření byl aktualizován',
+            'verification_photo' => 'Ověřovací fotografie',
+            'no_verification_photo' => 'Bez ověřovací fotografie (starší žádost)',
             'status' => [
                 'pending' => 'Čeká',
                 'verified' => 'Ověřeno',

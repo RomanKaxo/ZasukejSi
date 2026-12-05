@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Segment>
+ * @extends Factory<Segment>
  */
 class SegmentFactory extends Factory
 {
@@ -19,7 +19,7 @@ class SegmentFactory extends Factory
 
         return [
             'name' => ['cs' => ucfirst($name), 'en' => ucfirst($name)],
-            'slug' => Str::slug($name) . '-' . fake()->unique()->numberBetween(1, 100000),
+            'slug' => Str::slug($name).'-'.fake()->unique()->numberBetween(1, 100000),
             'color' => fake()->hexColor(),
             'icon' => null,
             'sort_order' => fake()->numberBetween(0, 100),

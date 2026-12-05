@@ -26,6 +26,7 @@ class NotificationsDropdown extends Component
 
         if ($notification->is_global) {
             $notification->archiveForUser(Auth::id());
+
             return;
         }
 
@@ -47,6 +48,7 @@ class NotificationsDropdown extends Component
 
         if ($notification->is_global) {
             $notification->markAsReadForUser(Auth::id());
+
             return;
         }
 
@@ -87,12 +89,12 @@ class NotificationsDropdown extends Component
                     $q->where('is_global', false)->whereNull('read_at');
                 })
                 // Global notifications are unread until this user has a read state.
-                ->orWhere(function ($q) use ($userId) {
-                    $q->where('is_global', true)
-                      ->whereDoesntHave('userStates', function ($inner) use ($userId) {
-                          $inner->where('user_id', $userId)->whereNotNull('read_at');
-                      });
-                });
+                    ->orWhere(function ($q) use ($userId) {
+                        $q->where('is_global', true)
+                            ->whereDoesntHave('userStates', function ($inner) use ($userId) {
+                                $inner->where('user_id', $userId)->whereNotNull('read_at');
+                            });
+                    });
             })
             ->count();
     }

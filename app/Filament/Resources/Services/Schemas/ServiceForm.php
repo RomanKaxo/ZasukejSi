@@ -16,7 +16,7 @@ class ServiceForm
             ->components([
                 // Current locale translatable field
                 TextInput::make('name')
-                    ->label(__('services.form.name') . ' (' . strtoupper(app()->getLocale()) . ')')
+                    ->label(__('services.form.name').' ('.strtoupper(app()->getLocale()).')')
                     ->required()
                     ->maxLength(255)
                     ->columnSpanFull()
@@ -29,7 +29,7 @@ class ServiceForm
 
                 // Current locale translatable field
                 Textarea::make('description')
-                    ->label(__('services.form.description') . ' (' . strtoupper(app()->getLocale()) . ')')
+                    ->label(__('services.form.description').' ('.strtoupper(app()->getLocale()).')')
                     ->rows(3)
                     ->maxLength(65535)
                     ->columnSpanFull()
@@ -54,5 +54,3 @@ class ServiceForm
             ]);
     }
 }
-
-

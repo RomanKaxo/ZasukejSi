@@ -2,15 +2,14 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\MemberSubscription;
 use App\Models\Profile;
+use App\Models\Rating;
 use App\Models\Subscription;
 use App\Models\SubscriptionType;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Database\Seeders\SegmentSeeder;
-use Database\Seeders\ShowcaseProfilesSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -54,7 +53,7 @@ class DatabaseSeeder extends Seeder
 
         // Create admin user
         $admin = User::firstOrCreate([
-            'email' => 'test@example.com'
+            'email' => 'test@example.com',
         ], [
             'name' => 'Admin User',
             'password' => Hash::make('admin123'),
@@ -63,11 +62,9 @@ class DatabaseSeeder extends Seeder
         ]);
         $admin->syncRoles(['super_admin', 'admin']);
 
-
-
         // Create a woman user with profile (female users can have profiles)
         $woman = User::firstOrCreate([
-            'email' => 'woman@example.com'
+            'email' => 'woman@example.com',
         ], [
             'name' => 'Jane Doe',
             'password' => Hash::make('password'),
@@ -77,7 +74,7 @@ class DatabaseSeeder extends Seeder
         ]);
         $woman->syncRoles(['user']);
 
-        if (!$woman->profile) {
+        if (! $woman->profile) {
             Profile::create([
                 'user_id' => $woman->id,
                 'display_name' => 'Jane Professional Massage',
@@ -101,7 +98,7 @@ class DatabaseSeeder extends Seeder
 
         // Create a man user (male users cannot have profiles, they are members)
         $man = User::firstOrCreate([
-            'email' => 'user@example.com'
+            'email' => 'user@example.com',
         ], [
             'name' => 'John Smith',
             'password' => Hash::make('password'),
@@ -209,9 +206,9 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($profileData as $index => $data) {
-            $email = 'demo' . ($index + 1) . '@example.com';
+            $email = 'demo'.($index + 1).'@example.com';
             $demoUser = User::firstOrCreate([
-                'email' => $email
+                'email' => $email,
             ], [
                 'name' => $data['name'],
                 'password' => Hash::make('password'),
@@ -221,14 +218,14 @@ class DatabaseSeeder extends Seeder
             $demoUser->syncRoles(['user']);
 
             // Only female users can have profiles
-            if ($data['gender'] === 'female' && !$demoUser->profile) {
+            if ($data['gender'] === 'female' && ! $demoUser->profile) {
                 $city = $cities[array_rand($cities)];
                 Profile::create([
                     'user_id' => $demoUser->id,
-                    'display_name' => $data['name'] . ' Massage Therapy',
+                    'display_name' => $data['name'].' Massage Therapy',
                     'age' => rand(23, 45),
                     'city' => $city,
-                    'address' => (rand(100, 999)) . ' Health Ave',
+                    'address' => (rand(100, 999)).' Health Ave',
                     'about' => 'Experienced massage therapist offering relaxing and therapeutic treatments.',
                     'availability_hours' => [
                         'Monday' => '10:00-18:00',
@@ -244,7 +241,7 @@ class DatabaseSeeder extends Seeder
         }
 
         // Czech demo users - females with profiles, males as members
-        $czechCities = ['Prague', 'Brno', 'Ostrava', 'Plzen', 'Liberec'];
+        $czechCities = ['Praha', 'Brno', 'Ostrava', 'Plzeň', 'Liberec'];
         $czechProfileData = [
             ['name' => 'Petra Nováková', 'gender' => 'female'],
             ['name' => 'Jana Svobodová', 'gender' => 'female'],
@@ -254,9 +251,9 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($czechProfileData as $index => $data) {
-            $email = 'czdemo' . ($index + 1) . '@example.com';
+            $email = 'czdemo'.($index + 1).'@example.com';
             $demoUser = User::firstOrCreate([
-                'email' => $email
+                'email' => $email,
             ], [
                 'name' => $data['name'],
                 'password' => Hash::make('password'),
@@ -266,14 +263,14 @@ class DatabaseSeeder extends Seeder
             $demoUser->syncRoles(['user']);
 
             // Only female users can have profiles
-            if ($data['gender'] === 'female' && !$demoUser->profile) {
+            if ($data['gender'] === 'female' && ! $demoUser->profile) {
                 $city = $czechCities[array_rand($czechCities)];
                 Profile::create([
                     'user_id' => $demoUser->id,
-                    'display_name' => $data['name'] . ' Masáže',
+                    'display_name' => $data['name'].' Masáže',
                     'age' => rand(23, 45),
                     'city' => $city,
-                    'address' => (rand(100, 999)) . ' Relaxační ulice',
+                    'address' => (rand(100, 999)).' Relaxační ulice',
                     'about' => 'Zkušený masér/masérka nabízející relaxační a terapeutické masáže.',
                     'availability_hours' => [
                         'Pondělí' => '9:00-17:00',
@@ -292,10 +289,10 @@ class DatabaseSeeder extends Seeder
 
         // Create some test ratings for profiles
         $profiles = Profile::where('is_public', true)->get();
-        if ($profiles->count() > 0 && $admin) {
+        if ($profiles->count() > 0) {
             // Add rating from admin to first profile
             $firstProfile = $profiles->first();
-            \App\Models\Rating::firstOrCreate([
+            Rating::firstOrCreate([
                 'profile_id' => $firstProfile->id,
                 'user_id' => $admin->id,
             ], [
@@ -305,7 +302,7 @@ class DatabaseSeeder extends Seeder
             // If Jane's profile exists, add some ratings to it
             if ($woman->profile) {
                 // Admin rates Jane
-                \App\Models\Rating::firstOrCreate([
+                Rating::firstOrCreate([
                     'profile_id' => $woman->profile->id,
                     'user_id' => $admin->id,
                 ], [
@@ -315,7 +312,7 @@ class DatabaseSeeder extends Seeder
                 // Create a couple test users (male members) to rate profiles
                 for ($i = 1; $i <= 3; $i++) {
                     $testUser = User::firstOrCreate([
-                        'email' => "user{$i}@example.com"
+                        'email' => "user{$i}@example.com",
                     ], [
                         'name' => "Test User {$i}",
                         'password' => Hash::make('password'),
@@ -325,7 +322,7 @@ class DatabaseSeeder extends Seeder
                     $testUser->assignRole('user');
 
                     // Each test user rates Jane's profile
-                    \App\Models\Rating::firstOrCreate([
+                    Rating::firstOrCreate([
                         'profile_id' => $woman->profile->id,
                         'user_id' => $testUser->id,
                     ], [

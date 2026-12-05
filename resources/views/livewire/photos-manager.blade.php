@@ -33,6 +33,7 @@
                 <span>{{ session('message') }}</span>
             </div>
             <button type="button" class="flex items-center ml-2 text-gray-400 hover:text-gray-600"
+                aria-label="{{ __('front.a11y.close') }}"
                 onclick="this.parentElement.remove()">
                 <x-icons name="cross" class="text-green-800 w-3 h-3" />
             </button>
@@ -47,6 +48,7 @@
                 <span>{{ session('info') }}</span>
             </div>
             <button type="button" class="flex items-center ml-2 text-gray-400 hover:text-gray-600"
+                aria-label="{{ __('front.a11y.close') }}"
                 onclick="this.parentElement.remove()">
                 <x-icons name="cross" class="text-blue-800 w-3 h-3" />
             </button>
@@ -70,6 +72,7 @@
                             alt="{{ __('front.profiles.photos.main_photo') }}"
                             class="w-full h-full lg:w-[240px] lg:h-[383px] object-cover rounded-[15px]">
                         <button type="button" wire:click="removeExistingImage({{ $mainPhoto->id }})"
+                            aria-label="{{ __('a11y.delete_photo') }}"
                             wire:confirm="{{ __('front.profiles.photos.delete_confirm') }}"
                             class="absolute top-[10px] right-[10px] w-[35px] h-[35px] rounded-full bg-[#DD3888] hover:bg-[#CA2474] transition-colors duration-200 flex items-center justify-center">
                             <svg class="w-[10px] h-[10px]" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -78,17 +81,29 @@
                         </button>
                     </div>
                 @else
-                    <label for="photo-upload-input"
-                        class="w-[240px] h-[382px] bg-gray-100 rounded-[15px] !flex items-center justify-center border-2 border-dashed border-gray-300 cursor-pointer hover:border-primary hover:bg-primary-50 hover:text-primary transition-colors group">
-                        <div class="text-center text-gray-400 group-hover:text-primary transition-colors">
-                            <svg class="w-10 h-10 mx-auto mb-2" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
-                            <p class="text-xs">{{ __('front.profiles.photos.no_main') }}</p>
+                    {{-- Empty main slot: same dashed tile look as "Add more" / the video tile,
+                         in the 240x383 slot of the main photo. Own upload, separate from "Add more". --}}
+                    <input id="main-photo-upload-input" type="file" wire:model="mainImage"
+                        accept="image/jpeg,image/png,image/webp,image/gif" class="!hidden">
+                    <button type="button" @click="document.getElementById('main-photo-upload-input').click()"
+                        class="relative w-full aspect-[310/494] lg:aspect-auto lg:w-[240px] lg:h-[383px] bg-white border-2 border-dashed border-[#A4A4A4] rounded-[15px] cursor-pointer hover:border-primary hover:bg-primary-50 transition-colors flex flex-col items-center justify-center focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+                        <div class="w-[70px] h-[70px] bg-white rounded-full flex items-center justify-center"
+                            style="box-shadow: 0 4px 10px 0 #00000040;">
+                            <img src="{{ asset('images/icons/ImagePlus.svg') }}" class="w-[32px] h-[32px]" alt="">
                         </div>
-                    </label>
+                        <span class="text-center" style="margin-top: 12px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px; color: #5C2D62;">{{ __('front.profiles.photos.add_main_line1') }}<br>{{ __('front.profiles.photos.add_main_line2') }}</span>
+                        <div wire:loading wire:target="mainImage" class="absolute inset-0 bg-white/80 rounded-[15px] z-10 flex items-center justify-center">
+                            <svg class="animate-spin h-8 w-8 text-primary" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                </path>
+                            </svg>
+                        </div>
+                    </button>
+                    @error('mainImage')
+                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
                 @endif
 
                 <!-- Save Changes Button (under main photo) -->
@@ -136,7 +151,7 @@
                     <h3 class="mb-2" style="font-family:'Poppins',sans-serif; font-weight:700; font-size:24px; color:#5C2D62;">
                         {{ __('front.profiles.photos.rejected_title') }}</h3>
                     <p class="text-sm text-gray-600 mb-6 w-[399px] max-w-full">{{ __('front.profiles.photos.rejected_desc') }}</p>
-                    <button type="button" wire:click="requestVerification" wire:loading.attr="disabled"
+                    <button type="button" @click="verifyModalOpen = true"
                         class="w-[401px] max-w-full h-[45px] px-6 rounded-lg bg-[#5C2D62] hover:bg-[#4a2450] transition-colors flex items-center justify-between gap-2">
                         <span style="font-family:'Poppins',sans-serif; font-weight:600; font-size:16px; color:#FFFFFF;">{{ __('front.profiles.photos.try_again') }}</span>
                         <img src="{{ asset('images/icons/BadgeCheck.svg') }}" class="w-[24px] h-[24px]" alt="">
@@ -152,14 +167,29 @@
                         <img src="{{ asset('images/icons/BadgeCheck.svg') }}" class="w-[24px] h-[24px]" alt="">
                     </button>
 
+                @else
+                    <!-- No Main Photo - Upload First -->
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <h3 class="mb-2" style="font-family:'Poppins',sans-serif; font-weight:700; font-size:24px; color:#5C2D62;">
+                        {{ __('front.profiles.photos.upload_first_title') }}</h3>
+                    <p class="text-sm text-gray-500">{{ __('front.profiles.photos.upload_first_desc') }}</p>
+                @endif
+                {{-- Shared by "Ověřit moje fotografie" and "Zkusit znovu" (a rejected request needs a new photo). --}}
+                @if ($mainPhoto && ! $this->isProfileVerified() && ! $this->isVerificationPending())
                     <!-- Verify Photo Modal -->
                     <template x-teleport="body">
-                        <div x-show="verifyModalOpen" x-cloak class="fixed inset-0 z-[100] flex items-center justify-center" style="display: none;">
+                        <div x-show="verifyModalOpen" x-cloak x-trap.inert="verifyModalOpen" role="dialog" aria-modal="true" aria-labelledby="verify-modal-title" @keydown.escape.window="verifyModalOpen = false" class="fixed inset-0 z-[100] flex items-center justify-center" style="display: none;">
                             <div class="fixed inset-0 zs-modal-veil" @click="verifyModalOpen = false"></div>
 
                             <div class="verification-dialog relative w-[600px] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] rounded-[24px] bg-white overflow-y-auto"
                                 style="box-shadow: 0 10px 25px 0 #00000033;">
-                                <button type="button" @click="verifyModalOpen = false"
+                                <button type="button" @click="verifyModalOpen = false" aria-label="{{ __('front.a11y.close') }}"
                                     class="absolute w-[35px] h-[35px] rounded-full bg-[#DD3888] hover:bg-[#CA2474] transition-colors duration-200 flex items-center justify-center"
                                     style="top: 20px; right: 20px;">
                                     <svg class="w-[10px] h-[10px]" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -169,7 +199,7 @@
 
                                 <div class="flex flex-col items-center px-5 sm:px-10 py-6">
                                     <img src="{{ asset('images/icons/BadgeCheckBig.svg') }}" class="w-[60px] h-[60px]" alt="">
-                                    <h2 class="text-center mt-4" style="font-family:'Poppins',sans-serif; font-weight:700; font-size:36px; color:#5C2D62;">{{ __('front.profiles.photos.verify_modal_title') }}</h2>
+                                    <h2 id="verify-modal-title" class="text-center mt-4" style="font-family:'Poppins',sans-serif; font-weight:700; font-size:36px; color:#5C2D62;">{{ __('front.profiles.photos.verify_modal_title') }}</h2>
                                     <p class="text-center mt-3" style="font-family:'Poppins',sans-serif; font-weight:400; font-size:14px; color:#505050;">
                                         {{ __('front.profiles.photos.verify_modal_desc_1') }}
                                         <span style="color:#00B80F; font-weight:700;">{{ __('front.profiles.photos.verify_modal_trust') }}</span>
@@ -190,16 +220,31 @@
                                             </div>
 
                                             <button type="button"
-                                                @click="document.getElementById('video-upload-input').click()"
+                                                @click="document.getElementById('verification-photo-input').click()"
                                                 class="relative min-w-0 flex-1 max-w-[214px] h-[clamp(160px,30dvh,285px)] bg-white border-2 border-dashed border-gray-300 rounded-[15px] flex flex-col items-center justify-center cursor-pointer hover:border-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
                                                 <div class="w-[70px] h-[70px] bg-white rounded-full flex items-center justify-center" style="box-shadow: 0 4px 10px 0 #00000040;">
                                                     <img src="{{ asset('images/icons/ImagePlus.svg') }}" class="w-[32px] h-[32px]" alt="">
                                                 </div>
-                                                <span class="text-center" style="margin-top: 12px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px; color: #5C2D62;">{{ __('front.profiles.photos.video_add_line1') }}<br>{{ __('front.profiles.photos.video_add_line2') }}</span>
+                                                <span class="text-center" style="margin-top: 12px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px; color: #5C2D62;">@if ($verificationImage){{ __('front.profiles.photos.verify_photo_selected_line1') }}<br>{{ __('front.profiles.photos.verify_photo_selected_line2') }}@else{{ __('front.profiles.photos.verify_photo_add_line1') }}<br>{{ __('front.profiles.photos.verify_photo_add_line2') }}@endif</span>
+                                                <div wire:loading wire:target="verificationImage" class="absolute inset-0 bg-white/80 rounded-[15px] z-10 flex items-center justify-center">
+                                                    <svg class="animate-spin h-8 w-8 text-primary" fill="none" viewBox="0 0 24 24">
+                                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                        <path class="opacity-75" fill="currentColor"
+                                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                                        </path>
+                                                    </svg>
+                                                </div>
                                             </button>
+                                            {{-- Proof photo: images only, private upload (stored on submit). --}}
+                                            <input id="verification-photo-input" type="file" wire:model="verificationImage"
+                                                accept="image/jpeg,image/png,image/webp" class="!hidden">
                                         </div>
 
-                                        <p class="w-[450px] max-w-full mt-4" style="font-family:'Poppins',sans-serif; font-weight:400; font-size:11px; color:#5C5C5C;">{{ __('front.profiles.photos.verify_modal_terms') }}</p>
+                                        @error('verificationImage')
+                                            <p class="mt-3 text-sm text-red-600 text-center">{{ $message }}</p>
+                                        @enderror
+
+                                        <p class="w-[450px] max-w-full mt-4" style="font-family:'Poppins',sans-serif; font-weight:400; font-size:11px; color:#5C5C5C;"><x-legal-text key="photo_verification_consent" /></p>
 
                                         <button type="button" wire:click="requestVerification" wire:loading.attr="disabled"
                                             wire:loading.class="opacity-50 cursor-not-allowed"
@@ -212,18 +257,6 @@
                             </div>
                         </div>
                     </template>
-                @else
-                    <!-- No Main Photo - Upload First -->
-                    <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
-                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                    </div>
-                    <h3 class="mb-2" style="font-family:'Poppins',sans-serif; font-weight:700; font-size:24px; color:#5C2D62;">
-                        {{ __('front.profiles.photos.upload_first_title') }}</h3>
-                    <p class="text-sm text-gray-500">{{ __('front.profiles.photos.upload_first_desc') }}</p>
                 @endif
             </div>
         </div>
@@ -246,6 +279,7 @@
 
                     <!-- Delete Button -->
                     <button type="button" wire:click="removeExistingImage({{ $photo->id }})"
+                        aria-label="{{ __('a11y.delete_photo') }}"
                         wire:confirm="{{ __('front.profiles.photos.delete_confirm') }}"
                         wire:loading.attr="disabled"
                         class="absolute top-[10px] right-[10px] w-[35px] h-[35px] rounded-full bg-[#DD3888] hover:bg-[#CA2474] transition-colors duration-200 flex items-center justify-center">
@@ -279,7 +313,7 @@
 
             <!-- Upload Modal -->
             <template x-teleport="body">
-            <div x-show="modalOpen" x-cloak class="fixed inset-0 z-[100] flex items-center justify-center" style="display: none;">
+            <div x-show="modalOpen" x-cloak x-trap.inert="modalOpen" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title" @keydown.escape.window="modalOpen = false" class="fixed inset-0 z-[100] flex items-center justify-center" style="display: none;">
                 <div class="fixed inset-0 zs-modal-veil" @click="modalOpen = false"></div>
 
                 {{-- pass 1 overlay (home-15 / home-16): title glyph 100px under
@@ -296,14 +330,14 @@
                 </style>
                 <div class="photo-upload-dialog relative w-[1000px] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] min-h-[400px] rounded-[24px] bg-[#FFFFFF] px-5 py-16 sm:p-10 overflow-y-auto"
                     style="box-shadow: 0 10px 25px 0 #00000033;">
-                    <button type="button" @click="modalOpen = false"
+                    <button type="button" @click="modalOpen = false" aria-label="{{ __('front.a11y.close') }}"
                         class="photo-upload-close absolute top-6 right-6 w-[35px] h-[35px] rounded-full bg-[#DD3888] hover:bg-[#CA2474] transition-colors duration-200 flex items-center justify-center">
                         <svg class="w-[10px] h-[10px]" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M1 1L9 9M9 1L1 9" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
                         </svg>
                     </button>
 
-                    <h2 class="text-center mb-8" style="font-family:'Poppins',sans-serif; font-weight:700; font-size:36px; color:#5C2D62;">{{ __('front.profiles.photos.upload_modal_title') }}</h2>
+                    <h2 id="upload-modal-title" class="text-center mb-8" style="font-family:'Poppins',sans-serif; font-weight:700; font-size:36px; color:#5C2D62;">{{ __('front.profiles.photos.upload_modal_title') }}</h2>
 
                     <div class="w-full">
                         {{-- home-16: previews keep their own aspect ratio at 200px
@@ -315,6 +349,7 @@
                                         <img src="{{ $image->temporaryUrl() }}" alt=""
                                             class="h-[200px] w-auto max-w-[400px] object-cover rounded-[15px]">
                                         <button type="button" wire:click="removeUploadedImage({{ $index }})"
+                                            aria-label="{{ __('a11y.delete_photo') }}"
                                             class="absolute top-[10px] right-[10px] w-[35px] h-[35px] rounded-full bg-[#DD3888] hover:bg-[#CA2474] transition-colors duration-200 flex items-center justify-center">
                                             <svg class="w-[10px] h-[10px]" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                 <path d="M1 1L9 9M9 1L1 9" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
@@ -327,7 +362,7 @@
                             <label
                                 class="relative w-[200px] h-[200px] bg-white border-2 border-dashed border-[#A4A4A4] rounded-[15px] cursor-pointer hover:border-primary transition-colors !flex !flex-col !items-center !justify-center !p-0">
                                 <input id="photo-upload-input" type="file" wire:model="images" multiple accept="image/*"
-                                    class="!hidden">
+                                    class="sr-only">
                                 <div
                                     class="w-[70px] h-[70px] bg-white rounded-full flex items-center justify-center"
                                     style="box-shadow: 0 4px 10px 0 #00000040;">
@@ -375,7 +410,6 @@
     <div id="profile-video-section" class="mb-10 scroll-mt-24">
         <input id="video-upload-input" type="file" wire:model="video"
             accept="video/mp4,video/webm,video/quicktime" class="!hidden"
-            @change="if (verifyModalOpen && $event.target.files.length) { verifyModalOpen = false; $nextTick(() => document.getElementById('profile-video-section').scrollIntoView({ block: 'start', behavior: 'smooth' })); }"
             x-on:livewire-upload-error="$dispatch('video-upload-error')">
         {{-- Figma home-11 (pass 2 measurement): 240x382 dashed (#AAAAAA) tile
              35px under the heading box, its icon + label 4px below centre,
@@ -396,7 +430,7 @@
                             </video>
                             <!-- Custom Play Button Overlay -->
                             <button type="button" onclick="toggleVideoPlayback('profile-video-preview')"
-                                id="video-play-button"
+                                id="video-play-button" aria-label="{{ __('front.a11y.play_video') }}"
                                 class="absolute inset-0 flex items-center justify-center transition-colors hover:filter hover:brightness-75">
                                 <div
                                     class="w-16 h-16 bg-primary rounded-full flex items-center justify-center shadow-lg hover:bg-primary-600 transition-colors">
@@ -407,7 +441,7 @@
                             </button>
                         </div>
                         <!-- Delete Button -->
-                        <button type="button" wire:click="removeVideo"
+                        <button type="button" wire:click="removeVideo" aria-label="{{ __('a11y.delete_video') }}"
                             wire:confirm="{{ __('front.profiles.photos.video_delete_confirm') }}"
                             class="absolute top-[10px] right-[10px] w-[35px] h-[35px] rounded-full bg-[#DD3888] hover:bg-[#CA2474] transition-colors duration-200 flex items-center justify-center z-10">
                             <svg class="w-[10px] h-[10px]" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -416,7 +450,8 @@
                         </button>
                     </div>
                 @else
-                    <label for="video-upload-input"
+                    <div tabindex="0" role="button" @click="document.getElementById('video-upload-input').click()"
+                        @keydown.enter.prevent="$el.click()" @keydown.space.prevent="$el.click()"
                         class="relative w-full aspect-[240/376] lg:aspect-auto lg:w-[240px] lg:h-[382px] bg-white border-2 border-dashed border-[#AAAAAA] rounded-[15px] cursor-pointer hover:border-primary transition-colors !flex !flex-col !items-center !justify-center !p-0 max-md:!pt-[7px] lg:!pt-[8px]">
 
                         <div
@@ -434,7 +469,7 @@
                                 </path>
                             </svg>
                         </div>
-                    </label>
+                    </div>
                 @endif
             </div>
 
@@ -475,7 +510,7 @@
                 <p class="font-semibold">{{ __('front.profiles.photos.video_upload_failed') }}</p>
                 <p class="text-sm mt-1 text-red-600">{{ __('front.profiles.photos.video_too_large') }}</p>
             </div>
-            <button type="button" @click="showError = false" class="ml-auto text-red-500 hover:text-red-700">
+            <button type="button" @click="showError = false" aria-label="{{ __('front.a11y.close') }}" class="ml-auto text-red-500 hover:text-red-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -534,7 +569,7 @@
         style="display: none; align-items: center; justify-content: center;">
         <div class="relative max-w-4xl max-h-full">
             {{-- No src until opened: src="" makes WebKit (Safari) request the page itself as an image and fire an error. --}}
-            <img id="modalImage" alt="Full size image"
+            <img id="modalImage" alt="{{ __('front.a11y.full_size_image') }}"
                 class="max-w-full max-h-full object-contain rounded-lg">
             <button type="button" onclick="closeImageModal()" aria-label="{{ __('auth.close') }}"
                 class="absolute top-4 right-4 bg-white text-gray-800 rounded-full p-2 hover:bg-gray-100">

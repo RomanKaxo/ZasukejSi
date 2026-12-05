@@ -52,6 +52,7 @@ return new class extends Migration
                             // Anything already shaped like a row is kept as-is.
                             if (is_array($price)) {
                                 $converted[] = $price;
+
                                 continue;
                             }
 

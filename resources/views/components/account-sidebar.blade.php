@@ -36,7 +36,7 @@
     class="account-sidebar hidden md:block w-full md:w-[211px] md:ml-px md:relative bg-white overflow-y-auto {{ $sidebarOffsetClass }}"
 >
     <!-- Navigation Menu -->
-    <nav>
+    <nav aria-label="{{ __('a11y.account_navigation') }}">
         <ul class="nav-list">
             <li>
                 <a href="{{ route('account.dashboard') }}" 
@@ -90,6 +90,15 @@
                     {{ __('front.account.sidebar.reviews') }}
                 </a>
             </li>
+            {{-- Audit 1. 12. 2026 (Z6): smazání účtu (GDPR) musí být
+                 dosažitelné z menu, ne jen přímou adresou. --}}
+            <li>
+                <a href="{{ route('account.edit') }}" data-account-settings-link
+                   class="nav-button {{ request()->routeIs('account.edit') ? 'active' : '' }}">
+                    <x-icons name="User" class="w-5 h-5 mr-3" />
+                    {{ __('front.account.member.account_settings') }}
+                </a>
+            </li>
         </ul>
 
         <!-- Advert for VIP (hidden on mobile) -->
@@ -122,7 +131,7 @@
             <!-- Golden Background Section -->
             <div class="relative -mt-[3px] h-[159px] px-[18px] pt-[33px] rounded-[8px] border-b-4 border-[#F6E5BA]" style="background: linear-gradient(180deg, #F5E4B8 0%, #FFFFFF 100%);">
             <!-- Gold Star - Absolutely Positioned -->
-            <img src="{{ asset('images/gold-star.png') }}" alt="Gold Star" class="absolute -top-[35px] left-[calc(50%-4px)] -translate-x-1/2 w-[57px] h-[57px]">
+            <img src="{{ asset('images/gold-star.png') }}" alt="" class="absolute -top-[35px] left-[calc(50%-4px)] -translate-x-1/2 w-[57px] h-[57px]">
 
             <h3 class="text-[24px] leading-[36px] font-bold text-[#A07613] text-center whitespace-nowrap" style="font-family: 'Poppins', sans-serif;">{{ __('front.account.sidebar.vip_title') }}</h3>
             <a href="{{ route('account.subscription.index') }}" class="btn-gold w-full text-center !h-[46px] !py-0 !text-[16px] mt-[14px]">

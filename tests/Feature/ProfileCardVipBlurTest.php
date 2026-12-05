@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\MemberSubscription;
 use App\Models\Profile;
+use App\Models\Setting;
 use App\Models\Subscription;
 use App\Models\SubscriptionType;
 use App\Models\User;
@@ -47,7 +49,7 @@ class ProfileCardVipBlurTest extends TestCase
     {
         $type = SubscriptionType::create([
             'name' => ['cs' => 'VIP', 'en' => 'VIP'],
-            'slug' => 'vip-' . $profile->id,
+            'slug' => 'vip-'.$profile->id,
             'audience' => 'profile',
             'price' => 100,
             'duration_days' => 30,
@@ -72,7 +74,7 @@ class ProfileCardVipBlurTest extends TestCase
 
         $type = SubscriptionType::create([
             'name' => ['cs' => 'Premium', 'en' => 'Premium'],
-            'slug' => 'premium-' . $user->id,
+            'slug' => 'premium-'.$user->id,
             'audience' => 'member',
             'price' => 100,
             'duration_days' => 30,
@@ -80,10 +82,10 @@ class ProfileCardVipBlurTest extends TestCase
         ]);
 
         // Memberships are their own table; `subscriptions` belongs to profiles.
-        \App\Models\MemberSubscription::create([
+        MemberSubscription::create([
             'user_id' => $user->id,
             'subscription_type_id' => $type->id,
-            'status' => \App\Models\MemberSubscription::STATUS_ACTIVE,
+            'status' => MemberSubscription::STATUS_ACTIVE,
             'starts_at' => now()->subDay(),
             'ends_at' => now()->addMonth(),
         ]);
@@ -93,7 +95,7 @@ class ProfileCardVipBlurTest extends TestCase
 
     private function mode(string $mode): void
     {
-        \App\Models\Setting::set(TopRatedLock::KEY, $mode);
+        Setting::set(TopRatedLock::KEY, $mode);
     }
 
     private function render(Profile $profile): string
@@ -207,7 +209,7 @@ class ProfileCardVipBlurTest extends TestCase
 
     public function test_an_unknown_stored_mode_falls_back_to_the_default(): void
     {
-        \App\Models\Setting::set(TopRatedLock::KEY, 'nesmysl');
+        Setting::set(TopRatedLock::KEY, 'nesmysl');
 
         $this->assertSame(TopRatedLock::MODE_PREMIUM, TopRatedLock::mode());
     }

@@ -30,7 +30,7 @@ class RevisionsRelationManager extends RelationManager
                     ->label('Kdy')
                     ->dateTime('j. n. Y H:i')
                     ->description(fn (ScrapeItemRevision $record) => $record->scrape_run_id
-                        ? 'běh #' . $record->scrape_run_id
+                        ? 'běh #'.$record->scrape_run_id
                         : null)
                     ->sortable(),
 
@@ -67,11 +67,11 @@ class RevisionsRelationManager extends RelationManager
                         }
 
                         foreach ($record->images_added ?? [] as $url) {
-                            $lines[] = '+ fotka ' . $url;
+                            $lines[] = '+ fotka '.$url;
                         }
 
                         foreach ($record->images_removed ?? [] as $url) {
-                            $lines[] = '− fotka ' . $url;
+                            $lines[] = '− fotka '.$url;
                         }
 
                         return implode("\n", $lines);

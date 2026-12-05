@@ -69,7 +69,7 @@ class BlogsTable
                 Action::make('open')
                     ->label(__('blogs.table.open'))
                     ->icon('heroicon-o-arrow-top-right-on-square')
-                    ->url(fn ($record) => $record->slug ? url('/' . ltrim($record->slug, '/')) : null)
+                    ->url(fn ($record) => $record->slug ? url('/'.ltrim($record->slug, '/')) : null)
                     ->openUrlInNewTab()
                     ->visible(fn ($record) => $record->is_published && filled($record->slug)),
 

@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -14,7 +14,7 @@ return new class extends Migration
     {
         // First, update any existing empty phone numbers to null
         DB::table('users')->where('phone', '')->update(['phone' => null]);
-        
+
         Schema::table('users', function (Blueprint $table) {
             // Make sure phone field is nullable and has proper unique constraint
             $table->string('phone', 20)->nullable()->change();

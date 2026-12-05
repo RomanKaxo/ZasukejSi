@@ -42,6 +42,7 @@ class ImportTranslations extends Command
 
             if (! is_dir($dir)) {
                 $this->warn("Skipping {$locale}: lang/{$locale} does not exist.");
+
                 continue;
             }
 
@@ -70,7 +71,7 @@ class ImportTranslations extends Command
                         continue;
                     }
 
-                    $seen[] = $locale . '|' . $group . '|' . $key;
+                    $seen[] = $locale.'|'.$group.'|'.$key;
 
                     [$wasCreated, $wasUpdated] = $this->upsert($locale, $group, $key, (string) $value, $force);
                     $imported += $wasCreated ? 1 : 0;
@@ -80,7 +81,7 @@ class ImportTranslations extends Command
 
             // JSON translations: the ones keyed by the sentence itself rather
             // than by a dotted path.
-            $jsonPath = lang_path($locale . '.json');
+            $jsonPath = lang_path($locale.'.json');
 
             if (File::exists($jsonPath) && ($groupFilter === [] || in_array(Translation::JSON_GROUP, $groupFilter, true))) {
                 $json = json_decode(File::get($jsonPath), true) ?: [];
@@ -90,7 +91,7 @@ class ImportTranslations extends Command
                         continue;
                     }
 
-                    $seen[] = $locale . '|' . Translation::JSON_GROUP . '|' . $key;
+                    $seen[] = $locale.'|'.Translation::JSON_GROUP.'|'.$key;
 
                     [$wasCreated, $wasUpdated] = $this->upsert($locale, Translation::JSON_GROUP, $key, $value, $force);
                     $imported += $wasCreated ? 1 : 0;
@@ -103,7 +104,7 @@ class ImportTranslations extends Command
 
         Translation::flushCache();
 
-        $this->info("Imported {$imported} new, refreshed {$updated} defaults" . ($pruned ? ", pruned {$pruned}" : '') . '.');
+        $this->info("Imported {$imported} new, refreshed {$updated} defaults".($pruned ? ", pruned {$pruned}" : '').'.');
 
         return self::SUCCESS;
     }
@@ -115,7 +116,7 @@ class ImportTranslations extends Command
     {
         // Keys longer than the column would silently truncate and then collide.
         if (mb_strlen($key) > 191) {
-            $this->warn("Skipping over-long key in {$group} ({$locale}): " . mb_substr($key, 0, 60) . '…');
+            $this->warn("Skipping over-long key in {$group} ({$locale}): ".mb_substr($key, 0, 60).'…');
 
             return [false, false];
         }
@@ -183,7 +184,7 @@ class ImportTranslations extends Command
             ->whereIn('locale', $locales)
             ->chunkById(500, function ($rows) use ($seen, &$deleted) {
                 foreach ($rows as $row) {
-                    if (! isset($seen[$row->locale . '|' . $row->group . '|' . $row->key])) {
+                    if (! isset($seen[$row->locale.'|'.$row->group.'|'.$row->key])) {
                         $row->delete();
                         $deleted++;
                     }

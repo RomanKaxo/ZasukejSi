@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Support\RoleLabels;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -63,7 +64,7 @@ class UserForm
                     ->label(__('filament.attributes.roles'))
                     ->relationship('roles', 'name')
                     // Popisek se čte, název se ukládá.
-                    ->getOptionLabelFromRecordUsing(fn ($record) => \App\Support\RoleLabels::for($record->name))
+                    ->getOptionLabelFromRecordUsing(fn ($record) => RoleLabels::for($record->name))
                     ->multiple()
                     ->preload()
                     ->searchable(),

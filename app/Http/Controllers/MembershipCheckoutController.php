@@ -4,14 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\Currency;
 use App\Models\MemberSubscription;
+use App\Models\PaymentMethod;
 use App\Models\SubscriptionType;
+use App\Services\Payments\BankTransfer;
+use App\Services\Payments\PaymentMethods;
 use App\Services\Payments\StripeGateway;
+use App\Services\Payments\StripeSessionGuard;
 use App\Support\Currencies;
 use App\Support\OfflineCheckout;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Stripe\StripeClient;
 
 /**
  * Stripe checkout for the member Premium membership.
@@ -24,13 +30,13 @@ use Stripe\StripeClient;
  * dashboard with a flash message. The activation itself happens in the
  * webhook, which is the only source of truth for "was this actually paid".
  */
-class MembershipCheckoutController extends \Illuminate\Routing\Controller
+class MembershipCheckoutController extends Controller
 {
     /**
      * Plans available to members, plus the membership currently in force.
      * Returned as data so any caller (page, panel, API) can render it.
      *
-     * @return array{types: \Illuminate\Support\Collection, active: ?MemberSubscription}
+     * @return array{types: Collection, active: ?MemberSubscription}
      */
     public static function membershipOptions(?int $userId = null): array
     {
@@ -40,7 +46,7 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
             ? MemberSubscription::query()
                 ->where('user_id', $userId)
                 ->where('status', MemberSubscription::STATUS_PENDING)
-                ->where('payment_method', \App\Models\PaymentMethod::CODE_BANK_TRANSFER)
+                ->where('payment_method', PaymentMethod::CODE_BANK_TRANSFER)
                 ->whereNull('paid_at')
                 ->latest()
                 ->first()
@@ -51,12 +57,12 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
             'active' => $userId
                 ? MemberSubscription::forUser($userId)->active()->latest('ends_at')->first()
                 : null,
-            'paymentMethods' => \App\Services\Payments\PaymentMethods::available(),
+            'paymentMethods' => PaymentMethods::available(),
             'awaitingPayment' => $awaiting,
             'transferInstructions' => $awaiting
-                ? app(\App\Services\Payments\BankTransfer::class)->instructions(
+                ? app(BankTransfer::class)->instructions(
                     $awaiting,
-                    (float) ($awaiting->type->price ?? 0),
+                    (float) ($awaiting->subscriptionType->price ?? 0),
                     'CZK',
                 )
                 : null,
@@ -80,13 +86,13 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
      */
     private function awaitBankTransfer($user, SubscriptionType $subscriptionType)
     {
-        $transfer = app(\App\Services\Payments\BankTransfer::class);
+        $transfer = app(BankTransfer::class);
 
         $membership = MemberSubscription::create([
             'user_id' => $user->id,
             'subscription_type_id' => $subscriptionType->id,
             'status' => MemberSubscription::STATUS_PENDING,
-            'payment_method' => \App\Models\PaymentMethod::CODE_BANK_TRANSFER,
+            'payment_method' => PaymentMethod::CODE_BANK_TRANSFER,
             'starts_at' => null,
             'ends_at' => null,
         ]);
@@ -113,15 +119,15 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
         // Aktivuje se až po potvrzení v administraci.
         $chosen = (string) $request->input('payment_method', '');
 
-        if ($chosen === \App\Models\PaymentMethod::CODE_BANK_TRANSFER
-            && \App\Services\Payments\PaymentMethods::isAvailable($chosen)) {
+        if ($chosen === PaymentMethod::CODE_BANK_TRANSFER
+            && PaymentMethods::isAvailable($chosen)) {
             return $this->awaitBankTransfer($user, $subscriptionType);
         }
 
         // A disabled method can retain credentials for later re-enabling.
         // Those credentials must not send this checkout to the gateway.
-        $stripeMethod = \App\Services\Payments\PaymentMethods::find(\App\Models\PaymentMethod::CODE_STRIPE);
-        if (($chosen !== '' && ! \App\Services\Payments\PaymentMethods::isAvailable($chosen))
+        $stripeMethod = PaymentMethods::find(PaymentMethod::CODE_STRIPE);
+        if (($chosen !== '' && ! PaymentMethods::isAvailable($chosen))
             || ($stripeMethod && ! $stripeMethod->is_enabled && StripeGateway::isConfigured())) {
             return back()->with('error', __('front.membership.payments_unavailable'));
         }
@@ -153,7 +159,7 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
         $amount = $subscriptionType->priceIn($currency);
 
         if ($amount === null) {
-            $currency = Currency::base()?->code ?? Currencies::CZK;
+            $currency = Currency::base()->code ?? Currencies::CZK;
             $amount = $subscriptionType->priceIn($currency);
         }
 
@@ -168,27 +174,27 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
 
         try {
             $session = $stripe->checkout->sessions->create([
-            'mode' => 'payment',
-            'payment_method_types' => ['card'],
-            'customer_email' => $user->email,
-            'line_items' => [[
-                'quantity' => 1,
-                'price_data' => [
-                    'currency' => strtolower($currency),
-                    'unit_amount' => StripeGateway::amountInMinorUnits($amount, $currency),
-                    'product_data' => [
-                        'name' => $subscriptionType->getTranslation('name', app()->getLocale()),
+                'mode' => 'payment',
+                'payment_method_types' => ['card'],
+                'customer_email' => $user->email,
+                'line_items' => [[
+                    'quantity' => 1,
+                    'price_data' => [
+                        'currency' => strtolower($currency),
+                        'unit_amount' => StripeGateway::amountInMinorUnits($amount, $currency),
+                        'product_data' => [
+                            'name' => (string) $subscriptionType->getTranslation('name', app()->getLocale()),
+                        ],
                     ],
+                ]],
+                'success_url' => route('account.member.membership.success').'?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => route('account.member.membership.cancel'),
+                // `member_user_id` is what tells the shared webhook this is a
+                // membership rather than a profile VIP tier.
+                'metadata' => [
+                    'member_user_id' => (string) $user->id,
+                    'subscription_type_id' => (string) $subscriptionType->id,
                 ],
-            ]],
-            'success_url' => route('account.member.membership.success') . '?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url' => route('account.member.membership.cancel'),
-            // `member_user_id` is what tells the shared webhook this is a
-            // membership rather than a profile VIP tier.
-            'metadata' => [
-                'member_user_id' => $user->id,
-                'subscription_type_id' => $subscriptionType->id,
-            ],
             ]);
         } catch (\Throwable $e) {
             // A refused or misconfigured gateway is reported, not rendered as
@@ -333,15 +339,6 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
             return;
         }
 
-        // Stripe retries webhooks; the session id keeps this idempotent.
-        $alreadyProcessed = MemberSubscription::query()
-            ->where('metadata->stripe_session_id', $session->id)
-            ->exists();
-
-        if ($alreadyProcessed) {
-            return;
-        }
-
         $type = SubscriptionType::find($typeId);
 
         if (! $type || ! $type->isForMembers()) {
@@ -353,6 +350,13 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
             return;
         }
 
+        $guard = StripeSessionGuard::class;
+
+        // Zaplaceno a v plné výši (audit 1. 12. 2026, K1).
+        if (! $guard::isPaidInFull($session, $type, $guard::PRODUCT_MEMBERSHIP)) {
+            return;
+        }
+
         $metadata = [
             'stripe_session_id' => $session->id,
             'stripe_payment_intent' => $session->payment_intent ?? null,
@@ -360,23 +364,31 @@ class MembershipCheckoutController extends \Illuminate\Routing\Controller
             'currency' => $session->currency ?? null,
         ];
 
-        $existing = MemberSubscription::forUser($userId)->active()->latest('ends_at')->first();
+        DB::transaction(function () use ($session, $userId, $type, $metadata, $guard) {
+            // Stripe retries webhooks; the unique session row keeps this
+            // idempotent even when two deliveries race (audit M3).
+            if (! $guard::claim((string) $session->id, $guard::PRODUCT_MEMBERSHIP)) {
+                return;
+            }
 
-        if ($existing) {
-            $existing->renew($type->duration_days);
-            $existing->update(['metadata' => $metadata]);
+            $existing = MemberSubscription::forUser($userId)->active()->latest('ends_at')->first();
 
-            return;
-        }
+            if ($existing) {
+                $existing->renew($type->duration_days);
+                $existing->update(['metadata' => $metadata]);
 
-        MemberSubscription::create([
-            'user_id' => $userId,
-            'subscription_type_id' => $type->id,
-            'starts_at' => now(),
-            'ends_at' => now()->addDays($type->duration_days),
-            'status' => MemberSubscription::STATUS_ACTIVE,
-            'auto_renew' => false,
-            'metadata' => $metadata,
-        ]);
+                return;
+            }
+
+            MemberSubscription::create([
+                'user_id' => $userId,
+                'subscription_type_id' => $type->id,
+                'starts_at' => now(),
+                'ends_at' => now()->addDays($type->duration_days),
+                'status' => MemberSubscription::STATUS_ACTIVE,
+                'auto_renew' => false,
+                'metadata' => $metadata,
+            ]);
+        });
     }
 }

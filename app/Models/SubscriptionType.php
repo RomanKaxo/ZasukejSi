@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
+/**
+ * @property-read string $formatted_price Accessor getFormattedPriceAttribute(); the analyser skips it because a formattedPrice() method also exists.
+ */
 class SubscriptionType extends Model
 {
     use HasFactory, HasTranslations;
@@ -18,6 +21,7 @@ class SubscriptionType extends Model
      * buys to unlock ratings.
      */
     public const AUDIENCE_PROFILE = 'profile';
+
     public const AUDIENCE_MEMBER = 'member';
 
     protected $fillable = [
@@ -164,16 +168,25 @@ class SubscriptionType extends Model
     }
 
     // Relationships
+    /**
+     * @return HasMany<Subscription, $this>
+     */
     public function subscriptions(): HasMany
     {
         return $this->hasMany(Subscription::class);
     }
 
+    /**
+     * @return HasMany<Subscription, $this>
+     */
     public function activeSubscriptions(): HasMany
     {
         return $this->hasMany(Subscription::class)->where('status', 'active');
     }
 
+    /**
+     * @return HasMany<MemberSubscription, $this>
+     */
     public function memberSubscriptions(): HasMany
     {
         return $this->hasMany(MemberSubscription::class);
@@ -182,7 +195,7 @@ class SubscriptionType extends Model
     // Helpers
     public function getFormattedPriceAttribute(): string
     {
-        return '$' . number_format((float) $this->price, 2);
+        return '$'.number_format((float) $this->price, 2);
     }
 
     public function getDurationLabelAttribute(): string

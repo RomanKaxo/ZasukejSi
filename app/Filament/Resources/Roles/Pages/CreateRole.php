@@ -9,7 +9,9 @@ use BezhanSalleh\FilamentShield\Support\Utils;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Spatie\Permission\Models\Role;
 
+/** @extends CreateRecord<Role> */
 class CreateRole extends CreateRecord
 {
     protected static string $resource = RoleResource::class;

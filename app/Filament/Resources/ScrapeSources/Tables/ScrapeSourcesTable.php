@@ -5,22 +5,29 @@ namespace App\Filament\Resources\ScrapeSources\Tables;
 use App\Filament\Resources\ScrapeRuns\ScrapeRunResource;
 use App\Models\ScrapeRun;
 use App\Models\ScrapeSource;
-use App\Services\Scraping\ScrapeRunner;
-use App\Services\Scraping\SourceConfig;
-use Filament\Actions\Action;
+use App\Services\Scraping\ConnectionDoctor;
+use App\Services\Scraping\EmbeddedJson;
+use App\Services\Scraping\HtmlArchive;
 // Filament 4 dropped `Filament\Notifications\Actions\Action`; notifications
 // take the ordinary action class. Ten import shodil zkušební běh scraperu
 // hláškou „Class ... not found" v okamžiku, kdy chtěl ohlásit výsledek.
+use App\Services\Scraping\HttpFetcher;
+use App\Services\Scraping\ScrapeRunner;
+use App\Services\Scraping\SourceConfig;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Http\UploadedFile;
 use Throwable;
 
 class ScrapeSourcesTable
@@ -67,14 +74,14 @@ class ScrapeSourcesTable
 
                 TextColumn::make('effective_delay')
                     ->label('Prodleva')
-                    ->state(fn (ScrapeSource $record) => $record->effectiveCrawlDelay() . ' s')
+                    ->state(fn (ScrapeSource $record) => $record->effectiveCrawlDelay().' s')
                     ->tooltip('Vyšší z nastavení zdroje a hodnoty z robots.txt'),
 
                 // Whether a source runs on its own, and when next.
                 TextColumn::make('schedule')
                     ->label('Plán')
                     ->state(fn (ScrapeSource $record) => $record->isScheduled()
-                        ? 'každých ' . $record->schedule_hours . ' h'
+                        ? 'každých '.$record->schedule_hours.' h'
                         : 'ručně')
                     ->description(fn (ScrapeSource $record) => $record->isScheduled()
                         ? ($record->next_run_at?->format('d.m. H:i') ?? 'při nejbližší kontrole')
@@ -89,7 +96,7 @@ class ScrapeSourcesTable
                     ->label('Stav')
                     ->state(fn (ScrapeSource $record) => match (true) {
                         $record->isPaused() => 'pozastaveno',
-                        $record->consecutive_failures > 0 => $record->consecutive_failures . '× selhalo',
+                        $record->consecutive_failures > 0 => $record->consecutive_failures.'× selhalo',
                         $record->last_success_at !== null => 'v pořádku',
                         default => 'neběželo',
                     })
@@ -127,7 +134,7 @@ class ScrapeSourcesTable
                         $url = $data['url'] ?: $record->base_url;
 
                         try {
-                            $body = app(\App\Services\Scraping\HttpFetcher::class)->get($record, $url);
+                            $body = app(HttpFetcher::class)->get($record, $url);
 
                             Notification::make()
                                 ->title('Web odpověděl')
@@ -141,7 +148,7 @@ class ScrapeSourcesTable
                         } catch (Throwable $e) {
                             Notification::make()
                                 ->title('Spojení selhalo')
-                                ->body($e->getMessage() . ' Podrobnosti zjistí „Diagnostika spojení".')
+                                ->body($e->getMessage().' Podrobnosti zjistí „Diagnostika spojení".')
                                 ->danger()
                                 ->persistent()
                                 ->send();
@@ -165,7 +172,7 @@ class ScrapeSourcesTable
                     ])
                     ->modalSubmitActionLabel('Prozkoumat')
                     ->action(function (ScrapeSource $record, array $data) {
-                        $report = app(\App\Services\Scraping\ConnectionDoctor::class)
+                        $report = app(ConnectionDoctor::class)
                             ->diagnose($record, $data['url'] ?: null);
 
                         $lines = [];
@@ -175,8 +182,8 @@ class ScrapeSourcesTable
                                 '%s %s — %s%s',
                                 $attempt['ok'] ? '✓' : '✕',
                                 $attempt['label'],
-                                $attempt['error'] ?? ('HTTP ' . $attempt['status']),
-                                $attempt['protection'] ? ' [' . $attempt['protection'] . ']' : '',
+                                $attempt['error'] ?? ('HTTP '.$attempt['status']),
+                                $attempt['protection'] ? ' ['.$attempt['protection'].']' : '',
                             );
                         }
 
@@ -186,8 +193,8 @@ class ScrapeSourcesTable
                         if ($report['suggestion'] !== []) {
                             $lines[] = '';
                             $lines[] = 'Do nastavení zdroje uložte:';
-                            $lines[] = 'user_agent = ' . $report['suggestion']['user_agent'];
-                            $lines[] = 'headers = ' . $report['suggestion']['headers'];
+                            $lines[] = 'user_agent = '.$report['suggestion']['user_agent'];
+                            $lines[] = 'headers = '.$report['suggestion']['headers'];
                         }
 
                         Notification::make()
@@ -209,7 +216,7 @@ class ScrapeSourcesTable
                     ->modalDescription('V prohlížeči uložte profily přes „Uložit jako" a zabalte je do ZIPu. Adresu si stránka uložená z Chrome nebo Edge nese v sobě — psát ji nikam nemusíte.')
                     ->modalSubmitActionLabel('Zpracovat')
                     ->form([
-                        \Filament\Forms\Components\FileUpload::make('archive')
+                        FileUpload::make('archive')
                             ->label('ZIP s uloženými stránkami')
                             ->required()
                             ->acceptedFileTypes(['application/zip', 'application/x-zip-compressed', 'multipart/x-zip'])
@@ -224,14 +231,14 @@ class ScrapeSourcesTable
                             $upload = reset($upload);
                         }
 
-                        if (! $upload instanceof \Illuminate\Http\UploadedFile) {
+                        if (! $upload instanceof UploadedFile) {
                             Notification::make()->title('Soubor se nenahrál')->danger()->send();
 
                             return;
                         }
 
                         try {
-                            $archive = app(\App\Services\Scraping\HtmlArchive::class)->read($upload->getRealPath());
+                            $archive = app(HtmlArchive::class)->read($upload->getRealPath());
                         } catch (Throwable $e) {
                             Notification::make()
                                 ->title('Archiv se nepodařilo otevřít')
@@ -261,13 +268,13 @@ class ScrapeSourcesTable
                         // vypisují jménem. Tichý přeskok by znamenal, že se
                         // někdo diví, proč jich přibylo míň.
                         $body = "Stránek {$run->items_found}, nových {$run->items_new}, "
-                            . "změněných {$run->items_updated}, chyb {$run->items_failed}.";
+                            ."změněných {$run->items_updated}, chyb {$run->items_failed}.";
 
                         if ($archive['problems'] !== []) {
-                            $body .= ' Nezpracováno: ' . implode(' ', array_slice($archive['problems'], 0, 5));
+                            $body .= ' Nezpracováno: '.implode(' ', array_slice($archive['problems'], 0, 5));
 
                             if (count($archive['problems']) > 5) {
-                                $body .= ' … a dalších ' . (count($archive['problems']) - 5) . '.';
+                                $body .= ' … a dalších '.(count($archive['problems']) - 5).'.';
                             }
                         }
 
@@ -297,7 +304,7 @@ class ScrapeSourcesTable
                             ->url()
                             ->helperText('Ta, ze které stránka pochází. Podle ní se pozná, jestli už profil máme. Prázdné = zkusí se vyčíst z vloženého kódu (stránka uložená z Chrome nebo Edge si ji nese v sobě).'),
 
-                        \Filament\Forms\Components\Textarea::make('html')
+                        Textarea::make('html')
                             ->label('Zdrojový kód stránky')
                             ->rows(10)
                             ->required()
@@ -306,7 +313,7 @@ class ScrapeSourcesTable
                     ->action(function (ScrapeSource $record, array $data) {
                         $html = (string) $data['html'];
                         $url = trim((string) ($data['url'] ?? ''))
-                            ?: (string) app(\App\Services\Scraping\HtmlArchive::class)->urlFrom($html);
+                            ?: (string) app(HtmlArchive::class)->urlFrom($html);
 
                         if ($url === '') {
                             Notification::make()
@@ -373,11 +380,11 @@ class ScrapeSourcesTable
                         $url = $data['url'] ?: $record->base_url;
 
                         try {
-                            $html = app(\App\Services\Scraping\HttpFetcher::class)->get($record, $url);
+                            $html = app(HttpFetcher::class)->get($record, $url);
                         } catch (Throwable $e) {
                             Notification::make()
                                 ->title('Renderer neuspěl')
-                                ->body($e->getMessage() . ' Zkontrolujte adresu služby v nastavení `render_endpoint`.')
+                                ->body($e->getMessage().' Zkontrolujte adresu služby v nastavení `render_endpoint`.')
                                 ->danger()
                                 ->persistent()
                                 ->send();
@@ -385,7 +392,7 @@ class ScrapeSourcesTable
                             return;
                         }
 
-                        $embedded = new \App\Services\Scraping\EmbeddedJson();
+                        $embedded = new EmbeddedJson;
                         $text = mb_strlen(trim(strip_tags($html)));
 
                         // Renderer, který vrátí tutéž prázdnou skořápku, je
@@ -532,7 +539,7 @@ class ScrapeSourcesTable
                     ->color('warning')
                     ->visible(fn (ScrapeSource $record) => $record->isPaused())
                     ->requiresConfirmation()
-                    ->modalDescription(fn (ScrapeSource $record) => 'Zdroj byl pozastaven: ' . ($record->paused_reason ?: 'bez uvedeného důvodu'))
+                    ->modalDescription(fn (ScrapeSource $record) => 'Zdroj byl pozastaven: '.($record->paused_reason ?: 'bez uvedeného důvodu'))
                     ->action(function (ScrapeSource $record) {
                         $record->resume();
 

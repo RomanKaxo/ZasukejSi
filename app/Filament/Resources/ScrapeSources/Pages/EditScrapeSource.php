@@ -4,11 +4,13 @@ namespace App\Filament\Resources\ScrapeSources\Pages;
 
 use App\Filament\Resources\ScrapeSources\Concerns\HandlesGuidedSettings;
 use App\Filament\Resources\ScrapeSources\ScrapeSourceResource;
+use App\Models\ScrapeSource;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 
+/** @extends EditRecord<ScrapeSource> */
 class EditScrapeSource extends EditRecord
 {
     use HandlesGuidedSettings;
@@ -25,7 +27,7 @@ class EditScrapeSource extends EditRecord
                 ->visible(fn () => $this->getRecord()->isPaused())
                 ->requiresConfirmation()
                 ->modalHeading('Vrátit zdroj do plánu?')
-                ->modalDescription(fn () => 'Zdroj byl pozastaven: ' . ($this->getRecord()->paused_reason ?: 'bez uvedeného důvodu'))
+                ->modalDescription(fn () => 'Zdroj byl pozastaven: '.($this->getRecord()->paused_reason ?: 'bez uvedeného důvodu'))
                 ->action(function () {
                     $this->getRecord()->resume();
 

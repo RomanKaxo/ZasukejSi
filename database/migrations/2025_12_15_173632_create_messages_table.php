@@ -19,7 +19,7 @@ return new class extends Migration
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
-            
+
             $table->index(['from_user_id', 'to_user_id']);
             $table->index(['to_user_id', 'read_at']);
         });

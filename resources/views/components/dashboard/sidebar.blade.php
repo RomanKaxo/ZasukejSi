@@ -34,6 +34,6 @@
         </div>
     </div>
     <div class="block w-[210px] h-[464px] mt-4">
-        <img src="{{ asset('images/dvert2.png') }}" class="w-full h-full object-cover rounded-[8px]" alt="Advertisement">
+        <img src="{{ asset('images/dvert2.png') }}" class="w-full h-full object-cover rounded-[8px]" alt="{{ __('front.a11y.advertisement') }}">
     </div>
 </div>

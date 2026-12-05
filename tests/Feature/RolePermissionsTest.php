@@ -43,7 +43,7 @@ class RolePermissionsTest extends TestCase
             }
         }
 
-        $this->assertSame([], $missing, 'Chybějící oprávnění: ' . implode(', ', $missing));
+        $this->assertSame([], $missing, 'Chybějící oprávnění: '.implode(', ', $missing));
     }
 
     public function test_an_admin_may_edit_a_profile(): void

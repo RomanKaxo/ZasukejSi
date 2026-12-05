@@ -23,7 +23,7 @@ class ProfileAttributeOptionForm
                     ->helperText('Kam hodnota patří — nabídne se u profilu právě pod touto vlastností.'),
 
                 TextInput::make('label')
-                    ->label('Název (' . strtoupper(app()->getLocale()) . ')')
+                    ->label('Název ('.strtoupper(app()->getLocale()).')')
                     ->required()
                     ->maxLength(120)
                     ->afterStateHydrated(function (TextInput $component, $state, $record) {

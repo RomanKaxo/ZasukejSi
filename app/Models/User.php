@@ -2,18 +2,23 @@
 
 namespace App\Models;
 
+use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable implements MustVerifyEmail, FilamentUser
+class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, HasRoles;
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, HasRoles, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -77,40 +82,50 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
 
     /**
      * Get the user's profile.
+     *
+     * @return HasOne<Profile, $this>
      */
-    public function profile()
+    public function profile(): HasOne
     {
         return $this->hasOne(Profile::class);
     }
 
     /**
      * Get the user's notifications.
+     *
+     * @return HasMany<Notification, $this>
      */
-    public function notifications()
+    public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class);
     }
 
     /**
      * Get messages sent by this user.
+     *
+     * @return HasMany<Message, $this>
      */
-    public function sentMessages()
+    public function sentMessages(): HasMany
     {
         return $this->hasMany(Message::class, 'from_user_id');
     }
 
     /**
      * Get messages received by this user.
+     *
+     * @return HasMany<Message, $this>
      */
-    public function receivedMessages()
+    public function receivedMessages(): HasMany
     {
         return $this->hasMany(Message::class, 'to_user_id');
     }
 
     /**
      * Get profiles this user has favorited.
+     *
+     * @return BelongsToMany<Profile, $this>
      */
-    public function favoriteProfiles()
+    public function favoriteProfiles(): BelongsToMany
     {
         return $this->belongsToMany(Profile::class, 'profile_favorites')
             ->withTimestamps();
@@ -131,10 +146,12 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
     {
         if ($this->hasFavorited($profile)) {
             $this->favoriteProfiles()->detach($profile->id);
+
             return false;
         }
 
         $this->favoriteProfiles()->attach($profile->id);
+
         return true;
     }
 
@@ -151,16 +168,20 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
      *
      * Distinct from Profile::subscriptions(), which are the VIP tiers a
      * provider buys for her listing. See migration 2026_08_14_000005.
+     *
+     * @return HasMany<MemberSubscription, $this>
      */
-    public function memberSubscriptions()
+    public function memberSubscriptions(): HasMany
     {
         return $this->hasMany(MemberSubscription::class);
     }
 
     /**
      * The membership currently in force, if any.
+     *
+     * @return HasOne<MemberSubscription, $this>
      */
-    public function activeMembership()
+    public function activeMembership(): HasOne
     {
         return $this->hasOne(MemberSubscription::class)
             ->where('status', MemberSubscription::STATUS_ACTIVE)
@@ -188,7 +209,7 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
      * When the current membership lapses — the date the "Vaše Premium členství
      * platí do …" banner reports. Null when there is no membership.
      */
-    public function membershipEndsAt(): ?\Illuminate\Support\Carbon
+    public function membershipEndsAt(): ?Carbon
     {
         return $this->activeMembership?->ends_at;
     }

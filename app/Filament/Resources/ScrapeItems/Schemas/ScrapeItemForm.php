@@ -39,8 +39,8 @@ class ScrapeItemForm
                             ->columnSpanFull()
                             ->content(fn (?ScrapeItem $record) => new HtmlString(
                                 $record?->duplicate_profile_id
-                                    ? '<a href="' . route('filament.admin.resources.profiles.view', $record->duplicate_profile_id)
-                                        . '" class="text-primary-600 underline">' . e((string) $record->duplicateLabel()) . '</a>'
+                                    ? '<a href="'.route('filament.admin.resources.profiles.view', $record->duplicate_profile_id)
+                                        .'" class="text-primary-600 underline">'.e((string) $record->duplicateLabel()).'</a>'
                                     : e((string) $record?->duplicateLabel())
                             )),
 
@@ -52,7 +52,7 @@ class ScrapeItemForm
                 Section::make('Fotografie')
                     ->columnSpanFull()
                     ->description(fn (?ScrapeItem $record) => $record && $record->images
-                        ? 'Nalezeno ' . count($record->images) . ' fotografií. Stahují se až při vytvoření profilu.'
+                        ? 'Nalezeno '.count($record->images).' fotografií. Stahují se až při vytvoření profilu.'
                         : 'Zdroj u této položky žádné fotografie nenabídl.')
                     ->components([
                         Placeholder::make('image_previews')
@@ -60,7 +60,7 @@ class ScrapeItemForm
                             ->columnSpanFull()
                             ->content(fn (?ScrapeItem $record) => new HtmlString(
                                 view('filament.scraping.image-strip', [
-                                    'urls' => array_values(array_filter((array) ($record?->images ?? []))),
+                                    'urls' => array_values(array_filter((array) ($record->images ?? []))),
                                 ])->render()
                             )),
                     ]),
@@ -131,12 +131,12 @@ class ScrapeItemForm
                     ->components([
                         Placeholder::make('source_name')
                             ->label('Zdroj')
-                            ->content(fn (?ScrapeItem $record) => $record?->source?->name ?? '—'),
+                            ->content(fn (?ScrapeItem $record) => $record?->source->name ?? '—'),
 
                         Placeholder::make('run_link')
                             ->label('Běh')
                             ->content(fn (?ScrapeItem $record) => $record?->scrape_run_id
-                                ? '#' . $record->scrape_run_id
+                                ? '#'.$record->scrape_run_id
                                 : '—'),
 
                         Placeholder::make('source_url_link')
@@ -144,28 +144,28 @@ class ScrapeItemForm
                             ->columnSpanFull()
                             ->content(fn (?ScrapeItem $record) => $record?->source_url
                                 ? new HtmlString(
-                                    '<a href="' . e($record->source_url) . '" target="_blank" rel="noopener" class="text-primary-600 underline">'
-                                    . e($record->source_url) . '</a>'
+                                    '<a href="'.e($record->source_url).'" target="_blank" rel="noopener" class="text-primary-600 underline">'
+                                    .e($record->source_url).'</a>'
                                 )
                                 : '—'),
 
                         Placeholder::make('external_id_value')
                             ->label('ID u zdroje')
-                            ->content(fn (?ScrapeItem $record) => $record?->external_id ?? '—'),
+                            ->content(fn (?ScrapeItem $record) => $record->external_id ?? '—'),
 
                         Placeholder::make('imported_profile_link')
                             ->label('Vytvořený profil')
                             ->content(fn (?ScrapeItem $record) => $record?->imported_profile_id
                                 ? new HtmlString(
-                                    '<a href="' . route('filament.admin.resources.profiles.view', $record->imported_profile_id)
-                                    . '" class="text-primary-600 underline">#' . $record->imported_profile_id . '</a>'
+                                    '<a href="'.route('filament.admin.resources.profiles.view', $record->imported_profile_id)
+                                    .'" class="text-primary-600 underline">#'.$record->imported_profile_id.'</a>'
                                 )
                                 : '—'),
 
                         Placeholder::make('error_value')
                             ->label('Poslední chyba')
                             ->columnSpanFull()
-                            ->content(fn (?ScrapeItem $record) => $record?->error ?? '—'),
+                            ->content(fn (?ScrapeItem $record) => $record->error ?? '—'),
                     ]),
             ]);
     }
@@ -184,7 +184,7 @@ class ScrapeItemForm
 
         $values = [];
 
-        foreach ((array) ($record?->normalized ?? []) as $key => $value) {
+        foreach ((array) ($record->normalized ?? []) as $key => $value) {
             if (in_array($key, $known, true)) {
                 continue;
             }

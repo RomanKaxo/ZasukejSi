@@ -28,7 +28,7 @@ class CountryForm
                     // Echo the resolved ISO name back so a typo is obvious
                     // before saving.
                     ->helperText(fn (?string $state) => filled($state) && strlen($state) === 2
-                        ? __('countries.form.code_helper') . ' — ' . Country::isoName($state)
+                        ? __('countries.form.code_helper').' — '.Country::isoName($state)
                         : __('countries.form.code_helper')),
 
                 TextInput::make('sort_order')
@@ -39,7 +39,7 @@ class CountryForm
                     ->helperText(__('countries.form.sort_order_helper')),
 
                 TextInput::make('name_override')
-                    ->label(__('countries.form.name_override') . ' (' . strtoupper(app()->getLocale()) . ')')
+                    ->label(__('countries.form.name_override').' ('.strtoupper(app()->getLocale()).')')
                     ->maxLength(255)
                     ->columnSpanFull()
                     ->helperText(__('countries.form.name_override_helper'))

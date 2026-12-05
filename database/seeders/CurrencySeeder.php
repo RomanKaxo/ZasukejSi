@@ -55,6 +55,6 @@ class CurrencySeeder extends Seeder
             );
         }
 
-        $this->command?->info('  ✓ ' . count($currencies) . ' měny (základní: CZK)');
+        $this->command?->info('  ✓ '.count($currencies).' měny (základní: CZK)');
     }
 }

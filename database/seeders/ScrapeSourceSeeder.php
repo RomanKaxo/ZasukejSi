@@ -28,7 +28,7 @@ class ScrapeSourceSeeder extends Seeder
                 'adapter' => 'generic',
                 'is_enabled' => false,
                 'notes' => 'Jejich robots.txt nezakazuje žádnou cestu, ale předepisuje Crawl-delay 5 s. '
-                    . 'Ten je zároveň výchozí hodnotou zdroje; fetcher nikdy nejde pod hodnotu z robots.txt.',
+                    .'Ten je zároveň výchozí hodnotou zdroje; fetcher nikdy nejde pod hodnotu z robots.txt.',
                 'settings' => [
                     'user_agent' => 'ZasukejSiBot/1.0 (+https://zasukejsi.cz/bot)',
                     'crawl_delay' => 5,
@@ -57,7 +57,7 @@ class ScrapeSourceSeeder extends Seeder
         // Attributes sit in `div.params > div`, each shaped as
         // "<span>Popisek:</span>Hodnota". Selecting by the span's label is the
         // only stable handle — the divs carry no per-attribute class.
-        $param = fn (string $label) => '//div[contains(@class,"params")]/div[starts-with(normalize-space(span), "' . $label . '")]';
+        $param = fn (string $label) => '//div[contains(@class,"params")]/div[starts-with(normalize-space(span), "'.$label.'")]';
 
         // Everything after the colon, which is the value.
         $afterColon = [['regex', '/:\s*(.*)$/u'], 'trim'];
@@ -107,6 +107,6 @@ class ScrapeSourceSeeder extends Seeder
             );
         }
 
-        $this->command?->info('  ✓ Zdroj eurogirlsescort-cz připraven (vypnutý, ' . count($maps) . ' mapování)');
+        $this->command?->info('  ✓ Zdroj eurogirlsescort-cz připraven (vypnutý, '.count($maps).' mapování)');
     }
 }

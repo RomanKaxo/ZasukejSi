@@ -759,7 +759,7 @@
                     @if ($showSelectedCountryFlag)
                         <img src="{{ $selectedCountryFlagUrl }}" alt="{{ $selectedLocationTitle }}" class="h-8 w-8 shrink-0 rounded-full object-cover">
                     @else
-                        <img src="{{ asset('images/icons/MapPinned.svg') }}" alt="Selected location" class="h-12 w-12 shrink-0">
+                        <img src="{{ asset('images/icons/MapPinned.svg') }}" alt="" class="h-12 w-12 shrink-0">
                     @endif
                     <div class="min-w-0 flex-1">
                         <div class="selected-location-banner__title">{{ $selectedLocationTitle }}</div>

@@ -51,7 +51,7 @@ class ProfileViewsTable
                     ->searchable()
                     ->sortable()
                     ->weight('bold')
-                    ->description(fn (Profile $record) => $record->user?->email ?? 'bez uživatele')
+                    ->description(fn (Profile $record) => $record->user->email ?? 'bez uživatele')
                     ->url(fn (Profile $record) => route('filament.admin.resources.profiles.view', $record)),
 
                 TextColumn::make('views_in_period')

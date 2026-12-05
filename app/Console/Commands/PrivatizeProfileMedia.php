@@ -113,6 +113,7 @@ class PrivatizeProfileMedia extends Command
                 if ($sourceHash !== $this->digest($private, $file)) {
                     throw new RuntimeException("Private destination conflict: {$file}; both copies retained.");
                 }
+
                 continue;
             }
             if ($this->option('dry-run')) {

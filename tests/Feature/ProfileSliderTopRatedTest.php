@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\ProfileSlider;
+use App\Models\Page;
 use App\Models\Profile;
 use App\Models\User;
 use Database\Seeders\CurrencySeeder;
@@ -107,7 +108,7 @@ class ProfileSliderTopRatedTest extends TestCase
      */
     public function test_the_premium_note_leads_a_guest_to_the_plans(): void
     {
-        \App\Models\Page::updateOrCreate(
+        Page::updateOrCreate(
             ['slug' => 'vip-premium'],
             [
                 'title' => ['cs' => 'VIP a Premium', 'en' => 'VIP & Premium'],

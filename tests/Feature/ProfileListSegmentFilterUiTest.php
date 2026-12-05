@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\ProfileList;
 use App\Models\Segment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -20,7 +21,7 @@ class ProfileListSegmentFilterUiTest extends TestCase
     {
         Segment::factory()->create(['name' => ['cs' => 'Nová', 'en' => 'New'], 'is_active' => true]);
 
-        Livewire::test(\App\Livewire\ProfileList::class)
+        Livewire::test(ProfileList::class)
             ->assertDontSee('wire:model.live="segmentId"', false);
     }
 
@@ -30,7 +31,7 @@ class ProfileListSegmentFilterUiTest extends TestCase
 
         $segment = Segment::factory()->create(['name' => ['cs' => 'Nová', 'en' => 'New'], 'is_active' => true]);
 
-        Livewire::test(\App\Livewire\ProfileList::class)
+        Livewire::test(ProfileList::class)
             ->set('segmentId', $segment->id)
             ->assertSet('segmentId', $segment->id)
             ->assertOk();

@@ -65,7 +65,7 @@ class SourceConfig
     /** A filename that says which site and when. */
     public function filename(ScrapeSource $source): string
     {
-        return 'zdroj-' . $source->slug . '-' . now()->format('Y-m-d') . '.json';
+        return 'zdroj-'.$source->slug.'-'.now()->format('Y-m-d').'.json';
     }
 
     /**
@@ -83,7 +83,7 @@ class SourceConfig
         $version = $payload['version'] ?? null;
 
         if ($version !== self::VERSION) {
-            throw new InvalidArgumentException('Soubor je z jiné verze (' . var_export($version, true) . '), čekáme ' . self::VERSION . '.');
+            throw new InvalidArgumentException('Soubor je z jiné verze ('.var_export($version, true).'), čekáme '.self::VERSION.'.');
         }
 
         $data = $payload['source'] ?? null;

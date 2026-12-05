@@ -25,7 +25,7 @@ class ShowcaseProfilesSeeder extends Seeder
             [
                 'email' => 'showcase-tamara@example.com',
                 'name' => 'Tamara',
-                'city' => 'Prague',
+                'city' => 'Praha',
                 'card_location' => 'Praha',
                 'age' => 19,
                 'height_cm' => 168,
@@ -72,7 +72,7 @@ class ShowcaseProfilesSeeder extends Seeder
         foreach ($showcaseProfiles as $index => $showcaseProfile) {
             $profile = $sourceProfiles->get($index);
 
-            if (!$profile) {
+            if (! $profile) {
                 $user = User::updateOrCreate(
                     ['email' => $showcaseProfile['email']],
                     [
@@ -164,7 +164,7 @@ class ShowcaseProfilesSeeder extends Seeder
                         // catch let that abort the entire db:seed run.
                         $this->command?->warn(
                             "  ⚠️  Could not attach {$modelImageNumber}.png to profile {$profile->id}: "
-                            . $e->getMessage()
+                            .$e->getMessage()
                         );
                     }
                 }

@@ -46,7 +46,7 @@ class ContactFormTest extends TestCase
     {
         $page = $this->contactPage();
 
-        $response = $this->get(url('/' . $page->slug));
+        $response = $this->get(url('/'.$page->slug));
 
         $response->assertSuccessful();
         $response->assertSee(__('contact.form.title'));

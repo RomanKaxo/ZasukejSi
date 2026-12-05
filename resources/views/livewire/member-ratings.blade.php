@@ -102,7 +102,7 @@
                     x-show="slideCount > 1"
                     class="rating-nav-arrow absolute top-1/2 -translate-y-1/2 items-center justify-center z-10"
                     style="left:-25px;"
-                    aria-label="Previous"
+                    aria-label="{{ __('front.a11y.previous') }}"
                 >
                     <svg width="11" height="14" viewBox="0 0 10 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M0 6L10 0V12L0 6Z" fill="#DD3888"/>
@@ -114,7 +114,7 @@
                     x-show="slideCount > 1"
                     class="rating-nav-arrow absolute top-1/2 -translate-y-1/2 items-center justify-center z-10"
                     style="right:-25px;"
-                    aria-label="Next"
+                    aria-label="{{ __('front.a11y.next') }}"
                 >
                     <svg width="11" height="14" viewBox="0 0 10 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M10 6L0 0V12L10 6Z" fill="#DD3888"/>
@@ -186,6 +186,7 @@
 
                     @if($messageRouteAvailable ?? \Illuminate\Support\Facades\Route::has('messages.show'))
                         <a href="{{ route('messages.show', $selectedProfile->user) }}"
+                           aria-label="{{ __('front.member.ratings.message_short') }}"
                            class="flex items-center justify-center flex-shrink-0"
                            style="width:40px;height:40px;border-radius:8px;background:#FFFFFF;box-shadow:4px 4px 4px #00000040;">
                             <x-icons name="MessageCircleMore" class="w-6 h-6 text-[#DD3888]" :strokeWidth="2" />
@@ -427,6 +428,7 @@
                     <button
                         type="button"
                         wire:click="previousPage"
+                        aria-label="{{ __('a11y.previous_page') }}"
                         wire:loading.attr="disabled"
                         @disabled($profiles->onFirstPage())
                         class="flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
@@ -443,6 +445,7 @@
                     <button
                         type="button"
                         wire:click="nextPage"
+                        aria-label="{{ __('a11y.next_page') }}"
                         wire:loading.attr="disabled"
                         @disabled(! $profiles->hasMorePages())
                         class="flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"

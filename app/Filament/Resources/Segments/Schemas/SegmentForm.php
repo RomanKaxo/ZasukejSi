@@ -15,7 +15,7 @@ class SegmentForm
             ->columns(2)
             ->components([
                 TextInput::make('name')
-                    ->label(__('segments.form.name') . ' (' . strtoupper(app()->getLocale()) . ')')
+                    ->label(__('segments.form.name').' ('.strtoupper(app()->getLocale()).')')
                     ->required()
                     ->maxLength(255)
                     ->columnSpanFull()

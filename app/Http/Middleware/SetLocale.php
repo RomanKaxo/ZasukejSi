@@ -14,7 +14,7 @@ class SetLocale
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -22,7 +22,13 @@ class SetLocale
         $locale = $request->get('locale') // URL parameter
             ?? session()->get('locale') // Session
             ?? $request->cookie('filament_language_switch_locale') // Cookie
+            ?? Locales::forHost($request->getHost()) // Doména (audit M10)
             ?? config('app.locale'); // Default
+
+        // Vypnutý jazyk (např. ruština) z dřívější relace nebo odkazu.
+        if (! Locales::isSupported($locale)) {
+            $locale = Locales::forHost($request->getHost()) ?? config('app.locale');
+        }
 
         // Validate and set locale. The supported list lives in
         // config/locales.php so a new language does not need edits here.
@@ -32,7 +38,7 @@ class SetLocale
             if (session()->get('locale') !== $locale) {
                 session()->put('locale', $locale);
             }
-            
+
             // Set Carbon locale for date formatting
             Carbon::setLocale($locale);
         }

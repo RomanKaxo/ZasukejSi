@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Country;
+use App\Support\Locales;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +49,7 @@ class CountryStatsService
      */
     public static function locales(): array
     {
-        return \App\Support\Locales::codes();
+        return Locales::codes();
     }
 
     /**
@@ -63,7 +64,7 @@ class CountryStatsService
     public function countries(): Collection
     {
         return Cache::remember(
-            self::CACHE_KEY . ':' . app()->getLocale(),
+            self::CACHE_KEY.':'.app()->getLocale(),
             self::CACHE_TTL_SECONDS,
             fn () => $this->buildCountries()
         );
@@ -79,7 +80,7 @@ class CountryStatsService
     {
         return $this->countries()
             ->firstWhere('code', strtoupper($code))
-            ?->regions ?? collect();
+            ->regions ?? collect();
     }
 
     /**
@@ -88,7 +89,7 @@ class CountryStatsService
     public static function flush(): void
     {
         foreach (array_unique([...self::locales(), app()->getLocale()]) as $locale) {
-            Cache::forget(self::CACHE_KEY . ':' . $locale);
+            Cache::forget(self::CACHE_KEY.':'.$locale);
         }
     }
 
@@ -179,6 +180,6 @@ class CountryStatsService
      */
     private function regionSortKey(string $region): string
     {
-        return mb_strtolower($region) === 'praha' ? '0' : '1-' . mb_strtolower($region);
+        return mb_strtolower($region) === 'praha' ? '0' : '1-'.mb_strtolower($region);
     }
 }

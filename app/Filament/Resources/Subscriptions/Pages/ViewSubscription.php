@@ -8,6 +8,7 @@ use Filament\Actions;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 
+/** @property Subscription $record */
 class ViewSubscription extends ViewRecord
 {
     protected static string $resource = SubscriptionResource::class;

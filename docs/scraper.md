@@ -1,5 +1,11 @@
 # Scraper
 
+> **Stav k 5. 12. 2026 (audit v5, R20): scraper je ve výchozím stavu vypnutý** (`SCRAPER_ENABLED=false`, `config/scraper.php`).
+> Běhy, stahování, import i plánovač se zastaví s hláškou. Zapnout ho smí provozovatel až po právním posouzení a jen pro zdroje
+> s doloženým právním základem; fotky a telefonní čísla třetích osob bez jejich souhlasu se nepřebírají.
+> Bezpečná alternativa: pozvánka „převezmi svůj profil“ nebo ruční zadání administrátorem se souhlasem dotčené osoby.
+
+
 Konfigurovatelný scraper pro sekundární projekty. Nový web se přidává jako **řádek v databázi a sada selektorů**, ne jako nová třída.
 
 ---

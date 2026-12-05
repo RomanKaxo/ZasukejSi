@@ -80,7 +80,7 @@ class ScrapeRendererActionTest extends TestCase
     {
         Http::fake([
             'https://render.test/*' => Http::response(
-                '<html><body><h1>Kristýna</h1><p>' . str_repeat('Popis profilu. ', 60) . '</p></body></html>',
+                '<html><body><h1>Kristýna</h1><p>'.str_repeat('Popis profilu. ', 60).'</p></body></html>',
                 200,
             ),
         ]);

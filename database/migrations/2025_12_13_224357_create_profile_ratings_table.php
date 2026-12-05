@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('user_id')->nullable()->constrained('users')->onDelete('cascade');
             $table->unsignedTinyInteger('rating'); // 1-5
             $table->timestamps();
-            
+
             // Prevent duplicate ratings from same user for same profile
             $table->unique(['profile_id', 'user_id']);
         });

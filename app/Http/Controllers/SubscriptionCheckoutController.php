@@ -2,16 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PaymentMethod;
 use App\Models\Subscription;
 use App\Models\SubscriptionType;
+use App\Services\Payments\BankTransfer;
+use App\Services\Payments\PaymentMethods;
+use App\Services\Payments\StripeGateway;
+use App\Services\Payments\StripeSessionGuard;
+use App\Support\OfflineCheckout;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Stripe\StripeClient;
 use Stripe\Webhook;
 use Symfony\Component\HttpFoundation\Response;
 
-class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
+class SubscriptionCheckoutController extends Controller
 {
     public function index()
     {
@@ -31,7 +38,7 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
                 ->first()
             : null;
 
-        $paymentMethods = \App\Services\Payments\PaymentMethods::available();
+        $paymentMethods = PaymentMethods::available();
 
         // Objednávka, která čeká na peníze. Do doby, než dorazí, je jediné,
         // co kupující chce vidět, číslo účtu a variabilní symbol — ne další
@@ -39,16 +46,16 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
         $awaitingPayment = $profile
             ? $profile->subscriptions()
                 ->where('status', Subscription::STATUS_PENDING)
-                ->where('payment_method', \App\Models\PaymentMethod::CODE_BANK_TRANSFER)
+                ->where('payment_method', PaymentMethod::CODE_BANK_TRANSFER)
                 ->whereNull('paid_at')
                 ->latest()
                 ->first()
             : null;
 
         $transferInstructions = $awaitingPayment
-            ? app(\App\Services\Payments\BankTransfer::class)->instructions(
+            ? app(BankTransfer::class)->instructions(
                 $awaitingPayment,
-                (float) ($awaitingPayment->type->price ?? 0),
+                (float) ($awaitingPayment->subscriptionType->price ?? 0),
                 'CZK',
             )
             : null;
@@ -67,36 +74,41 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
         $user = Auth::user();
         $profile = $user->profile;
 
-        abort_unless($profile, 403, __('front.subscription.no_profile'));
+        abort_unless($profile !== null, 403, __('front.subscription.no_profile'));
+
+        // Jen aktivní tarif pro poskytovatelky (audit 1. 12. 2026, M3) –
+        // stejná pravidla jako u členství.
+        abort_if($subscriptionType->isForMembers(), 404);
+        abort_unless($subscriptionType->is_active, 404);
 
         // Bankovní převod: objednávka vznikne, peníze dorazí za pár dní.
         // Aktivace až po potvrzení v administraci — jinak by web vydával
         // placený produkt na to, že někdo klikl na tlačítko.
         $chosen = (string) $request->input('payment_method', '');
 
-        if ($chosen === \App\Models\PaymentMethod::CODE_BANK_TRANSFER
-            && \App\Services\Payments\PaymentMethods::isAvailable($chosen)) {
+        if ($chosen === PaymentMethod::CODE_BANK_TRANSFER
+            && PaymentMethods::isAvailable($chosen)) {
             return $this->awaitBankTransfer($profile, $subscriptionType);
         }
 
-        $stripeMethod = \App\Services\Payments\PaymentMethods::find(\App\Models\PaymentMethod::CODE_STRIPE);
-        if (($chosen !== '' && ! \App\Services\Payments\PaymentMethods::isAvailable($chosen))
-            || ($stripeMethod && ! $stripeMethod->is_enabled && \App\Services\Payments\StripeGateway::isConfigured())) {
+        $stripeMethod = PaymentMethods::find(PaymentMethod::CODE_STRIPE);
+        if (($chosen !== '' && ! PaymentMethods::isAvailable($chosen))
+            || ($stripeMethod && ! $stripeMethod->is_enabled && StripeGateway::isConfigured())) {
             return back()->with('error', __('front.membership.payments_unavailable'));
         }
 
         // No gateway: finish the order without taking money, so the flow can be
         // walked end to end. Same rule as the membership checkout.
-        if (\App\Support\OfflineCheckout::shouldHandle()) {
+        if (OfflineCheckout::shouldHandle()) {
             return $this->completeWithoutPayment($profile, $subscriptionType);
         }
 
         // Same guard as the membership checkout: missing keys are a deployment
         // problem and must not reach the buyer as a 500.
-        $stripe = \App\Services\Payments\StripeGateway::client();
+        $stripe = StripeGateway::client();
 
         if (! $stripe) {
-            \Illuminate\Support\Facades\Log::error('Subscription checkout attempted with Stripe not configured', [
+            Log::error('Subscription checkout attempted with Stripe not configured', [
                 'user_id' => $user->id,
                 'subscription_type_id' => $subscriptionType->id,
             ]);
@@ -114,15 +126,15 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
                     'currency' => 'czk',
                     'unit_amount' => (int) round($subscriptionType->price * 100),
                     'product_data' => [
-                        'name' => $subscriptionType->getTranslation('name', app()->getLocale()),
+                        'name' => (string) $subscriptionType->getTranslation('name', app()->getLocale()),
                     ],
                 ],
             ]],
-            'success_url' => route('account.subscription.success') . '?session_id={CHECKOUT_SESSION_ID}',
+            'success_url' => route('account.subscription.success').'?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url' => route('account.subscription.cancel'),
             'metadata' => [
-                'profile_id' => $profile->id,
-                'subscription_type_id' => $subscriptionType->id,
+                'profile_id' => (string) $profile->id,
+                'subscription_type_id' => (string) $subscriptionType->id,
             ],
         ]);
 
@@ -138,13 +150,13 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
      */
     private function awaitBankTransfer($profile, SubscriptionType $subscriptionType)
     {
-        $transfer = app(\App\Services\Payments\BankTransfer::class);
+        $transfer = app(BankTransfer::class);
 
         $subscription = Subscription::create([
             'profile_id' => $profile->id,
             'subscription_type_id' => $subscriptionType->id,
             'status' => Subscription::STATUS_PENDING,
-            'payment_method' => \App\Models\PaymentMethod::CODE_BANK_TRANSFER,
+            'payment_method' => PaymentMethod::CODE_BANK_TRANSFER,
             'starts_at' => null,
             'ends_at' => null,
         ]);
@@ -181,7 +193,7 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
 
         if ($sessionId !== '') {
             try {
-                $session = \App\Services\Payments\StripeGateway::client()
+                $session = StripeGateway::client()
                     ?->checkout->sessions->retrieve($sessionId);
 
                 $paid = $profile !== null
@@ -210,7 +222,7 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
                 ->latest('ends_at')
                 ->first();
 
-            if ($manualSubscription && \App\Support\OfflineCheckout::wasManual($manualSubscription->metadata)) {
+            if ($manualSubscription && OfflineCheckout::wasManual($manualSubscription->metadata)) {
                 $granted = true;
                 $subscription = $manualSubscription;
             }
@@ -235,12 +247,25 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
     public function webhook(Request $request)
     {
         $payload = $request->getContent();
-        $signature = $request->header('Stripe-Signature');
-        $webhookSecret = \App\Services\Payments\StripeGateway::webhookSecret();
+        $signature = (string) $request->header('Stripe-Signature', '');
+        $webhookSecret = StripeGateway::webhookSecret();
+
+        // Bez podpisového klíče nelze ověřit, že oznámení poslal Stripe.
+        // Dřív se ověřovalo „prázdným" klíčem a podvržené „zaplaceno" mohlo
+        // projít (audit 1. 12. 2026, K1). Odmítnout a nahlásit provozovateli.
+        if (blank($webhookSecret)) {
+            Log::critical('Stripe webhook received but no webhook secret is configured; request refused');
+
+            return response('Webhook not configured', Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+
+        if ($signature === '') {
+            return response('Missing signature', Response::HTTP_BAD_REQUEST);
+        }
 
         try {
-            $event = Webhook::constructEvent($payload, $signature, $webhookSecret);
-        } catch (\Exception $e) {
+            $event = Webhook::constructEvent($payload, $signature, (string) $webhookSecret);
+        } catch (\Throwable $e) {
             Log::warning('Stripe webhook signature verification failed', ['error' => $e->getMessage()]);
 
             return response('Invalid signature', Response::HTTP_BAD_REQUEST);
@@ -255,14 +280,14 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
             if (! empty($session->metadata->member_user_id)) {
                 MembershipCheckoutController::activateFromSession($session);
             } else {
-                $this->activateSubscription($session);
+                self::activateSubscription($session);
             }
         }
 
         return response('OK', Response::HTTP_OK);
     }
 
-    private function activateSubscription(object $session): void
+    public static function activateSubscription(object $session): void
     {
         $profileId = $session->metadata->profile_id ?? null;
         $subscriptionTypeId = $session->metadata->subscription_type_id ?? null;
@@ -273,34 +298,44 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
             return;
         }
 
-        $alreadyProcessed = Subscription::query()
-            ->where('metadata->stripe_session_id', $session->id)
-            ->exists();
-
-        if ($alreadyProcessed) {
-            return;
-        }
-
         $subscriptionType = SubscriptionType::find($subscriptionTypeId);
 
-        if (! $subscriptionType) {
+        if (! $subscriptionType || $subscriptionType->isForMembers()) {
+            Log::warning('Stripe checkout session referenced a non-profile plan', [
+                'session_id' => $session->id,
+                'subscription_type_id' => $subscriptionTypeId,
+            ]);
+
             return;
         }
 
-        Subscription::create([
-            'profile_id' => $profileId,
-            'subscription_type_id' => $subscriptionType->id,
-            'starts_at' => now(),
-            'ends_at' => now()->addDays($subscriptionType->duration_days),
-            'status' => Subscription::STATUS_ACTIVE,
-            'auto_renew' => false,
-            'metadata' => [
-                'stripe_session_id' => $session->id,
-                'stripe_payment_intent' => $session->payment_intent ?? null,
-                'amount_total' => $session->amount_total ?? null,
-                'currency' => $session->currency ?? null,
-            ],
-        ]);
+        $guard = StripeSessionGuard::class;
+
+        if (! $guard::isPaidInFull($session, $subscriptionType, $guard::PRODUCT_PROFILE)) {
+            return;
+        }
+
+        DB::transaction(function () use ($session, $profileId, $subscriptionType, $guard) {
+            // Stripe opakuje webhooky; unikátní index rozhodne i o souběhu.
+            if (! $guard::claim((string) $session->id, $guard::PRODUCT_PROFILE)) {
+                return;
+            }
+
+            Subscription::create([
+                'profile_id' => $profileId,
+                'subscription_type_id' => $subscriptionType->id,
+                'starts_at' => now(),
+                'ends_at' => now()->addDays($subscriptionType->duration_days),
+                'status' => Subscription::STATUS_ACTIVE,
+                'auto_renew' => false,
+                'metadata' => [
+                    'stripe_session_id' => $session->id,
+                    'stripe_payment_intent' => $session->payment_intent ?? null,
+                    'amount_total' => $session->amount_total ?? null,
+                    'currency' => $session->currency ?? null,
+                ],
+            ]);
+        });
     }
 
     /**
@@ -318,10 +353,10 @@ class SubscriptionCheckoutController extends \Illuminate\Routing\Controller
             'ends_at' => now()->addDays($subscriptionType->duration_days),
             'status' => Subscription::STATUS_ACTIVE,
             'auto_renew' => false,
-            'metadata' => \App\Support\OfflineCheckout::metadata(),
+            'metadata' => OfflineCheckout::metadata(),
         ]);
 
-        \Illuminate\Support\Facades\Log::info('Subscription granted without payment (no gateway configured)', [
+        Log::info('Subscription granted without payment (no gateway configured)', [
             'profile_id' => $profile->id,
             'subscription_type_id' => $subscriptionType->id,
         ]);

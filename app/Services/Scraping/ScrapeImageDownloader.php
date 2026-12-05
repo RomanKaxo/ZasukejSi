@@ -27,9 +27,7 @@ use Throwable;
  */
 class ScrapeImageDownloader
 {
-    public function __construct(private readonly HttpFetcher $fetcher)
-    {
-    }
+    public function __construct(private readonly HttpFetcher $fetcher) {}
 
     /** @return int Number of images stored. */
     public function download(ScrapeItem $item, Profile $profile): int
@@ -194,11 +192,11 @@ class ScrapeImageDownloader
         $notes = [];
 
         if ($failures !== []) {
-            $notes[] = count($failures) . ' z ' . $total . ' fotek se nepodařilo stáhnout.';
+            $notes[] = count($failures).' z '.$total.' fotek se nepodařilo stáhnout.';
         }
 
         if ($skipped > 0) {
-            $notes[] = $skipped . ' fotek už profil měl, znovu se nestahovaly.';
+            $notes[] = $skipped.' fotek už profil měl, znovu se nestahovaly.';
         }
 
         if ($notes === []) {

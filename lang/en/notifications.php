@@ -13,13 +13,13 @@ return [
     'profile' => [
         'approved_title' => 'Profile Approved',
         'approved_message' => 'Congratulations! Your profile has been approved and is now visible to others.',
-        
+
         'rejected_title' => 'Profile Rejected',
         'rejected_message' => 'Your profile has been rejected. Please review and update your profile according to our guidelines.',
-        
+
         'verified_title' => 'Profile Verified',
         'verified_message' => 'Your profile has been verified! You now have a verified badge.',
-        
+
         'unverified_title' => 'Verification Removed',
         'unverified_message' => 'Your profile verification has been removed.',
     ],
@@ -40,16 +40,16 @@ return [
     'subscription' => [
         'created_title' => 'Subscription Activated',
         'created_message' => 'Your :type subscription is now active until :ends_at.',
-        
+
         'renewed_title' => 'Subscription Renewed',
         'renewed_message' => 'Your subscription has been renewed until :ends_at.',
-        
+
         'expired_title' => 'Subscription Expired',
         'expired_message' => 'Your subscription has expired. Renew to continue enjoying premium features.',
-        
+
         'cancelled_title' => 'Subscription Cancelled',
         'cancelled_message' => 'Your subscription has been cancelled.',
-        
+
         'expiring_soon_title' => 'Subscription Expiring Soon',
         'expiring_soon_message' => 'Your subscription will expire in :days days. Consider renewing.',
     ],

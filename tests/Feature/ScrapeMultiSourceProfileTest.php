@@ -27,9 +27,9 @@ class ScrapeMultiSourceProfileTest extends TestCase
     private function source(string $slug): ScrapeSource
     {
         return ScrapeSource::create([
-            'name' => 'Katalog ' . $slug,
+            'name' => 'Katalog '.$slug,
             'slug' => $slug,
-            'base_url' => 'https://' . $slug . '.test',
+            'base_url' => 'https://'.$slug.'.test',
             'adapter' => 'generic',
             'is_enabled' => true,
             'settings' => [
@@ -52,7 +52,7 @@ class ScrapeMultiSourceProfileTest extends TestCase
     {
         return ScrapeItem::create(array_merge([
             'scrape_source_id' => $source->id,
-            'source_url' => $source->base_url . '/p/1',
+            'source_url' => $source->base_url.'/p/1',
             'external_id' => '1',
             'status' => $profile ? ScrapeItem::STATUS_IMPORTED : ScrapeItem::STATUS_APPROVED,
             'imported_profile_id' => $profile?->id,

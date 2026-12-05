@@ -45,7 +45,7 @@ class RevenueChart extends ChartWidget
             'datasets' => [
                 [
                     'type' => 'bar',
-                    'label' => 'Tržby (' . SubscriptionRevenue::CURRENCY . ')',
+                    'label' => 'Tržby ('.SubscriptionRevenue::CURRENCY.')',
                     'data' => array_values($monthly),
                     'backgroundColor' => '#DD3888',
                     'borderColor' => '#DD3888',

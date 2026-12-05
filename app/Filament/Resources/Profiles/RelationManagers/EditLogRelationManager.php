@@ -34,7 +34,7 @@ class EditLogRelationManager extends RelationManager
                     // Změny z příkazové řádky a z importu nemají autora.
                     ->placeholder('systém')
                     ->description(fn (ProfileEditLog $record) => $record->user
-                        ? RoleLabels::for($record->user->roles->first()?->name)
+                        ? RoleLabels::for($record->user->getRoleNames()->first())
                         : 'automaticky'),
 
                 TextColumn::make('fields')

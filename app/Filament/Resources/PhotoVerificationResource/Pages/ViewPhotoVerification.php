@@ -4,6 +4,7 @@ namespace App\Filament\Resources\PhotoVerificationResource\Pages;
 
 use App\Filament\Resources\PhotoVerificationResource;
 use App\Models\Notification as UserNotification;
+use App\Models\Profile;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -14,6 +15,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
+/** @property Media $record */
 class ViewPhotoVerification extends ViewRecord
 {
     protected static string $resource = PhotoVerificationResource::class;
@@ -26,6 +28,7 @@ class ViewPhotoVerification extends ViewRecord
     public function getSubheading(): ?string
     {
         $count = $this->getPendingCount();
+
         return trans_choice('filament.pages.photo_verifications.pending_count_message', $count, ['count' => $count]);
     }
 
@@ -38,28 +41,28 @@ class ViewPhotoVerification extends ViewRecord
                     ->schema([
                         TextEntry::make('profile_name')
                             ->label(__('filament.pages.photo_verifications.profile_name'))
-                            ->getStateUsing(fn (Media $record): ?string => $record->model?->display_name)
+                            ->getStateUsing(fn (Media $record): ?string => $record->model instanceof Profile ? $record->model->display_name : null)
                             ->size('lg')
                             ->weight('bold')
                             ->inlineLabel(),
 
                         TextEntry::make('email')
                             ->label(__('filament.attributes.email'))
-                            ->getStateUsing(fn (Media $record): ?string => $record->model?->user?->email)
+                            ->getStateUsing(fn (Media $record): ?string => $record->model instanceof Profile ? $record->model->user?->email : null)
                             ->copyable()
                             ->inlineLabel(),
 
                         TextEntry::make('is_main')
                             ->label(__('filament.pages.photo_verifications.main_photo'))
-                            ->getStateUsing(fn (Media $record): string => $record->getCustomProperty('is_main', false) 
-                                ? __('filament.values.yes') 
+                            ->getStateUsing(fn (Media $record): string => $record->getCustomProperty('is_main', false)
+                                ? __('filament.values.yes')
                                 : __('filament.values.no'))
                             ->badge()
-                            ->color(fn (Media $record): string => $record->getCustomProperty('is_main', false) 
-                                ? 'warning' 
+                            ->color(fn (Media $record): string => $record->getCustomProperty('is_main', false)
+                                ? 'warning'
                                 : 'gray')
-                            ->icon(fn (Media $record): ?string => $record->getCustomProperty('is_main', false) 
-                                ? 'heroicon-s-star' 
+                            ->icon(fn (Media $record): ?string => $record->getCustomProperty('is_main', false)
+                                ? 'heroicon-s-star'
                                 : null)
                             ->inlineLabel(),
 
@@ -75,14 +78,24 @@ class ViewPhotoVerification extends ViewRecord
                 Section::make(__('filament.pages.photo_verifications.photo'))
                     ->schema([
                         ImageEntry::make('photo_url')
-                            ->label('')
+                            ->label(__('filament.pages.photo_verifications.main_photo'))
                             ->getStateUsing(fn (Media $record): string => $record->getUrl())
                             ->extraImgAttributes([
                                 'class' => 'max-h-[70vh] w-auto mx-auto rounded-lg shadow-lg',
                                 'style' => 'object-fit: contain;',
-                            ])
-                            ->columnSpanFull(),
+                            ]),
+
+                        // The proof photo the provider sent with the request (admin-only route).
+                        ImageEntry::make('verification_photo_url')
+                            ->label(__('filament.pages.photo_verifications.verification_photo'))
+                            ->getStateUsing(fn (Media $record): ?string => PhotoVerificationResource::verificationPhotoUrl($record))
+                            ->placeholder(__('filament.pages.photo_verifications.no_verification_photo'))
+                            ->extraImgAttributes([
+                                'class' => 'max-h-[70vh] w-auto mx-auto rounded-lg shadow-lg',
+                                'style' => 'object-fit: contain;',
+                            ]),
                     ])
+                    ->columns(2)
                     ->collapsible(false),
             ]);
     }
@@ -107,16 +120,16 @@ class ViewPhotoVerification extends ViewRecord
                 ->action(function (): void {
                     /** @var Media $record */
                     $record = $this->record;
-                    
+
                     $record->setCustomProperty('verification_status', 'verified');
                     $record->setCustomProperty('verified_at', now()->toISOString());
                     $record->setCustomProperty('verified_by', auth()->id());
                     $record->save();
 
                     // Update profile verified_at if this is the main photo
-                    if ($record->getCustomProperty('is_main', false) && $record->model) {
+                    if ($record->getCustomProperty('is_main', false) && $record->model instanceof Profile) {
                         $record->model->update(['verified_at' => now()]);
-                        
+
                         // Send notification to the user
                         if ($record->model->user_id) {
                             UserNotification::createTranslatedForUser(
@@ -148,16 +161,16 @@ class ViewPhotoVerification extends ViewRecord
                 ->action(function (): void {
                     /** @var Media $record */
                     $record = $this->record;
-                    
+
                     $record->setCustomProperty('verification_status', 'rejected');
                     $record->setCustomProperty('rejected_at', now()->toISOString());
                     $record->setCustomProperty('rejected_by', auth()->id());
                     $record->save();
 
                     // Clear profile verified_at if this is the main photo
-                    if ($record->getCustomProperty('is_main', false) && $record->model) {
+                    if ($record->getCustomProperty('is_main', false) && $record->model instanceof Profile) {
                         $record->model->update(['verified_at' => null]);
-                        
+
                         // Send notification to the user
                         if ($record->model->user_id) {
                             UserNotification::createTranslatedForUser(

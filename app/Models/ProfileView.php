@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 class ProfileView extends Model
 {
@@ -12,7 +14,7 @@ class ProfileView extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $fillable = [
         'profile_id',
@@ -27,7 +29,7 @@ class ProfileView extends Model
     /**
      * The attributes that should be cast.
      *
-     * @var array<string, string>
+     * @return array<string, string>
      */
     protected function casts(): array
     {
@@ -40,6 +42,7 @@ class ProfileView extends Model
      * View types.
      */
     public const TYPE_CLICK = 'click';
+
     public const TYPE_IMPRESSION = 'impression';
 
     /**
@@ -56,21 +59,25 @@ class ProfileView extends Model
     {
         $this->attributes['viewed_date'] = $value instanceof \DateTimeInterface
             ? $value->format('Y-m-d')
-            : \Illuminate\Support\Carbon::parse($value)->toDateString();
+            : Carbon::parse($value)->toDateString();
     }
 
     /**
      * Get the profile that was viewed.
+     *
+     * @return BelongsTo<Profile, $this>
      */
-    public function profile()
+    public function profile(): BelongsTo
     {
         return $this->belongsTo(Profile::class);
     }
 
     /**
      * Get the user who viewed the profile.
+     *
+     * @return BelongsTo<User, $this>
      */
-    public function viewer()
+    public function viewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'viewer_id');
     }
@@ -142,7 +149,7 @@ class ProfileView extends Model
             ];
         }
 
-        if (!empty($records)) {
+        if (! empty($records)) {
             self::insert($records);
         }
     }

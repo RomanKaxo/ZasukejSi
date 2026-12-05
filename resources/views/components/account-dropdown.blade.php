@@ -11,7 +11,7 @@
              target as this <img> rather than the button, which confuses
              Alpine's open/away toggling and made the dropdown flash open
              and immediately close. --}}
-        <img src="{{ asset('images/icons/User.svg') }}" class="w-[26px] h-[26px]" alt="User" style="pointer-events: none;">
+        <img src="{{ asset('images/icons/User.svg') }}" class="w-[26px] h-[26px]" alt="" style="pointer-events: none;">
     </button>
 
     <!-- Dropdown Menu -->
@@ -29,7 +29,7 @@
         <span aria-hidden="true" class="absolute" style="top: -10px; left: 127px; width: 13px; height: 10px; background: radial-gradient(13px 10px at 0 0, transparent 98%, #DD3888 100%);"></span>
         <span aria-hidden="true" class="absolute" style="top: -10px; left: 140px; width: 60px; height: 10px; background-color: #DD3888;"></span>
         <span aria-hidden="true" class="absolute" style="top: -10px; left: 200px; width: 13px; height: 10px; background: radial-gradient(13px 10px at 100% 0, transparent 98%, #DD3888 100%);"></span>
-        <nav class="w-full px-5">
+        <nav class="w-full px-5" aria-label="{{ __('front.nav.myaccount') }}">
             <ul>
                 @php
                     // Podle pohlaví, ne podle „není muž".
@@ -50,6 +50,8 @@
                             ['url' => route('account.member.reported'), 'label' => __('front.account.member.reported'), 'icon' => 'TriangleAlert.svg'],
                             ['url' => route('account.member.membership.index'), 'label' => __('front.account.member.membership'), 'icon' => 'BadgeCheck.svg'],
                             ['url' => route('account.member.dashboard'), 'label' => __('front.account.member.settings'), 'icon' => 'Settings.svg'],
+                            // Audit Z6: smazání účtu musí být dosažitelné z menu.
+                            ['url' => route('account.edit'), 'label' => __('front.account.member.account_settings'), 'icon' => 'Settings.svg'],
                         ]
                         : ($accountGender === 'female'
                             ? [
@@ -64,6 +66,7 @@
                                 // Figma home-12 lists Recenze (thumbs-up) before Statistiky.
                                 ['url' => route('account.reviews'), 'label' => __('front.account.sidebar.reviews'), 'icon' => 'ThumbsUp.svg'],
                                 ['url' => route('account.statistics'), 'label' => __('front.account.sidebar.statistics'), 'icon' => 'BarChart4.svg'],
+                                ['url' => route('account.edit'), 'label' => __('front.account.member.account_settings'), 'icon' => 'Settings.svg'],
                             ]
                             : [
                                 // Pohlaví nevyplněné: nabídnout jde jedině to,

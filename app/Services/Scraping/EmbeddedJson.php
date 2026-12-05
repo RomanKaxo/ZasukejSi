@@ -81,7 +81,7 @@ class EmbeddedJson
 
         sort($keys);
 
-        return array_map(fn (string $key) => self::PREFIX . $key, $keys);
+        return array_map(fn (string $key) => self::PREFIX.$key, $keys);
     }
 
     /**
@@ -183,7 +183,7 @@ class EmbeddedJson
 
                 $name = ltrim((string) $key, '@');
 
-                $this->flatten($value, $prefix === '' ? $name : $prefix . '.' . $name, $flat, $depth + 1);
+                $this->flatten($value, $prefix === '' ? $name : $prefix.'.'.$name, $flat, $depth + 1);
             }
 
             return;

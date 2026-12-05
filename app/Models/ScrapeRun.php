@@ -16,8 +16,11 @@ class ScrapeRun extends Model
     use HasFactory;
 
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_RUNNING = 'running';
+
     public const STATUS_COMPLETED = 'completed';
+
     public const STATUS_FAILED = 'failed';
 
     protected $fillable = [
@@ -44,11 +47,17 @@ class ScrapeRun extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<ScrapeSource, $this>
+     */
     public function source(): BelongsTo
     {
         return $this->belongsTo(ScrapeSource::class, 'scrape_source_id');
     }
 
+    /**
+     * @return HasMany<ScrapeItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(ScrapeItem::class);

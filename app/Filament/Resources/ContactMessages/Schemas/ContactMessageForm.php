@@ -47,12 +47,12 @@ class ContactMessageForm
                         Placeholder::make('account')
                             ->label(__('contact.admin.account'))
                             ->content(fn (?ContactMessage $record) => $record?->user
-                                ? $record->user->name . ' (' . $record->user->email . ')'
+                                ? $record->user->name.' ('.$record->user->email.')'
                                 : __('contact.admin.guest')),
 
                         Placeholder::make('linked_profile')
                             ->label(__('contact.admin.profile'))
-                            ->content(fn (?ContactMessage $record) => $record?->profile?->display_name ?? '—'),
+                            ->content(fn (?ContactMessage $record) => $record?->profile->display_name ?? '—'),
                     ]),
 
                 Section::make(__('contact.admin.message'))
@@ -81,16 +81,16 @@ class ContactMessageForm
 
                         Placeholder::make('locale_value')
                             ->label(__('contact.admin.locale'))
-                            ->content(fn (?ContactMessage $record) => $record?->locale ?? '—'),
+                            ->content(fn (?ContactMessage $record) => $record->locale ?? '—'),
 
                         Placeholder::make('ip_value')
                             ->label(__('contact.admin.ip_address'))
-                            ->content(fn (?ContactMessage $record) => $record?->ip_address ?? '—'),
+                            ->content(fn (?ContactMessage $record) => $record->ip_address ?? '—'),
 
                         Placeholder::make('user_agent_value')
                             ->label(__('contact.admin.user_agent'))
                             ->columnSpanFull()
-                            ->content(fn (?ContactMessage $record) => $record?->user_agent ?? '—'),
+                            ->content(fn (?ContactMessage $record) => $record->user_agent ?? '—'),
                     ]),
 
                 Section::make(__('contact.admin.status'))

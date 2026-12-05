@@ -21,7 +21,7 @@ class ProfileContentState
      * the frontend's "value is either true or absent" rule holds and the empty
      * placeholder renders instead of an empty gap.
      *
-     * @param  mixed  $stored     Current value of the column.
+     * @param  mixed  $stored  Current value of the column.
      * @param  array<string, mixed>  $submitted  Keys present in the form.
      * @return array<string, mixed>|null
      */
@@ -32,6 +32,7 @@ class ProfileContentState
         foreach ($submitted as $key => $value) {
             if ($value === null || $value === '') {
                 unset($content[$key]);
+
                 continue;
             }
 

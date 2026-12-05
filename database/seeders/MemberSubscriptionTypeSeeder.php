@@ -105,6 +105,6 @@ class MemberSubscriptionTypeSeeder extends Seeder
         SubscriptionType::whereIn('slug', ['premium-month', 'premium-quarter', 'premium-year'])
             ->update(['is_active' => false]);
 
-        $this->command?->info('  ✓ ' . count($plans) . ' členských plánů (30/60/90/180/365 dní, CZK/EUR/USD)');
+        $this->command?->info('  ✓ '.count($plans).' členských plánů (30/60/90/180/365 dní, CZK/EUR/USD)');
     }
 }

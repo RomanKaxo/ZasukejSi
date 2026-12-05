@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Roles;
 
-use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use App\Filament\Resources\Roles\Pages\CreateRole;
 use App\Filament\Resources\Roles\Pages\EditRole;
 use App\Filament\Resources\Roles\Pages\ListRoles;
 use App\Filament\Resources\Roles\Pages\ViewRole;
+use App\Support\RoleLabels;
+use BackedEnum;
+use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use BezhanSalleh\FilamentShield\Support\Utils;
 use BezhanSalleh\FilamentShield\Traits\HasShieldFormComponents;
 use BezhanSalleh\PluginEssentials\Concerns\Resource as Essentials;
@@ -29,7 +31,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Unique;
-use BackedEnum;
 
 class RoleResource extends Resource
 {
@@ -115,7 +116,7 @@ class RoleResource extends Resource
                     ->label(__('filament-shield::filament-shield.column.name'))
                     // Str::headline dělalo „Super Admin"; česky se druhé slovo
                     // velkým písmenem nepíše.
-                    ->formatStateUsing(fn (string $state): string => \App\Support\RoleLabels::for($state))
+                    ->formatStateUsing(fn (string $state): string => RoleLabels::for($state))
                     ->searchable(),
                 TextColumn::make('guard_name')
                     ->badge()

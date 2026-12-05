@@ -1,8 +1,11 @@
 <?php
 
-require __DIR__ . '/../bootstrap/app.php';
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
-$app = require_once __DIR__ . '/../bootstrap/app.php';
+require __DIR__.'/../bootstrap/app.php';
+
+$app = require_once __DIR__.'/../bootstrap/app.php';
 $app->make('Illuminate\Contracts\Console\Kernel')->bootstrap();
 
 $emails = [
@@ -13,15 +16,15 @@ $emails = [
     'premium-zena@example.com',
 ];
 
-$password = \Illuminate\Support\Facades\Hash::make('password');
+$password = Hash::make('password');
 
 foreach ($emails as $email) {
-    $user = \App\Models\User::where('email', $email)->first();
+    $user = User::where('email', $email)->first();
     if ($user) {
         $user->password = $password;
         $user->save();
-        echo "Heslo pro $email bylo úspěšně změněno." . PHP_EOL;
+        echo "Heslo pro $email bylo úspěšně změněno.".PHP_EOL;
     } else {
-        echo "Uživatel $email nenalezen." . PHP_EOL;
+        echo "Uživatel $email nenalezen.".PHP_EOL;
     }
 }

@@ -43,7 +43,7 @@ class AdminProfilesTableTest extends TestCase
     {
         $type = SubscriptionType::create([
             'name' => ['cs' => 'VIP', 'en' => 'VIP'],
-            'slug' => 'vip-' . $profile->id,
+            'slug' => 'vip-'.$profile->id,
             'audience' => 'profile',
             'price' => 100,
             'duration_days' => 30,
@@ -97,7 +97,7 @@ class AdminProfilesTableTest extends TestCase
         // referencing a relation that does not exist takes the screen down.
         foreach (['waiting', 'without_photos', 'vip'] as $filter) {
             $this->actingAs($this->admin())
-                ->get('/admin/profiles?tableFilters[' . $filter . '][isActive]=true')
+                ->get('/admin/profiles?tableFilters['.$filter.'][isActive]=true')
                 ->assertSuccessful();
         }
     }

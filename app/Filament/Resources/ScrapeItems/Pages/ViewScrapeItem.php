@@ -9,13 +9,14 @@ use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 
+/** @property ScrapeItem $record */
 class ViewScrapeItem extends ViewRecord
 {
     protected static string $resource = ScrapeItemResource::class;
 
     public function getTitle(): string
     {
-        return (string) ($this->record->value('display_name') ?: 'Položka #' . $this->record->id);
+        return (string) ($this->record->value('display_name') ?: 'Položka #'.$this->record->id);
     }
 
     protected function getHeaderActions(): array

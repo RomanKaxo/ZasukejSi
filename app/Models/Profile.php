@@ -2,11 +2,18 @@
 
 namespace App\Models;
 
+use App\Services\CountryStatsService;
+use App\Support\Currencies;
 use App\Support\RatingScale;
+use Database\Factories\ProfileFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Collection;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -14,8 +21,8 @@ use Spatie\Translatable\HasTranslations;
 
 class Profile extends Model implements HasMedia
 {
-    /** @use HasFactory<\Database\Factories\ProfileFactory> */
-    use HasFactory, SoftDeletes, HasTranslations, InteractsWithMedia;
+    /** @use HasFactory<ProfileFactory> */
+    use HasFactory, HasTranslations, InteractsWithMedia, SoftDeletes;
 
     /**
      * The attributes that are translatable.
@@ -24,16 +31,18 @@ class Profile extends Model implements HasMedia
      */
     public $translatable = ['display_name', 'about'];
 
+    /** Private collection holding the proof photo of a verification request. */
+    public const VERIFICATION_PHOTO_COLLECTION = 'verification-photo';
+
     private ?array $imageOrderState = null;
 
-    private ?\Illuminate\Support\Collection $orderedImages = null;
+    private ?Collection $orderedImages = null;
 
     /**
      * The attributes that are mass assignable.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
-
     protected $fillable = [
         'user_id',
         'display_name',
@@ -76,7 +85,7 @@ class Profile extends Model implements HasMedia
     /**
      * The attributes that should be cast.
      *
-     * @var array<string, string>
+     * @return array<string, string>
      */
     protected function casts(): array
     {
@@ -216,8 +225,6 @@ class Profile extends Model implements HasMedia
      * ProfileForm writes a list of `{type, value}` pairs, but the column has
      * also been filled by hand and by the importer, so a flat map is just as
      * likely. The pairs are preferred; anything phone-shaped is the fallback.
-     *
-     * @param  array<mixed>  $contacts
      */
     public static function firstPhoneOf(mixed $contacts): ?string
     {
@@ -262,7 +269,6 @@ class Profile extends Model implements HasMedia
      * The existing phone entry is edited in place so its position among the
      * other contacts survives; a profile that had none gains one.
      *
-     * @param  array<mixed>  $contacts
      * @return array<int, mixed>
      */
     public static function withPhone(mixed $contacts, ?string $phone): array
@@ -410,21 +416,25 @@ class Profile extends Model implements HasMedia
         $feet = intdiv($totalInches, 12);
         $inches = $totalInches % 12;
 
-        return $feet . "'" . $inches . '"';
+        return $feet."'".$inches.'"';
     }
 
     /**
      * Get the user that owns the profile.
+     *
+     * @return BelongsTo<User, $this>
      */
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
     /**
      * Get the users who have favorited this profile.
+     *
+     * @return BelongsToMany<User, $this>
      */
-    public function favoritedBy()
+    public function favoritedBy(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'profile_favorites')
             ->withTimestamps();
@@ -432,8 +442,10 @@ class Profile extends Model implements HasMedia
 
     /**
      * Get the services associated with this profile.
+     *
+     * @return BelongsToMany<Service, $this>
      */
-    public function services()
+    public function services(): BelongsToMany
     {
         return $this->belongsToMany(Service::class, 'profile_service')
             // Each service carries its own price list, one amount per currency.
@@ -450,7 +462,7 @@ class Profile extends Model implements HasMedia
      */
     public function servicePrice(Service $service, ?string $currency = null): ?float
     {
-        $currency = strtoupper($currency ?? \App\Support\Currencies::forLocale());
+        $currency = strtoupper($currency ?? Currencies::forLocale());
         $prices = $service->pivot?->prices;
 
         if (is_string($prices)) {
@@ -461,7 +473,7 @@ class Profile extends Model implements HasMedia
             return null;
         }
 
-        if (isset($prices[$currency]) && $prices[$currency] !== null && $prices[$currency] !== '') {
+        if (isset($prices[$currency]) && $prices[$currency] !== '') {
             return (float) $prices[$currency];
         }
 
@@ -474,7 +486,7 @@ class Profile extends Model implements HasMedia
                 continue;
             }
 
-            $converted = \App\Models\Currency::convert((float) $amount, (string) $code, $currency);
+            $converted = Currency::convert((float) $amount, (string) $code, $currency);
 
             if ($converted !== null) {
                 return $converted;
@@ -486,8 +498,10 @@ class Profile extends Model implements HasMedia
 
     /**
      * Get the segments associated with this profile.
+     *
+     * @return BelongsToMany<Segment, $this>
      */
-    public function segments()
+    public function segments(): BelongsToMany
     {
         return $this->belongsToMany(Segment::class, 'profile_segment')
             ->withTimestamps();
@@ -500,86 +514,103 @@ class Profile extends Model implements HasMedia
      * the existing isVip()/scopeVip() pattern that replaced the old
      * `is_vip` column.
      *
-     * @return \Illuminate\Support\Collection<int, array{id: ?int, slug: string, name: string, color: string, icon: ?string, is_vip: bool}>
+     * @return Collection<int, array{id: ?int, slug: string, name: string, color: string, icon: ?string, is_vip: bool}>
      */
-    public function allSegments(): \Illuminate\Support\Collection
+    public function allSegments(): Collection
     {
-        $manual = $this->segments
-            ->where('is_active', true)
-            ->map(fn (Segment $segment) => [
+        $badges = [];
+
+        foreach ($this->segments->where('is_active', true) as $segment) {
+            $badges[] = [
                 'id' => $segment->id,
                 'slug' => $segment->slug,
                 'name' => $segment->name,
                 'color' => $segment->color,
                 'icon' => $segment->icon,
                 'is_vip' => false,
-            ])
-            ->values();
+            ];
+        }
 
         if ($this->isVip()) {
-            $manual->push([
+            $badges[] = [
                 'id' => null,
                 'slug' => 'vip',
                 'name' => 'VIP',
                 'color' => '#FFB700',
                 'icon' => 'star',
                 'is_vip' => true,
-            ]);
+            ];
         }
 
-        return $manual;
+        return collect($badges);
     }
 
     /**
      * Get the ratings for this profile.
+     *
+     * @return HasMany<Rating, $this>
      */
-    public function ratings()
+    public function ratings(): HasMany
     {
         return $this->hasMany(Rating::class);
     }
 
     /**
      * Get the profile views for this profile.
+     *
+     * @return HasMany<ProfileView, $this>
      */
-    public function views()
+    public function views(): HasMany
     {
         return $this->hasMany(ProfileView::class);
     }
 
     /**
      * Get click views for this profile.
+     *
+     * @return HasMany<ProfileView, $this>
      */
-    public function clickViews()
+    public function clickViews(): HasMany
     {
         return $this->hasMany(ProfileView::class)->where('type', ProfileView::TYPE_CLICK);
     }
 
     /**
      * Get impression views for this profile.
+     *
+     * @return HasMany<ProfileView, $this>
      */
-    public function impressionViews()
+    public function impressionViews(): HasMany
     {
         return $this->hasMany(ProfileView::class)->where('type', ProfileView::TYPE_IMPRESSION);
     }
 
     /**
-     * Get all subscriptions for this profile.
+     * Kdo a kdy profil upravil — zapisuje ProfileEditLogger.
+     *
+     * @return HasMany<ProfileEditLog, $this>
      */
-    /** Kdo a kdy profil upravil — zapisuje ProfileEditLogger. */
-    public function editLogs()
+    public function editLogs(): HasMany
     {
         return $this->hasMany(ProfileEditLog::class)->latest('created_at');
     }
 
-    public function subscriptions()
+    /**
+     * Get all subscriptions for this profile.
+     *
+     * @return HasMany<Subscription, $this>
+     */
+    public function subscriptions(): HasMany
     {
         return $this->hasMany(Subscription::class);
     }
 
     /**
      * Get the active subscription for this profile.
+     *
+     * @return HasOne<Subscription, $this>
      */
-    public function activeSubscription()
+    public function activeSubscription(): HasOne
     {
         return $this->hasOne(Subscription::class)
             ->where('status', 'active')
@@ -648,7 +679,7 @@ class Profile extends Model implements HasMedia
 
         $window = intdiv(time(), 1200);
 
-        return (crc32($this->id . ':' . $window) % 100) < $share;
+        return (crc32($this->id.':'.$window) % 100) < $share;
     }
 
     /**
@@ -716,10 +747,12 @@ class Profile extends Model implements HasMedia
      *
      * Víc než jeden je běžný případ: tatáž dívka inzeruje na několika webech
      * a připojením místo importu z toho vznikne jeden profil s více zdroji.
+     *
+     * @return HasMany<ScrapeItem, $this>
      */
-    public function scrapeItems()
+    public function scrapeItems(): HasMany
     {
-        return $this->hasMany(\App\Models\ScrapeItem::class, 'imported_profile_id');
+        return $this->hasMany(ScrapeItem::class, 'imported_profile_id');
     }
 
     /**
@@ -735,7 +768,7 @@ class Profile extends Model implements HasMedia
      */
     public function isVerified(): bool
     {
-        return !is_null($this->verified_at);
+        return ! is_null($this->verified_at);
     }
 
     /**
@@ -756,7 +789,7 @@ class Profile extends Model implements HasMedia
         $this->save();
 
         // Notify user about verification
-        if (!$wasVerified) {
+        if (! $wasVerified) {
             Notification::createTranslatedForUser(
                 $this->user_id,
                 'notifications.profile.verified_title',
@@ -851,7 +884,7 @@ class Profile extends Model implements HasMedia
         // memoised because they render on every page. Any write that could move
         // a count (status, visibility, verification, city, country, deletion)
         // drops the memoised lists so the numbers never go stale.
-        $forgetCountryStats = static fn () => \App\Services\CountryStatsService::flush();
+        $forgetCountryStats = static fn () => CountryStatsService::flush();
 
         static::saved($forgetCountryStats);
         static::deleted($forgetCountryStats);
@@ -889,12 +922,29 @@ class Profile extends Model implements HasMedia
             ->singleFile()
             ->useDisk('profile-media')
             ->storeConversionsOnDisk('profile-media');
+
+        // Proof photo sent with a verification request. Admin-only: it is
+        // never served through the public/owner media route (MediaController
+        // and the admin.verification-photo route).
+        $this->addMediaCollection(self::VERIFICATION_PHOTO_COLLECTION)
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp'])
+            ->singleFile()
+            ->useDisk('profile-media')
+            ->storeConversionsOnDisk('profile-media');
+    }
+
+    /**
+     * Get the verification (proof) photo submitted by the owner, if any.
+     */
+    public function getVerificationPhoto(): ?Media
+    {
+        return $this->getFirstMedia(self::VERIFICATION_PHOTO_COLLECTION);
     }
 
     /**
      * Get the profile video.
      */
-    public function getVideo(): ?\Spatie\MediaLibrary\MediaCollections\Models\Media
+    public function getVideo(): ?Media
     {
         return $this->getFirstMedia('profile-video');
     }
@@ -905,6 +955,7 @@ class Profile extends Model implements HasMedia
     public function getVideoUrl(): ?string
     {
         $video = $this->getVideo();
+
         return $video ? $video->getUrl() : null;
     }
 
@@ -921,17 +972,19 @@ class Profile extends Model implements HasMedia
      */
     public function registerMediaConversions(?Media $media = null): void
     {
+        // performOnCollections() first: it lives on the Conversion, while
+        // width()/sharpen() are forwarded to the image driver.
         $this->addMediaConversion('thumb')
+            ->performOnCollections('profile-images')
             ->width(300)
             ->height(300)
-            ->sharpen(10)
-            ->performOnCollections('profile-images');
+            ->sharpen(10);
 
         $this->addMediaConversion('medium')
+            ->performOnCollections('profile-images')
             ->width(600)
             ->height(600)
-            ->sharpen(10)
-            ->performOnCollections('profile-images');
+            ->sharpen(10);
     }
 
     /**
@@ -940,11 +993,11 @@ class Profile extends Model implements HasMedia
     public function getFirstImageUrl($conversion = null): ?string
     {
         $firstImage = $this->getAllImages()->first();
-        
-        if (!$firstImage) {
+
+        if (! $firstImage) {
             return null;
         }
-        
+
         return $conversion ? $firstImage->getUrl($conversion) : $firstImage->getUrl();
     }
 
@@ -1046,11 +1099,12 @@ class Profile extends Model implements HasMedia
      */
     public function getUserRating($userId): ?int
     {
-        if (!$userId) {
+        if (! $userId) {
             return null;
         }
 
         $rating = $this->ratings()->where('user_id', $userId)->first();
+
         return $rating ? $rating->rating : null;
     }
 
@@ -1071,7 +1125,7 @@ class Profile extends Model implements HasMedia
      */
     public function hasUserRated($userId): bool
     {
-        if (!$userId) {
+        if (! $userId) {
             return false;
         }
 
@@ -1083,9 +1137,13 @@ class Profile extends Model implements HasMedia
      * can map them onto their own translated messages.
      */
     public const RATE_OK = 'ok';
+
     public const RATE_NOT_LOGGED_IN = 'not_logged_in';
+
     public const RATE_NOT_MEMBER = 'not_member';
+
     public const RATE_OWN_PROFILE = 'own_profile';
+
     public const RATE_INVALID = 'invalid';
 
     /**

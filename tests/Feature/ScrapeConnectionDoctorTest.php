@@ -85,7 +85,7 @@ class ScrapeConnectionDoctorTest extends TestCase
         Http::fake([
             '*' => Http::response(
                 '<html><head><title>Just a moment...</title></head>'
-                . '<body>Enable JavaScript and cookies to continue</body></html>',
+                .'<body>Enable JavaScript and cookies to continue</body></html>',
                 403,
                 ['cf-ray' => 'abc123', 'Server' => 'cloudflare'],
             ),

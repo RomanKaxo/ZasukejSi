@@ -6,6 +6,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Roles and permissions.
@@ -53,7 +54,7 @@ class RoleSeeder extends Seeder
 
         // Spatie caches the permission map; without this the grants below can
         // be written against a stale set within the same request.
-        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $roles['admin']->givePermissionTo(Permission::all());
 
@@ -65,7 +66,7 @@ class RoleSeeder extends Seeder
             array_values(array_intersect(['View:Profile'], self::permissions()))
         );
 
-        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
     /**
@@ -83,7 +84,7 @@ class RoleSeeder extends Seeder
         foreach (File::glob(app_path('Policies/*.php')) as $file) {
             preg_match_all("/can\('([^']+)'\)/", File::get($file), $matches);
 
-            foreach ($matches[1] ?? [] as $name) {
+            foreach ($matches[1] as $name) {
                 $names[$name] = true;
             }
         }

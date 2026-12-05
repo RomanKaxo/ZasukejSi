@@ -114,7 +114,7 @@ class FooterConfigurationTest extends TestCase
 
         $button = $this->footerButton($this->actingAs($user)->get('/')->getContent());
 
-        $this->assertStringContainsString(url('/' . $page->slug), $button);
+        $this->assertStringContainsString(url('/'.$page->slug), $button);
         $this->assertStringNotContainsString('show-register-modal', $button);
     }
 

@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Profile;
 use App\Models\ProfileView;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
@@ -57,10 +57,10 @@ class ProfileController extends Controller
         }
 
         $profiles = $this->getPublicProfiles($request, true);
-        
+
         // Record impressions for profiles shown in API response
         $this->recordListingImpressions($profiles);
-        
+
         return response()->json([
             'success' => true,
             'data' => $profiles->items(),
@@ -74,7 +74,7 @@ class ProfileController extends Controller
             'filters' => [
                 'cities' => $this->getAvailableCities(),
                 'current' => $request->only(['city', 'age_min', 'age_max', 'verified']),
-            ]
+            ],
         ]);
     }
 
@@ -98,12 +98,12 @@ class ProfileController extends Controller
             ->withCount('ratings')
             ->withAvg('ratings', 'percentage')
             ->findOrFail($id);
-        
+
         // Record profile click view (don't track own profile views)
-        if (!auth()->check() || auth()->id() !== $profile->user_id) {
+        if (! auth()->check() || auth()->id() !== $profile->user_id) {
             ProfileView::recordClick($profile->id);
         }
-            
+
         return view('profiles.show', compact('profile'));
     }
 
@@ -123,7 +123,7 @@ class ProfileController extends Controller
             // Escape LIKE wildcards so a user searching for "%" does not match
             // every city in the database.
             $city = addcslashes((string) $request->city, '%_\\');
-            $query->where('city', 'like', '%' . $city . '%');
+            $query->where('city', 'like', '%'.$city.'%');
         }
 
         if ($request->filled('age_min')) {
@@ -185,7 +185,7 @@ class ProfileController extends Controller
             'verified_at',
             'status',
             'created_at',
-            'updated_at'
+            'updated_at',
         ];
     }
 
@@ -217,15 +217,15 @@ class ProfileController extends Controller
     private function transformProfileForApi(Profile $profile): array
     {
         $currentLocale = app()->getLocale();
-        
+
         return [
             'id' => $profile->id,
-            'display_name' => $profile->getTranslation('display_name', $currentLocale) 
+            'display_name' => $profile->getTranslation('display_name', $currentLocale)
                 ?: $profile->getTranslation('display_name', 'en')
                 ?: __('Anonymous Therapist'),
             'age' => $profile->age,
             'city' => $profile->city,
-            'about' => $profile->getTranslation('about', $currentLocale) 
+            'about' => $profile->getTranslation('about', $currentLocale)
                 ?: $profile->getTranslation('about', 'en'),
             'is_verified' => $profile->isVerified(),
             'created_at' => $profile->created_at->format('Y-m-d'),
@@ -240,14 +240,14 @@ class ProfileController extends Controller
     private function recordListingImpressions($profiles): void
     {
         $profileIds = collect($profiles->items())->pluck('id')->toArray();
-        
+
         // If user is authenticated and female, exclude their own profile
         if (auth()->check() && auth()->user()->isFemale() && auth()->user()->profile) {
             $ownProfileId = auth()->user()->profile->id;
-            $profileIds = array_filter($profileIds, fn($id) => $id !== $ownProfileId);
+            $profileIds = array_filter($profileIds, fn ($id) => $id !== $ownProfileId);
         }
-        
-        if (!empty($profileIds)) {
+
+        if (! empty($profileIds)) {
             ProfileView::recordImpressions($profileIds);
         }
     }

@@ -1,0 +1,19 @@
+# Fronta úloh ZasukejSi (náhledy fotek, e-maily, scraper).
+# Instalace (jako root):
+#   cp deploy/systemd/zasukejsi-queue.service /etc/systemd/system/
+#   # upravte WorkingDirectory a User podle serveru
+#   systemctl daemon-reload && systemctl enable --now zasukejsi-queue
+[Unit]
+Description=ZasukejSi queue worker
+After=network.target mysql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/zasukejsi
+ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --max-time=3600 --memory=256
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

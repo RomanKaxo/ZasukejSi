@@ -21,7 +21,9 @@ class ScrapeUnknownValue extends Model
     use HasFactory;
 
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_APPROVED = 'approved';
+
     public const STATUS_REJECTED = 'rejected';
 
     /** The only field we know how to turn into a catalogue entry so far. */
@@ -47,6 +49,9 @@ class ScrapeUnknownValue extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<ScrapeSource, $this>
+     */
     public function source(): BelongsTo
     {
         return $this->belongsTo(ScrapeSource::class, 'scrape_source_id');
@@ -138,7 +143,7 @@ class ScrapeUnknownValue extends Model
             'value' => $name,
             'status' => self::STATUS_APPROVED,
             'created_type' => $created::class,
-            'created_id' => $created->id,
+            'created_id' => $created->getKey(),
             'resolved_at' => now(),
         ])->save();
 

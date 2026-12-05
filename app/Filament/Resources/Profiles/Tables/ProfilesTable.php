@@ -2,12 +2,16 @@
 
 namespace App\Filament\Resources\Profiles\Tables;
 
+use App\Models\Profile;
+use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -40,9 +44,9 @@ class ProfilesTable
                     ->getStateUsing(function ($record) {
                         $currentLocale = app()->getLocale();
                         $fallbackLocale = config('app.fallback_locale', 'en');
-                        
+
                         // Try to get translation for current locale, fallback to English if not available
-                        return $record->getTranslation('display_name', $currentLocale) 
+                        return $record->getTranslation('display_name', $currentLocale)
                             ?: $record->getTranslation('display_name', $fallbackLocale)
                             ?: $record->display_name; // Final fallback
                     }),
@@ -129,7 +133,7 @@ class ProfilesTable
                 TextColumn::make('rating')
                     ->label(__('profiles.table.rating'))
                     ->state(fn ($record) => $record->getTotalRatings() > 0
-                        ? number_format($record->getAverageRating(), 1) . ' (' . $record->getTotalRatings() . ')'
+                        ? number_format($record->getAverageRating(), 1).' ('.$record->getTotalRatings().')'
                         : '—')
                     ->alignCenter()
                     ->toggleable(),
@@ -165,7 +169,7 @@ class ProfilesTable
                     ->label(__('profiles.filters.city'))
                     ->searchable()
                     ->options(function () {
-                        return \App\Models\Profile::whereNotNull('city')
+                        return Profile::whereNotNull('city')
                             ->pluck('city', 'city')
                             ->unique()
                             ->sort();
@@ -181,10 +185,11 @@ class ProfilesTable
                     ->options(function () {
                         $codes = include base_path('lang/en/codes.php');
                         // Only show codes that are present in profiles
-                        $usedCodes = \App\Models\Profile::whereNotNull('country_code')->pluck('country_code')->unique();
+                        $usedCodes = Profile::whereNotNull('country_code')->pluck('country_code')->unique();
+
                         return collect($codes)
                             ->only($usedCodes)
-                            ->mapWithKeys(fn($name, $code) => [strtolower($code) => $name]);
+                            ->mapWithKeys(fn ($name, $code) => [strtolower($code) => $name]);
                     })
                     ->searchable(),
 
@@ -220,7 +225,7 @@ class ProfilesTable
                 // Approving and blocking were only reachable by opening the
                 // record and changing a select — the two decisions an admin
                 // makes most often needed the most clicks.
-                \Filament\Actions\Action::make('approve')
+                Action::make('approve')
                     ->label(__('profiles.actions.approve'))
                     ->icon('heroicon-o-check')
                     ->color('success')
@@ -231,7 +236,7 @@ class ProfilesTable
                         'verified_at' => $record->verified_at ?? now(),
                     ])),
 
-                \Filament\Actions\Action::make('block')
+                Action::make('block')
                     ->label(__('profiles.actions.block'))
                     ->icon('heroicon-o-no-symbol')
                     ->color('danger')
@@ -245,9 +250,9 @@ class ProfilesTable
                         'is_public' => false,
                     ])),
 
-                \Filament\Actions\ViewAction::make(),
+                ViewAction::make(),
                 EditAction::make(),
-                \Filament\Actions\DeleteAction::make(),
+                DeleteAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

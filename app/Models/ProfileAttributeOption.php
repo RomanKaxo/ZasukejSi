@@ -82,7 +82,7 @@ class ProfileAttributeOption extends Model
      *
      * Empty before the table exists, so the app still boots during a migration.
      *
-     * @return Collection<int, self>
+     * @return Collection<int, static>
      */
     public static function listFor(string $attribute): Collection
     {
@@ -122,7 +122,7 @@ class ProfileAttributeOption extends Model
     {
         try {
             return Profile::query()
-                ->where('content->' . $this->attribute, $this->getTranslation('label', 'cs'))
+                ->where('content->'.$this->attribute, $this->getTranslation('label', 'cs'))
                 ->count();
         } catch (Throwable) {
             return 0;

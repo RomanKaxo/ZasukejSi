@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Observers\ProfileEditLogger;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -9,7 +10,7 @@ use Illuminate\Support\Str;
 /**
  * One saved change to a profile.
  *
- * Written by {@see \App\Observers\ProfileEditLogger}. Read-only everywhere
+ * Written by {@see ProfileEditLogger}. Read-only everywhere
  * else — a log somebody can edit is not a log.
  */
 class ProfileEditLog extends Model
@@ -26,11 +27,17 @@ class ProfileEditLog extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Profile, $this>
+     */
     public function profile(): BelongsTo
     {
         return $this->belongsTo(Profile::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

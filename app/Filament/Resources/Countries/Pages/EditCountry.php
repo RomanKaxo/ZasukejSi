@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\Countries\Pages;
 
 use App\Filament\Resources\Countries\CountryResource;
+use App\Models\Country;
 use App\Services\CountryStatsService;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
+/** @property Country $record */
 class EditCountry extends EditRecord
 {
     protected static string $resource = CountryResource::class;

@@ -37,7 +37,7 @@ return [
             'email_invalid' => 'Chybný formát e-mailu',
             'email_taken' => 'E-mail je už registrovaný',
             'phone_taken' => 'Telefon je už registrovaný',
-            'password_too_short' => 'Alespoň 8 znaků',
+            'password_too_short' => 'Alespoň 8 znaků, písmena i číslice',
             'password_mismatch' => 'Hesla se neshodují',
         ],
         'register_button' => 'Registrovat se ZDARMA',
@@ -51,7 +51,7 @@ return [
             'close_button' => 'Rozumím',
         ],
     ],
-      
+
     'reset' => [
         'title' => 'Obnovení hesla',
         'subtitle' => 'Zapomenuté heslo',
@@ -63,7 +63,7 @@ return [
         'success_title' => 'E-mail odeslán!',
         'success_message' => 'Poslali jsme vám odkaz pro obnovení hesla. Zkontrolujte prosím svou e-mailovou schránku a postupujte podle pokynů.',
         'close' => 'Zavřít',
-        'loading' => 'Načítání...'
+        'loading' => 'Načítání...',
     ],
 
     // Common

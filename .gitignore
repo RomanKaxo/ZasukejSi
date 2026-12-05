@@ -35,3 +35,13 @@ yarn-error.log
 /.claude
 # Runtime scratch space for spatie/laravel-medialibrary uploads.
 /storage/media-library/temp
+
+# Lokální pracovní soubory – nepatří do repozitáře (audit 1. 12. 2026, M7/V6)
+/zasukejsi
+*.sqlite
+*.sqlite-journal
+/cookies*.txt
+/*.png
+/.playwright-mcp/
+/.rtk/
+/CLAUDE.md

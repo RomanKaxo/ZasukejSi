@@ -20,7 +20,7 @@ return new class extends Migration
             $table->boolean('is_global')->default(false);
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
-            
+
             $table->index(['user_id', 'read_at']);
             $table->index('is_global');
         });

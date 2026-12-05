@@ -80,6 +80,6 @@ class ProfileDashboardValuesTest extends TestCase
             ->set('country_code', 'cz')->set('city', 'Praha')->call('save')->assertHasNoErrors();
         $this->assertSame('CZ', $owner->profile->fresh()->country_code);
         Livewire::actingAs($owner)->test(ProfileForm::class)
-            ->assertSet('country_code','cz')->assertSet('city','Praha');
+            ->assertSet('country_code', 'cz')->assertSet('city', 'Praha');
     }
 }

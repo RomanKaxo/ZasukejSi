@@ -3,6 +3,7 @@
 namespace App\Services\Scraping;
 
 use App\Models\ScrapeSource;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Throwable;
 
@@ -27,9 +28,7 @@ class SitemapReader
     /** Ceiling on how many addresses one call will return. */
     private const MAX_URLS = 10000;
 
-    public function __construct(private readonly HttpFetcher $fetcher)
-    {
-    }
+    public function __construct(private readonly HttpFetcher $fetcher) {}
 
     /**
      * Where to look when the source does not say.
@@ -58,18 +57,18 @@ class SitemapReader
         }
 
         return array_values(array_unique(array_merge($candidates, [
-            $base . '/sitemap.xml',
-            $base . '/sitemap_index.xml',
+            $base.'/sitemap.xml',
+            $base.'/sitemap_index.xml',
         ])));
     }
 
     /**
      * Addresses from a sitemap, following index files.
      *
-     * @param  Carbon|null  $changedSince  Only entries the site says moved after this.
+     * @param  CarbonInterface|null  $changedSince  Only entries the site says moved after this.
      * @return array<int, string>
      */
-    public function urls(ScrapeSource $source, string $sitemapUrl, ?Carbon $changedSince = null, int $depth = 0): array
+    public function urls(ScrapeSource $source, string $sitemapUrl, ?CarbonInterface $changedSince = null, int $depth = 0): array
     {
         if ($depth >= self::MAX_DEPTH) {
             return [];
@@ -130,7 +129,7 @@ class SitemapReader
      *
      * @return array<int, string>
      */
-    public function detailUrls(ScrapeSource $source, ?Carbon $changedSince = null): array
+    public function detailUrls(ScrapeSource $source, ?CarbonInterface $changedSince = null): array
     {
         $pattern = $source->setting('detail_url_pattern');
         $found = [];
@@ -157,7 +156,7 @@ class SitemapReader
     }
 
     /** Whether a sitemap entry claims to have changed after a date. */
-    private function movedSince(\SimpleXMLElement $entry, Carbon $since): bool
+    private function movedSince(\SimpleXMLElement $entry, CarbonInterface $since): bool
     {
         $lastmod = trim((string) ($entry->lastmod ?? ''));
 
@@ -177,7 +176,7 @@ class SitemapReader
     private function parse(string $body): ?\SimpleXMLElement
     {
         // Velké weby posílají sitemap.xml.gz; klient nám dá bajty tak, jak jsou.
-        if (str_starts_with($body, "�")) {
+        if (str_starts_with($body, '�')) {
             $body = (string) @gzdecode($body);
         }
 

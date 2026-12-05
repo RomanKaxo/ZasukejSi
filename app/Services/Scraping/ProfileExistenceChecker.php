@@ -41,9 +41,7 @@ class ProfileExistenceChecker
     /** Ceiling per run, so a check never turns into a harvest. */
     private const DEFAULT_BATCH = 100;
 
-    public function __construct(private readonly HttpFetcher $fetcher)
-    {
-    }
+    public function __construct(private readonly HttpFetcher $fetcher) {}
 
     /**
      * @param  Closure(string): void|null  $notify
@@ -88,7 +86,7 @@ class ProfileExistenceChecker
             if ($present) {
                 if ($item->missing_since !== null) {
                     $recovered++;
-                    $say('Zase je tam: ' . $item->source_url);
+                    $say('Zase je tam: '.$item->source_url);
                 }
 
                 $item->forceFill([
@@ -114,7 +112,7 @@ class ProfileExistenceChecker
 
             if ($item->fresh()->isAwaitingRemovalDecision()) {
                 $missing++;
-                $say('Zmizel ze zdroje: ' . $item->source_url);
+                $say('Zmizel ze zdroje: '.$item->source_url);
             }
         }
 

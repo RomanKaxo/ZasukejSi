@@ -61,7 +61,7 @@ class ScrapeContentRulesTest extends TestCase
                 ['Content-Type' => 'text/html'],
             ),
             'https://example.test/p/1' => Http::response(
-                '<h1>Kristýna</h1><div class="mesto">' . $city . '</div><div class="popis">' . $about . '</div>',
+                '<h1>Kristýna</h1><div class="mesto">'.$city.'</div><div class="popis">'.$about.'</div>',
                 200,
                 ['Content-Type' => 'text/html'],
             ),

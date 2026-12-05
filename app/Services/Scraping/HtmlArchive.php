@@ -49,7 +49,7 @@ class HtmlArchive
             throw new RuntimeException('Na serveru chybí rozšíření PHP „zip". Bez něj ZIP otevřít nejde.');
         }
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
 
         if ($zip->open($zipPath) !== true) {
             throw new RuntimeException('Soubor se nepodařilo otevřít. Je to opravdu ZIP?');
@@ -77,7 +77,7 @@ class HtmlArchive
                 $html = $zip->getFromIndex($i);
 
                 if (! is_string($html) || trim($html) === '') {
-                    $problems[] = $name . ': soubor je prázdný.';
+                    $problems[] = $name.': soubor je prázdný.';
 
                     continue;
                 }
@@ -85,8 +85,8 @@ class HtmlArchive
                 $url = $manifest[$this->basename($name)] ?? $this->urlFrom($html);
 
                 if ($url === null) {
-                    $problems[] = $name . ': nepodařilo se zjistit adresu profilu. '
-                        . 'Uložte stránku z Chrome nebo Edge („Uložit jako"), nebo přidejte do archivu manifest.csv.';
+                    $problems[] = $name.': nepodařilo se zjistit adresu profilu. '
+                        .'Uložte stránku z Chrome nebo Edge („Uložit jako"), nebo přidejte do archivu manifest.csv.';
 
                     continue;
                 }

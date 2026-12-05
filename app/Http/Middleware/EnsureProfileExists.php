@@ -16,7 +16,7 @@ class EnsureProfileExists
     {
         $user = $request->user();
 
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login');
         }
 
@@ -26,7 +26,7 @@ class EnsureProfileExists
         }
 
         // Check if user has a profile
-        if (!$user->profile) {
+        if (! $user->profile) {
             return redirect()
                 ->route('account.dashboard')
                 ->with('profile_required', __('front.account.profile_required'));

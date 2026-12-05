@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\DatabaseTranslationLoader;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
@@ -64,7 +65,7 @@ class Translation extends Model
     {
         return $this->group === self::JSON_GROUP
             ? $this->key
-            : $this->group . '.' . $this->key;
+            : $this->group.'.'.$this->key;
     }
 
     /**
@@ -114,7 +115,7 @@ class Translation extends Model
     {
         $loader = app('translation.loader');
 
-        if ($loader instanceof \App\Services\DatabaseTranslationLoader) {
+        if ($loader instanceof DatabaseTranslationLoader) {
             $loader->forgetMemo($locale, $group);
         }
 
@@ -130,7 +131,7 @@ class Translation extends Model
 
     public static function cacheKey(string $locale, string $group): string
     {
-        return 'translations:' . self::cacheVersion() . ":{$locale}:{$group}";
+        return 'translations:'.self::cacheVersion().":{$locale}:{$group}";
     }
 
     private static function cacheVersion(): string

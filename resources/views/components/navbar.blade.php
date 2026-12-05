@@ -1,8 +1,9 @@
-<nav class="fixed top-0 left-0 right-0 z-100 bg-transparent rounded-b-3xl transition-all duration-300" id="navbar"
+<nav class="fixed top-0 left-0 right-0 z-100 bg-transparent rounded-b-3xl transition-all duration-300" id="navbar" aria-label="{{ __('a11y.main_navigation') }}"
      x-data="{ mobileMenuOpen: false, scrolled: false }"
      @modal-visibility-changed.window="if ($event.detail && $event.detail.open) mobileMenuOpen = false"
      x-init="scrolled = window.scrollY > 8; window.addEventListener('scroll', () => scrolled = window.scrollY > 8, { passive: true })"
      :class="scrolled ? 'is-scrolled' : ''"
+     @keydown.escape.window="if (mobileMenuOpen) { mobileMenuOpen = false; $nextTick(() => document.getElementById('mobile-menu-button')?.focus()) }"
      @click.outside="mobileMenuOpen = false">
     <style>
         /* Figma home-22/23 and phone 360 px-6..-10: the header stays on the
@@ -514,6 +515,8 @@
                             ['route' => 'account.member.archive', 'label' => __('front.account.member.archive'), 'icon' => 'History'],
                             ['route' => 'account.member.reported', 'label' => __('front.account.member.reported'), 'icon' => 'OctagonAlert'],
                             ['route' => 'account.member.membership.index', 'label' => __('front.account.member.membership'), 'icon' => 'star'],
+                            // Audit Z6: smazání účtu musí být dosažitelné z menu.
+                            ['route' => 'account.edit', 'label' => __('front.account.member.account_settings'), 'icon' => 'Settings'],
                         ] : [
                             // Veřejný profil, pokud ho má; jinak zůstává
                             // odkaz na nastavení, aby tlačítko nebylo mrtvé.
@@ -584,7 +587,7 @@
                 <div class="w-full flex justify-center" style="gap:11.5px;">
                     @foreach(\App\Support\Locales::all() as $code => $meta)
                         <a href="{{ url()->current() }}?locale={{ $code }}" class="flex flex-col items-center justify-center gap-1" style="width:96px;height:94px;border-radius:8px;background:{{ app()->getLocale() === $code ? '#F2F2F2' : '#FFFFFF' }};{{ app()->getLocale() === $code ? '' : 'opacity:.5;' }}">
-                            <img src="{{ asset($meta['flag']) }}" alt="{{ $meta['native'] }}" style="width:35px;height:35px;border-radius:999px;object-fit:cover;">
+                            <img src="{{ asset($meta['flag']) }}" alt="" style="width:35px;height:35px;border-radius:999px;object-fit:cover;">
                             <span style="font-family:'Poppins',sans-serif;font-weight:400;font-size:13px;color:#505050;">{{ $meta['native'] }}</span>
                         </a>
                     @endforeach

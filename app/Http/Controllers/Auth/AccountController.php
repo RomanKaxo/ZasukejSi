@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Models\ProfileView;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Http\Request;
@@ -26,7 +27,7 @@ class AccountController extends Controller
         $profile?->setRelation('user', $user);
         $ratingCount = $profile?->getTotalRatings() ?? 0;
         $stats = [
-            'views' => $profile ? \App\Models\ProfileView::getTotalStats($profile->id) : 0,
+            'views' => $profile ? ProfileView::getTotalStats($profile->id) : 0,
             'rating' => $ratingCount > 0 ? $profile->getAverageRating().'/5' : '—',
             'reviews' => $ratingCount,
         ];
@@ -41,7 +42,7 @@ class AccountController extends Controller
     {
         $user = Auth::user();
         $user->load('profile');
-        
+
         return view('account.profile.edit', compact('user'));
     }
 
@@ -55,8 +56,8 @@ class AccountController extends Controller
         $emailChanged = $request->input('email') !== $user->email;
         $rules = [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'phone' => ['nullable', 'string', 'max:20', 'unique:users,phone,' . $user->id],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,'.$user->id],
+            'phone' => ['nullable', 'string', 'max:20', 'unique:users,phone,'.$user->id],
         ];
         if ($emailChanged) {
             $rules['email_change_password'] = ['required', 'current_password'];

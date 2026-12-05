@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
@@ -34,7 +35,7 @@ class ProviderProfileVisibilityTest extends TestCase
         parent::setUp();
 
         // createProfile() notifies every admin, so the role has to exist.
-        \Spatie\Permission\Models\Role::findOrCreate('admin', 'web');
+        Role::findOrCreate('admin', 'web');
     }
 
     private function provider(array $profile = []): User
@@ -126,7 +127,7 @@ class ProviderProfileVisibilityTest extends TestCase
             $this->actingAs($user)
                 ->get('/account/photos')
                 ->assertOk()
-                ->assertSee(__('front.account_visibility.' . $case['key']))
+                ->assertSee(__('front.account_visibility.'.$case['key']))
                 ->assertSee(__('front.account_visibility.preview'));
         }
 
@@ -176,10 +177,10 @@ class ProviderProfileVisibilityTest extends TestCase
         $this->assertMatchesRegularExpression("/data-image-urls='([^']*)'/", $html);
         preg_match("/data-image-urls='([^']*)'/", $html, $match);
         $urls = json_decode(html_entity_decode($match[1]), true);
-        $this->assertStringContainsString('/media/' . $new->id . '/', $urls[0]);
+        $this->assertStringContainsString('/media/'.$new->id.'/', $urls[0]);
 
         auth()->logout();
-        $this->get(route('profiles.show', $profile->id) . '?locale=cs')
+        $this->get(route('profiles.show', $profile->id).'?locale=cs')
             ->assertOk()
             ->assertSee('Nový text o mně')
             ->assertSee('Masáž testovací')

@@ -10,6 +10,7 @@ use App\Services\Scraping\HttpFetcher;
 use App\Services\Scraping\PageSnapshots;
 use App\Services\Scraping\SiteProbe;
 use App\Services\Scraping\StructuredData;
+use App\Services\Scraping\Transformers;
 use BackedEnum;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -33,6 +34,8 @@ use Throwable;
  * Here one page is fetched once and every question is answered against it: how
  * the site is built, what it publishes about itself, and what each field map
  * actually returns. Nothing is written, nothing is queued.
+ *
+ * @property-read Schema $form
  */
 class ScraperWorkbench extends Page
 {
@@ -146,7 +149,7 @@ class ScraperWorkbench extends Page
         if ($html === null) {
             try {
                 $html = app(HttpFetcher::class)->get($source, $url);
-                $this->lastSourceLabel = 'staženo právě teď z ' . $url;
+                $this->lastSourceLabel = 'staženo právě teď z '.$url;
             } catch (Throwable $e) {
                 $this->fail($e);
 
@@ -181,7 +184,7 @@ class ScraperWorkbench extends Page
             // Raw and transformed side by side: a selector that found the
             // right node and a transform that then threw the value away look
             // identical when only the result is shown.
-            $value = app(\App\Services\Scraping\Transformers::class)
+            $value = app(Transformers::class)
                 ->apply($raw, $map->transforms ?? [], ['base_url' => $source->base_url]);
 
             $rows[] = [
@@ -226,8 +229,8 @@ class ScraperWorkbench extends Page
         $html = app(PageSnapshots::class)->get($item);
 
         if ($html !== null) {
-            $this->lastSourceLabel = 'z uložené stránky (položka #' . $item->id
-                . ', staženo ' . $item->updated_at->format('j. n. Y H:i') . ')';
+            $this->lastSourceLabel = 'z uložené stránky (položka #'.$item->id
+                .', staženo '.$item->updated_at->format('j. n. Y H:i').')';
         }
 
         return $html;
@@ -274,9 +277,9 @@ class ScraperWorkbench extends Page
 
         if (is_array($value)) {
             $shown = array_slice(array_map(fn ($item) => is_scalar($item) ? (string) $item : '…', $value), 0, 5);
-            $suffix = count($value) > 5 ? ' … (celkem ' . count($value) . ')' : '';
+            $suffix = count($value) > 5 ? ' … (celkem '.count($value).')' : '';
 
-            return implode(' · ', $shown) . $suffix;
+            return implode(' · ', $shown).$suffix;
         }
 
         if (is_bool($value)) {
@@ -285,6 +288,6 @@ class ScraperWorkbench extends Page
 
         $text = (string) $value;
 
-        return mb_strlen($text) > 300 ? mb_substr($text, 0, 300) . '…' : $text;
+        return mb_strlen($text) > 300 ? mb_substr($text, 0, 300).'…' : $text;
     }
 }

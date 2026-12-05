@@ -66,7 +66,7 @@ class ScrapeUnknownValuesTest extends TestCase
     {
         return ScrapeItem::create(array_merge([
             'scrape_source_id' => $this->source()->id,
-            'source_url' => 'https://example.test/' . uniqid(),
+            'source_url' => 'https://example.test/'.uniqid(),
             'external_id' => uniqid(),
             'content_hash' => uniqid(),
             'normalized' => ['display_name' => 'Jana', 'city' => 'Brno', 'services' => $services],

@@ -3,9 +3,11 @@
 namespace App\Filament\Resources\ProfileAttributeOptions\Pages;
 
 use App\Filament\Resources\ProfileAttributeOptions\ProfileAttributeOptionResource;
+use App\Models\ProfileAttributeOption;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
+/** @property ProfileAttributeOption $record */
 class EditProfileAttributeOption extends EditRecord
 {
     protected static string $resource = ProfileAttributeOptionResource::class;

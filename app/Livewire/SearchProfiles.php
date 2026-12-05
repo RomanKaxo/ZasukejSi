@@ -2,24 +2,31 @@
 
 namespace App\Livewire;
 
-use Illuminate\Support\Facades\Lang;
-use Illuminate\Support\Facades\DB;
 use App\Models\City;
 use App\Models\User;
 use App\Services\CountryStatsService;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use Livewire\Component;
 
+/**
+ * @property-read list<string> $allRegions
+ */
 class SearchProfiles extends Component
 {
     // Search filters
     public $region = '';
+
     public $age_range = '';
+
     public $country = '';
+
     public $country_code = '';
 
     // UI state
     public $showRegionDropdown = false;
+
     public $showAgeRangeDropdown = false;
 
     public function mount()
@@ -220,7 +227,7 @@ class SearchProfiles extends Component
     public function getFilteredRegionsProperty()
     {
         $regions = $this->allRegions;
-        
+
         if (empty($this->region)) {
             return $regions;
         }
@@ -249,12 +256,12 @@ class SearchProfiles extends Component
      */
     public function getCountryTownsProperty(): array
     {
-        if (!$this->usesEnglishLocationSearch()) {
+        if (! $this->usesEnglishLocationSearch()) {
             return [];
         }
 
         $code = $this->country_code ?: null;
-        if (!$code) {
+        if (! $code) {
             return [];
         }
 
@@ -264,7 +271,7 @@ class SearchProfiles extends Component
         foreach ($this->englishCountriesData() as $country) {
             if ((isset($country['code']) && strcasecmp($country['code'], $code) === 0)
                 || (isset($country['name']) && $country['name'] === $this->country)) {
-                if (!empty($country['regions'])) {
+                if (! empty($country['regions'])) {
                     return $country['regions'];
                 }
                 break;
@@ -319,11 +326,11 @@ class SearchProfiles extends Component
 
             return $this->redirect(route('countries.index', $params));
         }
-        
+
         if ($this->region) {
             $params['region'] = $this->region;
         }
-        
+
         if ($this->age_range) {
             $params['age'] = $this->age_range;
         }

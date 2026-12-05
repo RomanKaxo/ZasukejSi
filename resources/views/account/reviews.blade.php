@@ -53,7 +53,7 @@
                             <span class="text-sm font-semibold" style="color: {{ $rating->color }};">
                                 {{ $rating->percentage }} %
                             </span>
-                            <div class="flex items-center gap-1" aria-label="{{ __('front.account.reviews.stars', ['count' => $rating->stars]) }}">
+                            <div class="flex items-center gap-1" role="img" aria-label="{{ __('front.account.reviews.stars', ['count' => $rating->stars]) }}">
                                 @for($i = 1; $i <= 5; $i++)
                                     <svg class="w-5 h-5 {{ $i <= $rating->rating ? 'text-[#DD3888]' : 'text-gray-300' }}"
                                          fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">

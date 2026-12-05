@@ -78,7 +78,7 @@ class CurrencyResource extends Resource
 
                     ...array_map(
                         fn (string $locale) => TextInput::make("name.{$locale}")
-                            ->label('Název (' . Locales::nativeName($locale) . ')')
+                            ->label('Název ('.Locales::nativeName($locale).')')
                             ->required($locale === 'cs'),
                         Locales::codes(),
                     ),

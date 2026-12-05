@@ -47,7 +47,7 @@ class LoginController extends Controller
         // Attempt to log the user in
         if (Auth::attempt($this->credentials($request), $request->boolean('remember'))) {
             $request->session()->regenerate();
-            
+
             // Clear rate limiter
             RateLimiter::clear($this->throttleKey($request));
 

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Profile;
 use App\Models\Segment;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -16,7 +17,7 @@ class SegmentAuditTest extends TestCase
     {
         app()->setLocale('en');
         $segment = Segment::factory()->create(['name' => ['cs' => 'Pouze česky']]);
-        $profile = Profile::factory()->for(\App\Models\User::factory())->create();
+        $profile = Profile::factory()->for(User::factory())->create();
         $profile->segments()->attach($segment->id);
 
         $name = $segment->fresh()->getTranslation('name', 'en', useFallbackLocale: true);
@@ -27,7 +28,7 @@ class SegmentAuditTest extends TestCase
     public function test_deleting_a_segment_does_not_break_allsegments_or_leave_orphan_pivot_rows(): void
     {
         $segment = Segment::factory()->create();
-        $profile = Profile::factory()->for(\App\Models\User::factory())->create();
+        $profile = Profile::factory()->for(User::factory())->create();
         $profile->segments()->attach($segment->id);
 
         $segment->delete();
@@ -39,7 +40,7 @@ class SegmentAuditTest extends TestCase
     public function test_deleting_a_profile_does_not_leave_orphan_pivot_rows(): void
     {
         $segment = Segment::factory()->create();
-        $profile = Profile::factory()->for(\App\Models\User::factory())->create();
+        $profile = Profile::factory()->for(User::factory())->create();
         $profile->segments()->attach($segment->id);
         $profileId = $profile->id;
 
@@ -52,7 +53,7 @@ class SegmentAuditTest extends TestCase
     {
         $segment = Segment::factory()->create();
         collect(range(1, 5))
-            ->map(fn () => Profile::factory()->for(\App\Models\User::factory())->create())
+            ->map(fn () => Profile::factory()->for(User::factory())->create())
             ->each(fn (Profile $p) => $p->segments()->attach($segment->id));
 
         DB::enableQueryLog();

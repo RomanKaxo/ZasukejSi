@@ -21,6 +21,8 @@ use Filament\Support\Icons\Heroicon;
  * ordinary translation keys, which the translations screen could already edit —
  * but only if you knew which keys to look for. This is the same data, gathered
  * on one screen in the order the footer draws it.
+ *
+ * @property-read Schema $form
  */
 class ManageFooter extends Page
 {
@@ -72,7 +74,7 @@ class ManageFooter extends Page
             foreach (array_keys(self::FIELDS) as $key) {
                 // The effective value: whatever the site would print today,
                 // whether it comes from the lang file or an override.
-                $values[$locale][$key] = (string) __('front.footer.' . $key, [], $locale);
+                $values[$locale][$key] = (string) __('front.footer.'.$key, [], $locale);
             }
         }
 
@@ -121,7 +123,7 @@ class ManageFooter extends Page
                 // Written as an override row; the lang file stays the shipped
                 // default, so `default_value` still says what it used to be.
                 Translation::updateOrCreate(
-                    ['locale' => $locale, 'group' => 'front', 'key' => 'footer.' . $key],
+                    ['locale' => $locale, 'group' => 'front', 'key' => 'footer.'.$key],
                     ['value' => $value],
                 );
             }

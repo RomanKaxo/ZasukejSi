@@ -117,8 +117,8 @@ class OperationsOverview extends StatsOverviewWidget
             ->description($recent->isEmpty()
                 ? 'Za posledních 24 hodin nic.'
                 : ($problems > 0
-                    ? $problems . ' z toho vyžaduje pozornost: ' . (string) $recent->first()?->title
-                    : (string) $recent->first()?->title))
+                    ? $problems.' z toho vyžaduje pozornost: '.(string) $recent->first()->title
+                    : (string) $recent->first()->title))
             ->color(match (true) {
                 $problems > 0 => 'danger',
                 $recent->isNotEmpty() => 'info',

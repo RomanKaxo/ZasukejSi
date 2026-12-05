@@ -58,7 +58,7 @@ class ScraperAdminActionsTest extends TestCase
     public function test_the_test_run_reports_its_result_without_blowing_up(): void
     {
         Http::fake([
-            '*/robots.txt' => Http::response('User-agent: *' . PHP_EOL . 'Allow: /', 200),
+            '*/robots.txt' => Http::response('User-agent: *'.PHP_EOL.'Allow: /', 200),
             '*' => Http::response('<html><body><h1>Jana</h1></body></html>', 200),
         ]);
 
@@ -78,7 +78,7 @@ class ScraperAdminActionsTest extends TestCase
     public function test_a_failing_run_is_reported_rather_than_thrown(): void
     {
         Http::fake([
-            '*/robots.txt' => Http::response('User-agent: *' . PHP_EOL . 'Disallow: /', 200),
+            '*/robots.txt' => Http::response('User-agent: *'.PHP_EOL.'Disallow: /', 200),
             '*' => Http::response('', 500),
         ]);
 

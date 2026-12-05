@@ -3,11 +3,12 @@
 namespace App\Filament\Pages;
 
 // Aliased: this class extends Filament's own Page.
+use App\Console\Commands\ArchiveNotificationsCommand;
 use App\Models\Page as ContentPage;
 use App\Models\Setting;
 use App\Support\FooterButton;
-use App\Support\RatingScale;
 use App\Support\OfflineCheckout;
+use App\Support\RatingScale;
 use App\Support\TopRatedLock;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -27,6 +28,8 @@ use Filament\Support\Icons\Heroicon;
  * Both settings here used to be magic numbers in code: the rating presets were
  * written into the member ratings blade, and the simulated online share was a
  * literal 30 inside Profile::isOnline().
+ *
+ * @property-read Schema $form
  */
 class ManageSettings extends Page
 {
@@ -69,13 +72,13 @@ class ManageSettings extends Page
             'footer_guest_page_id' => Setting::get(FooterButton::KEY_GUEST_PAGE),
             'footer_guest_label' => Setting::get(FooterButton::KEY_GUEST_LABEL),
             'footer_auth_page_id' => Setting::get(FooterButton::KEY_AUTH_PAGE)
-                ?? ContentPage::published()->where("slug", FooterButton::DEFAULT_AUTH_SLUG)->value("id"),
+                ?? ContentPage::published()->where('slug', FooterButton::DEFAULT_AUTH_SLUG)->value('id'),
             'footer_auth_label' => Setting::get(FooterButton::KEY_AUTH_LABEL),
             'top_rated_lock_mode' => TopRatedLock::mode(),
             'offline_checkout' => OfflineCheckout::isEnabled(),
             'notifications_archive_days' => Setting::getInt(
                 'notifications_archive_days',
-                \App\Console\Commands\ArchiveNotificationsCommand::DEFAULT_DAYS,
+                ArchiveNotificationsCommand::DEFAULT_DAYS,
             ),
         ]);
     }
@@ -151,7 +154,7 @@ class ManageSettings extends Page
                     ]),
 
                 Section::make('Platby')
-                    ->description('Když není nastavená platební brána, objednávku lze dokončit i bez platby — jinak by tarify nešlo koupit vůbec. Takto vzniklé předplatné je označené jako ručně přidělené.')
+                    ->description('Jen pro testovací prostředí: když není nastavená platební brána, objednávku lze dokončit i bez platby. Takto vzniklé předplatné je označené jako ručně přidělené. V produkčním prostředí se tato volba nikdy neuplatní.')
                     ->schema([
                         Toggle::make('offline_checkout')
                             ->label('Dokončit objednávku i bez platební brány')

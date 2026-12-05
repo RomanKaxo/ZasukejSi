@@ -39,7 +39,7 @@ class RatingsTable
                 TextColumn::make('percentage')
                     ->label('Hodnocení')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => $state . ' %')
+                    ->formatStateUsing(fn ($state) => $state.' %')
                     ->color(fn ($state) => match (true) {
                         $state >= RatingScale::THRESHOLD_GOOD => 'success',
                         $state >= RatingScale::THRESHOLD_FAIR => 'warning',
@@ -50,7 +50,7 @@ class RatingsTable
                 TextColumn::make('rating')
                     ->label('Hvězdy')
                     ->formatStateUsing(fn ($state, $record) => str_repeat('★', (int) $state)
-                        . '  (' . number_format(RatingScale::toStars((float) $record->percentage), 1) . '/5)')
+                        .'  ('.number_format(RatingScale::toStars((float) $record->percentage), 1).'/5)')
                     ->sortable(),
 
                 TextColumn::make('created_at')
@@ -63,7 +63,7 @@ class RatingsTable
                 SelectFilter::make('percentage')
                     ->label('Hodnocení')
                     ->options(fn () => collect(RatingScale::options())
-                        ->mapWithKeys(fn (int $percentage) => [$percentage => $percentage . ' %'])
+                        ->mapWithKeys(fn (int $percentage) => [$percentage => $percentage.' %'])
                         ->all()),
             ])
             ->recordActions([

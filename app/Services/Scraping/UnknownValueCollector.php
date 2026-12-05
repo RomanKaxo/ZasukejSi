@@ -18,9 +18,7 @@ use Illuminate\Support\Collection;
  */
 class UnknownValueCollector
 {
-    public function __construct(private readonly CatalogueRegistry $catalogues)
-    {
-    }
+    public function __construct(private readonly CatalogueRegistry $catalogues) {}
 
     /**
      * Everything on this item that no catalogue knows, per field.
@@ -95,7 +93,7 @@ class UnknownValueCollector
     {
         return $this->unknownValues($item)->flatMap(
             fn (Collection $values, string $field) => $values->map(
-                fn (string $value) => $this->catalogues->for($field)?->label() . ': ' . $value
+                fn (string $value) => $this->catalogues->for($field)?->label().': '.$value
             )
         )->values();
     }

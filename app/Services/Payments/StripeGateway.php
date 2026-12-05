@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments;
 
+use App\Models\PaymentMethod;
 use Stripe\StripeClient;
 
 /**
@@ -55,7 +56,7 @@ class StripeGateway
     private static function fromAdmin(string $key): ?string
     {
         try {
-            $method = \App\Services\Payments\PaymentMethods::find(\App\Models\PaymentMethod::CODE_STRIPE);
+            $method = PaymentMethods::find(PaymentMethod::CODE_STRIPE);
         } catch (\Throwable) {
             // Před migracemi tabulka neexistuje; konfigurace ze souboru platí.
             return null;
