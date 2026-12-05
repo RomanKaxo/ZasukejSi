@@ -16,8 +16,9 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
-          extensions: intl, gd, pdo_sqlite, sqlite3, zip, exif
+          # Zámek závislostí (composer.lock) vyžaduje PHP >= 8.4.1; s 8.3 padá už composer install.
+          php-version: '8.4'
+          extensions: intl, gd, pdo_sqlite, sqlite3, zip, exif, bcmath, mbstring, iconv, curl
           coverage: none
 
       - uses: actions/setup-node@v4
